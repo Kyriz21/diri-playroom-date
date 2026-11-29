@@ -77,7 +77,7 @@ test('Love Match, Color Match, IQ Duel, and Arcade use an explicit player lobby;
   const app = await readFile(new URL('js/app.js', root), 'utf8');
   const rooms = await readFile(new URL('js/services/room-service.js', root), 'utf8');
   const utils = await readFile(new URL('js/room-utils.js', root), 'utf8');
-  assert.match(app, /EXPLICIT_LOBBY_GAMES = new Set\(\['lovematch', 'colormatch', 'iqduel', 'arcade'\]\)/);
+  assert.match(app, /EXPLICIT_LOBBY_GAMES = new Set\(\['lovematch', 'colormatch', 'iqduel', 'arcade', 'typingrace'\]\)/);
   assert.match(app, /data-action="toggle-room-ready"/);
   assert.match(app, /data-action="start-room-game"/);
   assert.match(app, /room\.presence\?\.host\?\.connected === true/);

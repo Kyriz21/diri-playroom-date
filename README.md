@@ -1,21 +1,21 @@
-# Diri. Playroom Date v0.51.5
+# Diri. Playroom Date v0.51.6
 
-## Fokus rilis
-
-- Delapan mini-game aktif di homepage sekarang memakai pola kartu dan preview yang konsisten: Gambar Bareng, Tebak Pasangan, Bomb Storm, Balloon Pop, One Tap, Love Match, Color Match, dan IQ Duel.
-- Semua mini-game hanya menyediakan dua tindakan: **Buat sesi** dan **Gabung sesi**. Opsi **Main di HP ini** untuk Love Match, Color Match, dan IQ Duel dihapus.
-- One Tap memakai label dan dialog sesi yang sama seperti game lain.
-- Photobooth tetap menyediakan **Foto sendiri** sebagai mode foto mandiri, terpisah dari mini-game.
-- Firebase Rules tidak berubah dan tidak perlu dipublikasikan ulang.
+## Fokus rilis — Type Rush
+- Menambahkan **Type Rush**, mini-game balapan mengetik untuk dua pemain.
+- Kedua pemain menerima teks bahasa Indonesia yang sama dari bank teks orisinal dan memulai dengan countdown bersama 3,5 detik.
+- Durasi balapan 60 detik. UI menampilkan progres, WPM, akurasi, dan jumlah huruf benar secara real-time.
+- Huruf benar, salah, dan karakter berikutnya diberi warna berbeda; pemain dapat memperbaiki kesalahan dengan Backspace.
+- Hasil akhir membandingkan pemain yang menyelesaikan teks paling dulu. Jika tidak selesai, pemenang ditentukan dari huruf benar, akurasi, lalu WPM.
+- Kartu Type Rush ditambahkan ke homepage dengan preview, serta dua pilihan: **Buat sesi** dan **Gabung sesi**.
+- Type Rush memakai lobi eksplisit: kedua pemain harus online dan Ready sebelum host memulai.
+- Firebase Rules diperbarui untuk allowlist `typingrace` dan persyaratan presence saat Ready/Start. Rules wajib dipublikasikan ulang.
 
 ## Instalasi
-
-1. Backup repository GitHub Pages.
-2. Ekstrak ZIP v0.51.5 dan upload seluruh isinya ke root repository, timpa file lama.
-3. Tidak perlu mengganti atau memublikasikan ulang Firebase Rules untuk rilis ini.
-4. Tunggu deployment selesai, lalu lakukan hard refresh pada browser kedua perangkat.
-5. Periksa homepage pada desktop dan HP: semua delapan kartu mini-game harus tampil dengan pola yang sama dan masing-masing hanya memiliki tombol Buat sesi serta Gabung sesi.
+1. Backup repository GitHub Pages dan Firebase Rules yang sedang aktif.
+2. Publish file `firebase-database.rules.json` dari rilis ini melalui Firebase Console → Realtime Database → Rules.
+3. Ekstrak ZIP v0.51.6 dan upload seluruh isinya ke root repository GitHub Pages, timpa file lama.
+4. Tunggu deployment selesai, lalu hard refresh browser pada kedua perangkat.
+5. Buat room Type Rush baru. Kedua pemain join, online, tekan Ready, lalu host mulai.
 
 ## Catatan pengujian
-
-`npm test`: **262/262 tes lulus**. Pemeriksaan sintaks JavaScript dilakukan pada file yang diubah. Automated tests tidak menggantikan uji browser dan uji dua perangkat dengan Firebase project aktif.
+`npm test`: **268/268 tes lulus**. Pemeriksaan sintaks JavaScript dan parsing Firebase Rules perlu dijalankan pada build. Uji browser dan dua perangkat dengan Firebase project aktif tetap menjadi pemeriksaan rilis manual.

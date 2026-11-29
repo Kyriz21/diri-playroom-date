@@ -372,3 +372,13 @@
 - Memverifikasi ulang state kedua pemain sebelum mengubah fase arena menjadi playing.
 - Memperbarui cache-busting modul Bomber Arena dan versi proyek. Firebase Rules tidak diubah.
 - `npm test`: 257/257 lulus. Pengujian live Firebase tetap diperlukan untuk mengetahui path yang ditolak pada project aktif.
+
+## v0.51.6 — Type Rush · Two-player Typing Race
+- Menambahkan Type Rush sebagai mini-game aktif baru dengan kartu dan preview di homepage serta alur Buat sesi/Gabung sesi.
+- Menambahkan bank 12 teks orisinal Bahasa Indonesia; host memilih satu teks yang dibagikan sama ke kedua pemain.
+- Countdown bersama 3,5 detik dan waktu balapan 60 detik memakai timestamp sesi yang sama.
+- Menampilkan progres karakter, kecepatan WPM, akurasi, kesalahan, dan huruf benar secara real-time. Pemain dapat menghapus kesalahan memakai Backspace.
+- Menambahkan rekap dengan penentuan pemenang berdasarkan waktu selesai; jika belum selesai, pembandingnya jumlah huruf benar, akurasi, lalu WPM.
+- Type Rush memakai lobi eksplisit: kedua pemain harus online dan Ready sebelum host memulai.
+- Firebase Rules menambahkan `typingrace` ke allowlist pemilihan game dan activeSession, serta ke presence gate Ready/Start. Firebase Rules harus dipublikasikan ulang.
+- Menambahkan 6 regression/unit tests khusus Type Rush. `npm test`: 268/268 passed. Browser dan dua-perangkat Firebase playtest tetap perlu dilakukan.

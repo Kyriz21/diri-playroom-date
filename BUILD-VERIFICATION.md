@@ -1,9 +1,10 @@
-# Build Verification — Diri. Playroom Date v0.51.5
+# Build Verification — Diri. Playroom Date v0.51.6
 
-- Release: Unified game catalog & two-player-only entry.
-- Eight active mini-game cards use the shared catalog component with a consistent information, preview, and action layout.
-- Each mini-game has exactly two home actions: create session and join session.
-- Solo entry points for Love Match, Color Match, and IQ Duel were removed; standalone Photobooth remains a separate photo feature.
-- JavaScript syntax checks and `npm test` completed successfully: 262/262 tests passed.
-- Firebase Rules JSON parses successfully and is unchanged from v0.51.4; no Rules publish is required.
-- Visual browser/device review and two-device Firebase playtest remain manual release checks.
+- Release: Type Rush two-player typing race.
+- Registered `typingrace` as an active game in the catalog, room selection, explicit online/ready lobby, session route, and Firebase Rules allowlists.
+- Added 12 original Indonesian typing passages, shared target selection, synchronized 3.5-second countdown, 60-second round, live typing progress, WPM/accuracy metrics, and result comparison.
+- Added home preview and create/join actions.
+- Firebase public game data uses the existing member-scoped `roomGames/{roomCode}/{sessionId}/public` path. Each client writes only its own progress branch.
+- Firebase Rules JSON parses successfully; `typingrace` is included in selection and active-session validation plus presence requirements for Ready/Start. Updated Rules must be published.
+- `npm test`: 268/268 passed.
+- JavaScript syntax checks, Rules expression balance, ZIP integrity, browser rendering, and two-device Firebase playtest are release checks; the live Firebase/browser tests remain manual.

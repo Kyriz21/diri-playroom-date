@@ -8,7 +8,7 @@ const createForm = document.querySelector('#create-form');
 const joinForm = document.querySelector('#join-form');
 const dialogError = document.querySelector('#dialog-error');
 const toastRegion = document.querySelector('#toast-region');
-const EXPLICIT_LOBBY_GAMES = new Set(['lovematch', 'colormatch', 'iqduel', 'arcade']);
+const EXPLICIT_LOBBY_GAMES = new Set(['lovematch', 'colormatch', 'iqduel', 'arcade', 'typingrace']);
 const needsExplicitLobby = gameId => EXPLICIT_LOBBY_GAMES.has(gameId);
 
 const state = {
@@ -51,7 +51,7 @@ async function ensureBackend() {
       import('./firebase.js'),
       import('./services/auth-service.js'),
       import('./services/presence-service.js'),
-      import('./services/room-service.js?v=0.51.4')
+      import('./services/room-service.js?v=0.51.6')
     ]).then(([firebase, auth, presence, rooms]) => {
       if (!firebase.isFirebaseConfigured) {
         throw new Error('FIREBASE_NOT_CONFIGURED: Isi konfigurasi Web App project baru pada js/firebase.js sebelum membuat atau bergabung ke sesi.');
@@ -96,7 +96,7 @@ function openDialog(mode, gameId = 'photobooth') {
   setDialogError('');
   state.pendingGameId = gameId;
   const createMode = mode === 'create';
-  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
+  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', typingrace: 'Type Rush', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
   dialog.querySelector('.eyebrow').textContent = `${activityName.toUpperCase()} BERDUA`;
   dialogTitle.textContent = createMode ? `Buat sesi ${activityName}` : `Gabung ${activityName}`;
   createForm.querySelector('button[type="submit"]').innerHTML = `Buat sesi ${activityName} <span>♡</span>`;
@@ -304,6 +304,12 @@ function renderLanding() {
           <div class="game-catalog-preview"><div class="brain-game-preview iq-preview" aria-hidden="true"><div class="iq-preview-top"><span>QUESTION 1 OF 12</span><span>30s</span></div><p>Which tile completes the grid?</p><div class="iq-preview-grid"><span>•</span><span>••</span><span>•••</span><span>••</span><span>•••</span><span>••••</span><span>•••</span><span>••••</span><span>?</span></div><div class="iq-preview-options"><i>••</i><i>•••</i><i>••••</i><i>•••••</i></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-iq-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-iq-join">Gabung sesi</button></div>
         </article>
+        <article class="game-catalog-card" data-game-card="typingrace">
+          <div class="game-catalog-index"><span>MINI GAME 09 · BARU</span></div>
+          <div class="game-catalog-copy"><h2>Type Rush <i>⌨</i></h2><p>Balapan mengetik dengan teks yang sama. Kejar WPM tertinggi, jaga akurasi, dan lihat siapa yang menyelesaikan teks lebih dulu.</p></div>
+          <div class="game-catalog-preview"><div class="tr-home-preview" aria-hidden="true"><div class="tr-home-top"><span>TYPE RUSH</span><span>60s · 2 PLAYERS</span></div><div class="tr-home-passage"><b>Kecepatan</b> bukan segalanya. <i>Ketepatan</i> juga penting saat mengetik.</div><div class="tr-home-progress"><span><i></i></span><b>PLAYER 1</b><strong>48 WPM</strong></div><div class="tr-home-progress blue"><span><i></i></span><b>PLAYER 2</b><strong>52 WPM</strong></div><div class="tr-home-keys"><i>Q</i><i>W</i><i>E</i><i>R</i><i>T</i><i>Y</i><i>U</i><i>I</i><i>O</i><i>P</i></div></div></div>
+          <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-type-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-type-join">Gabung sesi</button></div>
+        </article>
       </div>
     </section>`;
 }
@@ -312,7 +318,7 @@ function renderWaitingRoom(room, current) {
   const roleText = roleLabel(current.role);
   const guestJoined = Boolean(room.guest?.uid);
   const gameId = room.lobby?.selections?.host || 'photobooth';
-  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
+  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', typingrace: 'Type Rush', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
   if (!isSelectableGameId(gameId)) {
     appRoot.innerHTML = `<section class="date-waiting panel"><button class="button button-quiet" data-action="leave-room">← Keluar</button><span class="date-kicker">AKTIVITAS DIARSIPKAN</span><div class="date-waiting-icon">⏸</div><h1>${escapeHtml(activityName)} sedang dinonaktifkan</h1><p>Permainan ini sementara tidak tersedia untuk sesi baru. Implementasinya tetap disimpan, tetapi room ini tidak dapat memulainya.</p><p class="date-small-note">Keluar dari room ini, lalu buat sesi baru dengan permainan yang masih aktif.</p></section>`;
     return;
@@ -324,7 +330,7 @@ function renderWaitingRoom(room, current) {
     const bothOnline = membersJoined && online.host && online.guest;
     const bothReady = bothOnline && ready.host === true && ready.guest === true;
     const playerCard = (playerRole, player, tone) => {
-      const slotLabel = gameId === 'arcade' ? (playerRole === 'host' ? 'PLAYER 1' : 'PLAYER 2') : (playerRole === 'host' ? 'PEMBUAT SESI' : 'PEMAIN KEDUA');
+      const slotLabel = gameId === 'arcade' || gameId === 'typingrace' ? (playerRole === 'host' ? 'PLAYER 1' : 'PLAYER 2') : (playerRole === 'host' ? 'PEMBUAT SESI' : 'PEMAIN KEDUA');
       const memberJoined = Boolean(player?.uid);
       const isOnline = online[playerRole];
       const isReady = ready[playerRole] === true;
@@ -379,10 +385,13 @@ function renderActiveSession(room, current) {
   const isColorMatch = session.gameId === 'colormatch';
   const isIQDuel = session.gameId === 'iqduel';
   const isArcade = session.gameId === 'arcade';
+  const isTypingRace = session.gameId === 'typingrace';
   const isBomberArena = session.gameId === 'bomberarena';
-  const activityName = isDrawTogether ? 'Gambar Bareng' : isGuessPartner ? 'Tebak Pasangan' : isBombStorm ? 'Bomb Storm' : isBalloonPop ? 'Balloon Pop' : isElementalDuo ? 'Elemental Duo' : isLoveMatch ? 'Love Match' : isColorMatch ? 'Color Match' : isIQDuel ? 'IQ Duel' : isArcade ? 'One Tap' : isBomberArena ? 'Bomber Arena' : 'Photobooth';
+  const activityName = isDrawTogether ? 'Gambar Bareng' : isGuessPartner ? 'Tebak Pasangan' : isBombStorm ? 'Bomb Storm' : isBalloonPop ? 'Balloon Pop' : isElementalDuo ? 'Elemental Duo' : isLoveMatch ? 'Love Match' : isColorMatch ? 'Color Match' : isIQDuel ? 'IQ Duel' : isArcade ? 'One Tap' : isTypingRace ? 'Type Rush' : isBomberArena ? 'Bomber Arena' : 'Photobooth';
   appRoot.innerHTML = `<section class="loading-state"><span class="loading-heart">♡</span><p>Membuka ${activityName}…</p></section>`;
-  const modulePromise = isBomberArena
+  const modulePromise = isTypingRace
+    ? import('./games/typing-race.js?v=0.51.6').then(module => ({ mount: module.mountTypingRace }))
+    : isBomberArena
     ? import('./games/bomber-arena.js?v=0.51.3').then(module => ({ mount: module.mountBomberArena }))
     : isArcade
       ? import('./games/arcade.js?v=0.51.0').then(module => ({ mount: module.mountArcade }))
@@ -564,6 +573,8 @@ async function runAction(action, element) {
   if (action === 'open-iq-join') return openDialog('join', 'iqduel');
   if (action === 'open-arcade-create') return openDialog('create', 'arcade');
   if (action === 'open-arcade-join') return openDialog('join', 'arcade');
+  if (action === 'open-type-create') return openDialog('create', 'typingrace');
+  if (action === 'open-type-join') return openDialog('join', 'typingrace');
   if (action === 'open-solo') return openSoloPhotobooth();
   if (action === 'close-dialog') return closeDialog();
   if (action === 'go-home') {

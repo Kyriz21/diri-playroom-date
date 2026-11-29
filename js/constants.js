@@ -24,7 +24,8 @@ export const GAME_CATALOG = [
   { id: 'colormatch', number: '10', title: 'Color Match', subtitle: 'Uji ingatan warna', description: 'Ingat warna dan bangun kembali dengan slider RGB dalam mode Versus atau Duet.', icon: '◉', state: 'active' },
   { id: 'iqduel', number: '11', title: 'IQ Duel', subtitle: 'Adu cepat berpikir', description: 'Pola, logika, deret, analogi, dan hitung cepat. Skor dibuka di akhir.', icon: '✦', state: 'active' },
   { id: 'arcade', number: '12', title: 'One Tap', subtitle: 'Satu jalur · dua pemain', description: 'Terbang bersama pada satu jalur. Ketuk untuk melewati pipa dan kumpulkan skor masing-masing.', icon: '🪽', state: 'active' },
-  { id: 'bomberarena', number: '13', title: 'Bomber Arena', subtitle: 'Dinonaktifkan sementara', description: 'Mode ini diarsipkan sementara. Implementasi tetap disimpan untuk pengembangan berikutnya.', icon: '💣', state: 'archived' }
+  { id: 'typingrace', number: '14', title: 'Type Rush', subtitle: 'Balapan mengetik berdua', description: 'Ketik teks yang sama, kejar WPM tertinggi, dan jaga akurasi.', icon: '⌨', state: 'active' },
+  { id: 'bomberarena', number: '15', title: 'Bomber Arena', subtitle: 'Dinonaktifkan sementara', description: 'Mode ini diarsipkan sementara. Implementasi tetap disimpan untuk pengembangan berikutnya.', icon: '💣', state: 'archived' }
 ];
 
 export const GAME_LABELS = Object.fromEntries(GAME_CATALOG.map(game => [game.id, game.title]));

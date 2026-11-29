@@ -1,0 +1,95 @@
+/* Type Rush — live two-player typing race */
+.tr-shell { --tr-pink:#e967a0; --tr-blue:#5798df; }
+.tr-setup-panel,.tr-play-panel,.tr-result-panel { display:grid; gap:17px; }
+.tr-setup-panel { max-width:850px; margin:0 auto; }
+.tr-setup-panel h2,.tr-result-panel h2 { margin:0; color:#282431; font-size:clamp(25px,4vw,37px); line-height:1.1; letter-spacing:-.06em; }
+.tr-setup-panel>p,.tr-result-panel>p { max-width:720px; margin:0; color:#7c7885; font-size:13px; line-height:1.7; }
+.tr-how-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:4px 0; }
+.tr-how-grid article { display:grid; gap:7px; min-width:0; padding:15px; border:1px solid #eee7f0; border-radius:15px; background:#fff; }
+.tr-how-grid article>strong { color:#d76b9d; font:900 10px ui-monospace,monospace; letter-spacing:.08em; }
+.tr-how-grid article>b { color:#403847; font-size:13px; }
+.tr-how-grid article>span { color:#8a8490; font-size:10px; line-height:1.55; }
+.tr-setup-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:5px; }
+.tr-setup-footer small { color:#99929d; font-size:10px; line-height:1.5; }
+.tr-waiting-note { display:inline-flex; align-items:center; gap:8px; color:#8b8292; font-size:11px; font-weight:750; }
+.tr-waiting-note i { width:7px; height:7px; border-radius:50%; background:#d76b9d; box-shadow:0 0 0 4px rgba(215,107,157,.12); animation:tr-pulse 1.4s infinite; }
+@keyframes tr-pulse { 50% { opacity:.35; transform:scale(.8); } }
+.tr-play-panel { max-width:940px; margin:0 auto; gap:19px; }
+.tr-race-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tr-race-topline>div:first-child { display:grid; justify-items:start; gap:8px; }
+.tr-race-topline strong { color:#a18b9e; font-size:9px; font-weight:900; letter-spacing:.12em; }
+.tr-clock { min-width:86px; padding:10px 13px; border:1px solid #eee4ef; border-radius:13px; color:#3a3441; background:#fff; font:900 21px ui-monospace,monospace; text-align:center; }
+.tr-race-players { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tr-player-card { min-width:0; padding:13px; border:1px solid #f0e7ee; border-radius:15px; background:#fff; }
+.tr-player-card.is-pink { --tr-player-color:var(--tr-pink); }
+.tr-player-card.is-blue { --tr-player-color:var(--tr-blue); }
+.tr-player-head { display:flex; align-items:center; gap:9px; min-width:0; }
+.tr-player-avatar { width:34px; height:34px; display:grid; place-items:center; flex:0 0 auto; border-radius:11px; background:color-mix(in srgb,var(--tr-player-color) 12%,white); font-size:18px; }
+.tr-player-name { display:grid; gap:2px; min-width:0; }
+.tr-player-name small { color:#a29aa6; font-size:8px; font-weight:900; letter-spacing:.1em; }
+.tr-player-name strong { overflow:hidden; color:#403947; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.tr-player-state { margin-left:auto; color:var(--tr-player-color); font-size:8px; font-weight:900; letter-spacing:.07em; white-space:nowrap; }
+.tr-race-track { position:relative; height:8px; margin:16px 6px 13px; border-radius:99px; background:#f1edf3; }
+.tr-race-track:after { position:absolute; top:-3px; right:0; width:2px; height:14px; border-radius:2px; background:#d7c9d9; content:""; }
+.tr-race-fill { display:block; width:0; height:100%; border-radius:99px; background:var(--tr-player-color); transition:width .15s linear; }
+.tr-race-runner { position:absolute; top:50%; display:grid; width:25px; height:25px; place-items:center; border:2px solid #fff; border-radius:50%; background:color-mix(in srgb,var(--tr-player-color) 16%,white); box-shadow:0 3px 8px rgba(60,45,70,.13); font-size:13px; transform:translate(-50%,-50%); transition:left .15s linear; }
+.tr-player-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.tr-player-metrics>span { display:grid; gap:2px; min-width:0; text-align:center; }
+.tr-player-metrics b { color:#4b4350; font:850 15px ui-monospace,monospace; }
+.tr-player-metrics small { color:#a39ba7; font-size:7px; font-weight:900; letter-spacing:.06em; }
+.tr-prompt-label { display:flex; justify-content:space-between; gap:10px; color:#a08c9d; font-size:8px; font-weight:900; letter-spacing:.1em; }
+.tr-prompt { min-height:150px; padding:22px; border:1px solid #e9e3ed; border-radius:17px; color:#77717f; background:linear-gradient(145deg,#fff,#fcf9fd); font:600 clamp(14px,1.75vw,18px)/2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.005em; white-space:pre-wrap; overflow-wrap:anywhere; }
+.tr-prompt .is-correct { color:#239d7a; }
+.tr-prompt .is-error { color:#df4770; background:#ffe8ef; border-radius:3px; text-decoration:underline wavy #df4770; }
+.tr-prompt .is-current { color:#39313f; border-bottom:2px solid #d95d98; }
+.tr-prompt .is-pending { color:#b9b3bf; }
+.tr-input-label { color:#a08c9d; font-size:8px; font-weight:900; letter-spacing:.12em; }
+.tr-input { display:block; width:100%; min-height:110px; resize:vertical; padding:15px 17px; border:1px solid #e6dce9; border-radius:14px; outline:0; color:#332d39; background:#fff; font:600 14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; transition:border-color .15s,box-shadow .15s; }
+.tr-input:focus { border-color:#d78bb0; box-shadow:0 0 0 4px rgba(215,139,176,.13); }
+.tr-input:disabled { opacity:.72; background:#faf8fb; }
+.tr-input-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#9b929f; font-size:9px; }
+.tr-input-footer b { color:#a45d87; font:900 12px ui-monospace,monospace; }
+.tr-result-panel { max-width:850px; margin:0 auto; text-align:center; }
+.tr-result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:5px; }
+.tr-result-player { position:relative; display:grid; justify-items:center; gap:8px; padding:22px 15px; border:1px solid #eee5ed; border-radius:18px; background:#fff; }
+.tr-result-player.is-winner { border-color:#e7a6c4; box-shadow:0 8px 25px rgba(215,107,157,.1); }
+.tr-result-player>span { color:#9b8f9e; font-size:9px; font-weight:900; letter-spacing:.08em; }
+.tr-result-player h3 { margin:0; color:#403847; font-size:13px; }
+.tr-result-player>strong { color:#d65b96; font:950 42px/1 ui-monospace,monospace; letter-spacing:-.08em; }
+.tr-result-player>strong small { font-size:12px; letter-spacing:0; }
+.tr-result-player.is-blue>strong { color:#4c91d5; }
+.tr-result-stats { display:flex; justify-content:center; flex-wrap:wrap; gap:7px; color:#918a96; font-size:9px; }
+.tr-winner-label { padding:5px 9px; border-radius:99px; color:#ad4f80; background:#fff0f6; font-size:8px; letter-spacing:.1em; }
+.tr-result-text { padding:12px 15px; border:1px solid #eee7ef; border-radius:12px; text-align:left; }
+.tr-result-text summary { color:#7e7182; cursor:pointer; font-size:10px; font-weight:850; }
+.tr-result-text p { margin:10px 0 0; color:#706977; font:11px/1.8 ui-monospace,monospace; }
+
+/* Small home preview follows the exact same catalog preview frame as other cards. */
+.tr-home-preview { width:100%; height:154px; min-height:154px; max-height:154px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; padding:10px 12px; overflow:hidden; border:1px solid #272641; border-radius:15px; color:#f7f3ff; background:radial-gradient(circle at 85% 8%,rgba(158,130,227,.19),transparent 34%),#1d1b33; box-shadow:0 8px 20px rgba(40,33,63,.12); }
+.tr-home-top { display:flex; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.12); color:#ded4ff; font-size:7px; font-weight:900; letter-spacing:.1em; }
+.tr-home-top span:last-child { color:#b7afc7; font-size:6px; }
+.tr-home-passage { min-height:38px; padding:7px 8px; border:1px solid rgba(255,255,255,.1); border-radius:7px; color:#a8a4b7; background:rgba(255,255,255,.045); font:7px/1.7 ui-monospace,monospace; }
+.tr-home-passage b { color:#75d9b7; font-weight:800; }
+.tr-home-passage i { color:#f18eb6; font-style:normal; }
+.tr-home-progress { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:6px; color:#f09abe; font-size:6px; font-weight:900; }
+.tr-home-progress.blue { color:#81b9ef; }
+.tr-home-progress>span { height:4px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.12); }
+.tr-home-progress>span i { display:block; width:62%; height:100%; border-radius:99px; background:currentColor; }
+.tr-home-progress.blue>span i { width:76%; }
+.tr-home-progress strong { font:800 7px ui-monospace,monospace; }
+.tr-home-keys { display:flex; justify-content:center; gap:3px; }
+.tr-home-keys i { width:15px; height:14px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.2); border-bottom-width:2px; border-radius:3px; color:#e9e3f3; background:rgba(255,255,255,.08); font:700 6px ui-monospace,monospace; font-style:normal; }
+
+.game-catalog-preview > .tr-home-preview { height:154px; min-height:154px; max-height:154px; }
+@media(max-width:700px) {
+  .tr-how-grid { grid-template-columns:1fr; }
+  .tr-race-players,.tr-result-grid { grid-template-columns:1fr; }
+  .tr-prompt { min-height:180px; padding:15px; font-size:13px; }
+  .tr-input { min-height:125px; font-size:13px; }
+  .tr-prompt-label { flex-direction:column; gap:4px; }
+  .tr-player-metrics b { font-size:14px; }
+  .tr-input-footer { align-items:flex-start; }
+  .tr-setup-footer { align-items:stretch; }
+  .tr-setup-footer .button { width:100%; }
+  .tr-clock { min-width:75px; font-size:18px; }
+}
