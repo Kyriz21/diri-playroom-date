@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   TYPE_RACE_DURATION_MS, TYPE_RACE_START_DELAY_MS, TYPE_RACE_PROMPTS,
-  chooseTypingPrompt, getTypingMetrics, compareTypingResults, formatTypingTime
+  chooseTypingPrompt, getTypingMetrics, getTypingElapsedMs, compareTypingResults, formatTypingTime
 } from '../js/games/typing-race-logic.js';
 
 const root = new URL('../', import.meta.url);
@@ -37,6 +37,32 @@ test('Type Rush calculates character progress, WPM, accuracy, errors, and comple
   assert.equal(getTypingMetrics('abcd', 'abX', 30_000).progress, 75);
 });
 
+
+test('Type Rush restores a completed player WPM from the shared start when progress.startedAt was overwritten', () => {
+  const target = 'x'.repeat(271);
+  const completedAt = 40_000;
+  const sharedStartedAt = 10_000;
+  const result = compareTypingResults(target,
+    { typed: target, completedAt },
+    { typed: 'x'.repeat(154), updatedAt: completedAt },
+    60_000,
+    sharedStartedAt
+  );
+  assert.equal(result.metrics.host.wpm, 108, '271 correct characters in 30 seconds is about 108 standard WPM');
+  assert.notEqual(result.metrics.host.wpm, 0);
+  assert.equal(result.metrics.host.completed, true);
+  assert.equal(result.winner, 'host');
+});
+
+test('Type Rush prefers a saved per-player elapsed duration and safely falls back when timing metadata is missing', () => {
+  const target = 'x'.repeat(271);
+  assert.equal(getTypingElapsedMs({ elapsedMs: 30_000, completedAt: 40_000 }, 60_000, 10_000), 30_000);
+  assert.equal(getTypingElapsedMs({ completedAt: 40_000 }, 60_000, 10_000), 30_000);
+  assert.equal(getTypingElapsedMs({ completedAt: 40_000 }, 45_000, 0), 45_000, 'missing shared and player start times use the result fallback, never epoch time');
+  const metric = getTypingMetrics(target, target, getTypingElapsedMs({ completedAt: 40_000 }, 60_000, 10_000));
+  assert.equal(metric.wpm, 108);
+});
+
 test('Type Rush selects a winner by completion, then correct characters, accuracy, and WPM', () => {
   const target = 'kalimat yang sama';
   const first = compareTypingResults(target,
@@ -58,6 +84,9 @@ test('Type Rush uses a 60-second race and a shared synchronized countdown', asyn
   assert.match(game, /meta: \{ phase: 'playing', startedAt: beginsAt, deadlineAt: beginsAt \+ TYPE_RACE_DURATION_MS/);
   assert.match(game, /roomGames\/\$\{code\}\/\$\{session\.sessionId\}\/public/);
   assert.match(game, /progress\/\$\{role\}/);
+  assert.match(game, /startedAt: startedAt\(\)/, 'each progress overwrite preserves the shared race start');
+  assert.match(game, /payload\.elapsedMs = Math\.max/);
+  assert.match(game, /compareTypingResults\(target, progress\.host \|\| \{\}, progress\.guest \|\| \{\}, elapsed, startedAt\(\)\)/);
   assert.match(game, /runTransaction\(metaRef/);
   assert.match(game, /data-tr-input/);
   assert.match(logic, /correctChars/);
@@ -75,17 +104,25 @@ test('Type Rush is registered as an active two-player game and has only create/j
   assert.match(roomService, /EXPLICIT_LOBBY_GAMES = new Set\([^\]]*'typingrace'/);
   assert.match(app, /open-type-create/);
   assert.match(app, /open-type-join/);
-  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.51\.6'/);
+  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.51\.7'/);
   assert.equal((cards.match(/data-action="open-type-(?:create|join)"/g) || []).length, 2);
   assert.match(rules.rules.rooms.$roomCode.lobby.selections.$role['.validate'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.ready.$role['.write'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.validate'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.write'], /typingrace/);
-  assert.match(html, /typing-race\.css\?v=0\.51\.6/);
+  assert.match(html, /typing-race\.css\?v=0\.51\.7/);
 });
 
 test('Type Rush time formatting is stable for countdowns and elapsed time', () => {
   assert.equal(formatTypingTime(60_000), '1:00');
   assert.equal(formatTypingTime(1_250), '0:02');
   assert.equal(formatTypingTime(-50), '0:00');
+});
+
+
+test('Type Rush result screen explains the metrics and winner rules in player-friendly Indonesian', async () => {
+  const game = await read('js/games/typing-race.js');
+  for (const term of ['WPM (Words Per Minute)', 'Akurasi', 'Huruf benar', 'Kesalahan', 'Progress', 'Waktu penyelesaian', 'Cara menentukan pemenang']) {
+    assert.ok(game.includes(term), `result glossary should explain ${term}`);
+  }
 });

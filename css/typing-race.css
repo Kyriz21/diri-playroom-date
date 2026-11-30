@@ -60,6 +60,15 @@
 .tr-result-player.is-blue>strong { color:#4c91d5; }
 .tr-result-stats { display:flex; justify-content:center; flex-wrap:wrap; gap:7px; color:#918a96; font-size:9px; }
 .tr-winner-label { padding:5px 9px; border-radius:99px; color:#ad4f80; background:#fff0f6; font-size:8px; letter-spacing:.1em; }
+
+.tr-result-glossary { padding:14px 16px; border:1px solid #eee7ef; border-radius:14px; background:linear-gradient(145deg,#fff,#fcf9fd); text-align:left; }
+.tr-result-glossary>summary { color:#62566a; cursor:pointer; font-size:12px; font-weight:900; }
+.tr-glossary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:13px; }
+.tr-glossary-grid article { min-width:0; padding:11px 12px; border:1px solid #f0e9f1; border-radius:10px; background:#fff; }
+.tr-glossary-grid b { display:block; margin-bottom:5px; color:#514658; font-size:10px; }
+.tr-glossary-grid p,.tr-glossary-winner { margin:0; color:#827987; font-size:10px; line-height:1.65; }
+.tr-glossary-winner { margin-top:12px; padding:11px 12px; border-radius:10px; background:#fff0f6; }
+.tr-glossary-winner b { color:#a64e7b; }
 .tr-result-text { padding:12px 15px; border:1px solid #eee7ef; border-radius:12px; text-align:left; }
 .tr-result-text summary { color:#7e7182; cursor:pointer; font-size:10px; font-weight:850; }
 .tr-result-text p { margin:10px 0 0; color:#706977; font:11px/1.8 ui-monospace,monospace; }
@@ -83,6 +92,7 @@
 .game-catalog-preview > .tr-home-preview { height:154px; min-height:154px; max-height:154px; }
 @media(max-width:700px) {
   .tr-how-grid { grid-template-columns:1fr; }
+  .tr-glossary-grid { grid-template-columns:1fr; }
   .tr-race-players,.tr-result-grid { grid-template-columns:1fr; }
   .tr-prompt { min-height:180px; padding:15px; font-size:13px; }
   .tr-input { min-height:125px; font-size:13px; }

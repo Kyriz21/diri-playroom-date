@@ -31,7 +31,8 @@ export function getTypingMetrics(target, typed, elapsedMs = TYPE_RACE_DURATION_M
     if (entered[index] === expected[index]) correctChars += 1;
   }
   const errors = entered.length - correctChars;
-  const elapsedMinutes = Math.max(1_000, Number(elapsedMs) || 0) / 60_000;
+  const safeElapsedMs = Math.max(1_000, Number(elapsedMs) || 0);
+  const elapsedMinutes = safeElapsedMs / 60_000;
   const accuracy = entered.length ? Math.round((correctChars / entered.length) * 100) : 0;
   const wpm = Math.round((correctChars / 5) / elapsedMinutes);
   const progress = expected.length ? Math.round((entered.length / expected.length) * 100) : 0;
@@ -41,15 +42,37 @@ export function getTypingMetrics(target, typed, elapsedMs = TYPE_RACE_DURATION_M
     errors,
     accuracy,
     wpm,
+    elapsedMs: safeElapsedMs,
     progress: Math.min(100, progress),
     completed: expected.length > 0 && entered === expected
   };
 }
 
-export function compareTypingResults(target, host, guest, elapsedMs = TYPE_RACE_DURATION_MS) {
+// Resolve a player's typing duration without ever subtracting an epoch timestamp
+// from zero. Older v0.51.6 records may lack progress.startedAt because the client
+// replaced that branch on every keystroke; the shared race start remains available
+// in public.meta.startedAt and is supplied as the fallback here.
+export function getTypingElapsedMs(progress, fallbackElapsedMs = TYPE_RACE_DURATION_MS, sharedStartedAt = 0) {
+  const storedElapsed = Number(progress?.elapsedMs);
+  if (Number.isFinite(storedElapsed) && storedElapsed >= 1_000 && storedElapsed <= TYPE_RACE_DURATION_MS + 5_000) {
+    return storedElapsed;
+  }
+
+  const completedAt = Number(progress?.completedAt);
+  const ownStartedAt = Number(progress?.startedAt) || Number(sharedStartedAt);
+  if (Number.isFinite(completedAt) && completedAt > 0 && ownStartedAt > 0 && completedAt >= ownStartedAt) {
+    const measured = completedAt - ownStartedAt;
+    if (measured <= TYPE_RACE_DURATION_MS + 5_000) return Math.max(1_000, measured);
+  }
+
+  const fallback = Number(fallbackElapsedMs);
+  return Math.max(1_000, Number.isFinite(fallback) && fallback > 0 ? fallback : TYPE_RACE_DURATION_MS);
+}
+
+export function compareTypingResults(target, host, guest, elapsedMs = TYPE_RACE_DURATION_MS, sharedStartedAt = 0) {
   const metrics = {
-    host: getTypingMetrics(target, host?.typed, host?.completedAt ? host.completedAt - (host.startedAt || 0) : elapsedMs),
-    guest: getTypingMetrics(target, guest?.typed, guest?.completedAt ? guest.completedAt - (guest.startedAt || 0) : elapsedMs)
+    host: getTypingMetrics(target, host?.typed, getTypingElapsedMs(host, elapsedMs, sharedStartedAt)),
+    guest: getTypingMetrics(target, guest?.typed, getTypingElapsedMs(guest, elapsedMs, sharedStartedAt))
   };
   let winner = 'draw';
   if (metrics.host.completed && !metrics.guest.completed) winner = 'host';

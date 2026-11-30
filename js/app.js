@@ -51,7 +51,7 @@ async function ensureBackend() {
       import('./firebase.js'),
       import('./services/auth-service.js'),
       import('./services/presence-service.js'),
-      import('./services/room-service.js?v=0.51.6')
+      import('./services/room-service.js?v=0.51.7')
     ]).then(([firebase, auth, presence, rooms]) => {
       if (!firebase.isFirebaseConfigured) {
         throw new Error('FIREBASE_NOT_CONFIGURED: Isi konfigurasi Web App project baru pada js/firebase.js sebelum membuat atau bergabung ke sesi.');
@@ -390,7 +390,7 @@ function renderActiveSession(room, current) {
   const activityName = isDrawTogether ? 'Gambar Bareng' : isGuessPartner ? 'Tebak Pasangan' : isBombStorm ? 'Bomb Storm' : isBalloonPop ? 'Balloon Pop' : isElementalDuo ? 'Elemental Duo' : isLoveMatch ? 'Love Match' : isColorMatch ? 'Color Match' : isIQDuel ? 'IQ Duel' : isArcade ? 'One Tap' : isTypingRace ? 'Type Rush' : isBomberArena ? 'Bomber Arena' : 'Photobooth';
   appRoot.innerHTML = `<section class="loading-state"><span class="loading-heart">♡</span><p>Membuka ${activityName}…</p></section>`;
   const modulePromise = isTypingRace
-    ? import('./games/typing-race.js?v=0.51.6').then(module => ({ mount: module.mountTypingRace }))
+    ? import('./games/typing-race.js?v=0.51.7').then(module => ({ mount: module.mountTypingRace }))
     : isBomberArena
     ? import('./games/bomber-arena.js?v=0.51.3').then(module => ({ mount: module.mountBomberArena }))
     : isArcade

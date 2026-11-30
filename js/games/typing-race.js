@@ -1,7 +1,7 @@
 import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
 import {
   TYPE_RACE_DURATION_MS, TYPE_RACE_START_DELAY_MS, chooseTypingPrompt,
-  getTypingMetrics, compareTypingResults, formatTypingTime
+  getTypingMetrics, getTypingElapsedMs, compareTypingResults, formatTypingTime
 } from './typing-race-logic.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
@@ -32,6 +32,21 @@ export function mountTypingRace(root, context) {
   const startedAt = () => Number(pub.meta?.startedAt || 0);
   const deadlineAt = () => Number(pub.meta?.deadlineAt || (startedAt() + TYPE_RACE_DURATION_MS));
 
+  function localProgressSnapshot() {
+    const item = { ...(pub.progress?.[role] || {}), typed: typedDraft };
+    if (myCompletedAt) {
+      item.startedAt = Number(item.startedAt) || startedAt();
+      item.completedAt = Number(item.completedAt) || myCompletedAt;
+      item.elapsedMs = Number(item.elapsedMs) || Math.max(1_000, myCompletedAt - (item.startedAt || startedAt()));
+    }
+    return item;
+  }
+
+  function metricsForProgress(item, now = Date.now()) {
+    const fallbackElapsed = Math.max(1_000, Math.min(TYPE_RACE_DURATION_MS, now - startedAt()));
+    return getTypingMetrics(promptText(), item?.typed, getTypingElapsedMs(item, fallbackElapsed, startedAt()));
+  }
+
   function promptMarkup(target, typed) {
     return [...target].map((character, index) => {
       const entered = typed[index];
@@ -53,12 +68,13 @@ export function mountTypingRace(root, context) {
 
   function playPanel() {
     const target = promptText();
-    const elapsed = Math.max(0, Date.now() - startedAt());
-    const ownMetrics = getTypingMetrics(target, typedDraft, Math.max(1000, elapsed));
+    const now = Date.now();
+    const ownItem = localProgressSnapshot();
+    const ownMetrics = metricsForProgress(ownItem, now);
     const progress = pub.progress || {};
     const tracks = ['host', 'guest'].map(playerRole => {
-      const item = playerRole === role ? myProgress() : (progress[playerRole] || {});
-      return playerTrack(playerRole, item, getTypingMetrics(target, item.typed, Math.max(1000, elapsed)));
+      const item = playerRole === role ? ownItem : (progress[playerRole] || {});
+      return playerTrack(playerRole, item, metricsForProgress(item, now));
     }).join('');
     const hasStarted = Date.now() >= startedAt();
     const isDone = ownMetrics.completed || Boolean(myCompletedAt || pub.progress?.[role]?.completedAt);
@@ -69,14 +85,14 @@ export function mountTypingRace(root, context) {
     const target = promptText();
     const progress = pub.progress || {};
     const elapsed = Math.max(1000, Math.min(TYPE_RACE_DURATION_MS, Number(pub.meta?.finishedAt || Date.now()) - startedAt()));
-    const result = compareTypingResults(target, progress.host || {}, progress.guest || {}, elapsed);
+    const result = compareTypingResults(target, progress.host || {}, progress.guest || {}, elapsed, startedAt());
     const winner = result.winner === 'draw' ? 'Hasil seri!' : `${names[result.winner]} menang!`;
     const cards = ['host', 'guest'].map(playerRole => {
       const metric = result.metrics[playerRole];
       const isWinner = result.winner === playerRole;
-      return `<article class="tr-result-player ${playerRole === 'host' ? 'is-pink' : 'is-blue'} ${isWinner ? 'is-winner' : ''}"><span>${roleAvatars[playerRole]} ${roleNames[playerRole]}</span><h3>${esc(names[playerRole])}</h3><strong>${metric.wpm} <small>WPM</small></strong><div class="tr-result-stats"><span>${metric.accuracy}% akurasi</span><span>${metric.correctChars} huruf benar</span><span>${metric.errors} kesalahan</span></div>${isWinner ? '<b class="tr-winner-label">PEMENANG</b>' : ''}</article>`;
+      return `<article class="tr-result-player ${playerRole === 'host' ? 'is-pink' : 'is-blue'} ${isWinner ? 'is-winner' : ''}"><span>${roleAvatars[playerRole]} ${roleNames[playerRole]}</span><h3>${esc(names[playerRole])}</h3><strong>${metric.wpm} <small>WPM</small></strong><div class="tr-result-stats"><span>${metric.accuracy}% akurasi</span><span>${metric.correctChars} huruf benar</span><span>${metric.errors} kesalahan</span><span>${formatTypingTime(metric.elapsedMs)} durasi</span></div>${isWinner ? '<b class="tr-winner-label">PEMENANG</b>' : ''}</article>`;
     }).join('');
-    return `<section class="bm-panel tr-result-panel"><span class="bm-tag">HASIL TYPE RUSH</span><h2>${winner}</h2><p>Balapan selesai. Kecepatan dihitung dari lima karakter per kata, sedangkan akurasi membandingkan huruf benar dengan seluruh huruf yang diketik.</p><div class="tr-result-grid">${cards}</div><details class="tr-result-text"><summary>Lihat kembali teks balapan</summary><p>${esc(target)}</p></details><div class="bm-result-actions">${role === 'host' ? '<button class="button button-primary" data-tr-action="back">Kembali ke lobi</button>' : '<span class="tr-waiting-note"><i></i> Menunggu pembuat sesi kembali ke lobi…</span>'}</div></section>`;
+    return `<section class="bm-panel tr-result-panel"><span class="bm-tag">HASIL TYPE RUSH</span><h2>${winner}</h2><p>Hasil dihitung dari kecepatan, ketepatan, dan waktu penyelesaian masing-masing pemain.</p><div class="tr-result-grid">${cards}</div><details class="tr-result-glossary" open><summary>Memahami hasil pertandingan</summary><div class="tr-glossary-grid"><article><b>WPM (Words Per Minute)</b><p>Perkiraan jumlah kata standar yang diketik per menit. Sistem memakai patokan 5 karakter termasuk spasi sebagai 1 kata, lalu menghitungnya berdasarkan waktu mengetik.</p></article><article><b>Akurasi</b><p>Persentase karakter yang benar dibandingkan seluruh karakter yang sudah diketik. Semakin tinggi persentasenya, semakin tepat ketikanmu.</p></article><article><b>Huruf benar</b><p>Jumlah karakter yang cocok dengan teks target pada posisi yang tepat.</p></article><article><b>Kesalahan</b><p>Jumlah karakter yang tidak cocok dengan teks target pada hasil akhir. Karakter yang sudah diperbaiki dengan Backspace tidak dihitung sebagai kesalahan akhir.</p></article><article><b>Progress</b><p>Persentase panjang teks yang sudah diketik. Progress menunjukkan seberapa jauh kamu mengetik, bukan seberapa banyak yang benar.</p></article><article><b>Waktu penyelesaian</b><p>Lama waktu sejak balapan dimulai sampai seluruh teks berhasil diketik dengan tepat.</p></article></div><p class="tr-glossary-winner"><b>Cara menentukan pemenang:</b> pemain yang menyelesaikan teks lebih dulu menang. Jika hanya satu pemain yang selesai, pemain itu menang. Jika tidak ada yang selesai dalam 60 detik, hasil dibandingkan berdasarkan huruf benar, akurasi, lalu WPM.</p></details><details class="tr-result-text"><summary>Lihat kembali teks balapan</summary><p>${esc(target)}</p></details><div class="bm-result-actions">${role === 'host' ? '<button class="button button-primary" data-tr-action="back">Kembali ke lobi</button>' : '<span class="tr-waiting-note"><i></i> Menunggu pembuat sesi kembali ke lobi…</span>'}</div></section>`;
   }
 
   function render() {
@@ -100,7 +116,7 @@ export function mountTypingRace(root, context) {
     const start = startedAt();
     const beforeStart = now < start;
     const timeExpired = now >= deadlineAt();
-    const elapsed = Math.max(1000, now - start);
+    const elapsed = Math.max(1_000, Math.min(TYPE_RACE_DURATION_MS, now - start));
     const remaining = beforeStart ? start - now : deadlineAt() - now;
     const clock = root.querySelector('[data-tr-clock]');
     const status = root.querySelector('[data-tr-status]');
@@ -108,7 +124,8 @@ export function mountTypingRace(root, context) {
     const help = root.querySelector('[data-tr-help]');
     if (clock) clock.textContent = beforeStart ? `00:0${Math.max(1, Math.ceil(remaining / 1000))}` : formatTypingTime(remaining);
     if (status) status.textContent = beforeStart ? 'BERSIAP…' : 'BALAPAN BERLANGSUNG';
-    const own = getTypingMetrics(target, typedDraft, elapsed);
+    const ownItem = localProgressSnapshot();
+    const own = getTypingMetrics(target, typedDraft, getTypingElapsedMs(ownItem, elapsed, start));
     const ownDone = own.completed || Boolean(myCompletedAt || pub.progress?.[role]?.completedAt);
     if (input) {
       input.disabled = beforeStart || ownDone || timeExpired;
@@ -124,8 +141,8 @@ export function mountTypingRace(root, context) {
     if (ownPercent) ownPercent.textContent = `${own.progress}%`;
 
     for (const playerRole of ['host', 'guest']) {
-      const item = playerRole === role ? { ...(pub.progress?.[playerRole] || {}), typed: typedDraft, completedAt: ownDone ? (myCompletedAt || pub.progress?.[role]?.completedAt) : null } : (pub.progress?.[playerRole] || {});
-      const metrics = getTypingMetrics(target, item.typed, elapsed);
+      const item = playerRole === role ? ownItem : (pub.progress?.[playerRole] || {});
+      const metrics = getTypingMetrics(target, item.typed, getTypingElapsedMs(item, elapsed, start));
       const fill = root.querySelector(`[data-tr-fill="${playerRole}"]`);
       const runner = root.querySelector(`[data-tr-runner="${playerRole}"]`);
       const wpm = root.querySelector(`[data-tr-wpm="${playerRole}"]`);
@@ -188,8 +205,11 @@ export function mountTypingRace(root, context) {
     const target = promptText();
     const complete = typedDraft === target;
     if (complete && !myCompletedAt) myCompletedAt = Date.now();
-    const payload = { typed: typedDraft, updatedAt: Date.now() };
-    if (complete) payload.completedAt = myCompletedAt;
+    const payload = { typed: typedDraft, updatedAt: Date.now(), startedAt: startedAt() };
+    if (complete) {
+      payload.completedAt = myCompletedAt;
+      payload.elapsedMs = Math.max(1_000, myCompletedAt - startedAt());
+    }
     await set(ref(db, `${base}/progress/${role}`), payload).catch(error => {
       toast(`Progres mengetik belum tersimpan: ${error.message}`, 'error');
       throw error;

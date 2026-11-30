@@ -21,3 +21,10 @@ Type Rush uses the explicit online/ready lobby. Both players must be online and 
 
 ## Deployment
 Publish the updated `firebase-database.rules.json` from this release to Realtime Database Rules, then deploy the full ZIP to the GitHub Pages repository root.
+
+
+## Scoring integrity (v0.51.7)
+- Each progress update retains the shared `startedAt` timestamp.
+- When a player completes the passage, the client also stores `completedAt` and the individual `elapsedMs`.
+- Result WPM uses stored `elapsedMs` first, then `completedAt - progress.startedAt`, then `completedAt - public.meta.startedAt`, and finally the final race duration as a safe fallback. It never subtracts an epoch timestamp from zero.
+- Result cards display each player's duration and an Indonesian glossary for WPM, accuracy, correct characters, errors, progress, duration, and winner rules.

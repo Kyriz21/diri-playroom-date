@@ -1,3 +1,12 @@
+## v0.51.7 — Type Rush scoring repair & result glossary
+
+- Memperbaiki bug WPM 0 pada pemain yang menyelesaikan teks: `progress/{role}` ditulis ulang dengan `set()`, dan payload sebelumnya tidak menyertakan kembali `startedAt`. Perhitungan hasil kini memakai durasi individual tersimpan, lalu fallback ke `public.meta.startedAt` bersama jika metadata waktu pemain tidak ada.
+- Setiap pembaruan progres mempertahankan `startedAt`; ketika teks selesai, aplikasi menyimpan `completedAt` dan `elapsedMs` untuk menghitung WPM final.
+- Tampilan WPM pemain yang sudah selesai dibekukan pada durasi penyelesaiannya, tidak terus berubah saat menunggu pasangan.
+- Kartu hasil kini menampilkan durasi dan menyediakan bagian **Memahami hasil pertandingan** yang menjelaskan WPM, akurasi, huruf benar, kesalahan, progress, durasi, serta cara menentukan pemenang.
+- Firebase Rules tidak berubah dari v0.51.6. Tidak perlu Publish ulang jika Rules v0.51.6 sudah aktif.
+- `npm test`: 271/271 tes lulus. Pengujian dua perangkat dengan Firebase aktif tetap diperlukan.
+
 ## v0.51.5 — Unified game catalog & two-player-only entry
 
 - Menyatukan delapan kartu mini-game aktif (Gambar Bareng, Tebak Pasangan, Bomb Storm, Balloon Pop, One Tap, Love Match, Color Match, dan IQ Duel) ke dalam satu pola visual: nomor game, judul/deskripsi, preview dengan ukuran konsisten, lalu tombol aksi.
@@ -373,7 +382,7 @@
 - Memperbarui cache-busting modul Bomber Arena dan versi proyek. Firebase Rules tidak diubah.
 - `npm test`: 257/257 lulus. Pengujian live Firebase tetap diperlukan untuk mengetahui path yang ditolak pada project aktif.
 
-## v0.51.6 — Type Rush · Two-player Typing Race
+## v0.51.7 — Type Rush · Two-player Typing Race
 - Menambahkan Type Rush sebagai mini-game aktif baru dengan kartu dan preview di homepage serta alur Buat sesi/Gabung sesi.
 - Menambahkan bank 12 teks orisinal Bahasa Indonesia; host memilih satu teks yang dibagikan sama ke kedua pemain.
 - Countdown bersama 3,5 detik dan waktu balapan 60 detik memakai timestamp sesi yang sama.
