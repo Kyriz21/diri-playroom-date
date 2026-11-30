@@ -258,55 +258,55 @@ function renderLanding() {
       <div class="game-catalog-list">
         <article class="game-catalog-card" data-game-card="drawtogether">
           <div class="game-catalog-index"><span>MINI GAME 01</span></div>
-          <div class="game-catalog-copy"><h2>Gambar Bareng <i>✎</i></h2><p>Dapatkan instruksi yang sama, gambar dari dua tempat, dan lihat coretan satu sama lain secara langsung.</p></div>
+          <div class="game-catalog-info"><h2>Gambar Bareng <i>✎</i></h2><p>Dapatkan tema yang sama, lalu gambar di kanvas masing-masing. Lihat coretan dan hasil gambar pasangan secara langsung.</p></div>
           <div class="game-catalog-preview"><div class="landing-game-preview draw-home-preview" aria-hidden="true"><div class="lhp-top"><span>LIVE CANVAS</span><span>PLAYER 1 · 2</span></div><div class="draw-home-paper"><div class="draw-home-sheet pink"><i></i><b>P1</b></div><div class="draw-home-sheet lilac"><i></i><b>P2</b></div><span class="draw-home-sync">↔</span></div><div class="lhp-bottom"><i></i> CORETAN LANGSUNG</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-draw-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-draw-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="guesspartner">
           <div class="game-catalog-index"><span>MINI GAME 02</span></div>
-          <div class="game-catalog-copy"><h2>Tebak Pasangan <i>♡</i></h2><p>Satu orang menjawab pertanyaan tentang dirinya, pasangannya menebak. Buka jawaban bersama dan lihat kecocokan kalian.</p></div>
+          <div class="game-catalog-info"><h2>Tebak Pasangan <i>♡</i></h2><p>Jawab pertanyaan tentang dirimu, lalu tebak jawaban pasangan. Cocokkan jawaban dan lihat seberapa baik kalian saling mengenal.</p></div>
           <div class="game-catalog-preview"><div class="landing-game-preview guess-home-preview" aria-hidden="true"><div class="lhp-top"><span>PERTANYAAN 04 / 20</span><span>♡ MATCH</span></div><div class="guess-home-question">Siapa yang paling sering memulai obrolan?</div><div class="guess-home-answers"><div><b>PLAYER 1</b><span>Jawaban pribadi</span><i>♡</i></div><div><b>PLAYER 2</b><span>Tebakan pasangan</span><i>?</i></div></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-guess-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-guess-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="bombstorm">
           <div class="game-catalog-index"><span>MINI GAME 03</span></div>
-          <div class="game-catalog-copy"><h2>Bomb Storm <i>☄</i></h2><p>Jadikan selfie sebagai karakter, hindari bom yang berjatuhan, dan kumpulkan hati untuk meraih skor tertinggi.</p></div>
+          <div class="game-catalog-info"><h2>Bomb Storm <i>☄</i></h2><p>Gerakkan karaktermu untuk menghindari bom yang jatuh dan mengumpulkan hati. Bertahan selama mungkin untuk meraih skor tertinggi.</p></div>
           <div class="game-catalog-preview"><div class="landing-game-preview bomb-home-preview" aria-hidden="true"><div class="lhp-top"><span>BOMB STORM</span><span>SURVIVE</span></div><div class="bomb-home-sky"><i class="bomb-home-star s1">✦</i><i class="bomb-home-star s2">·</i><i class="bomb-home-fall f1">●</i><i class="bomb-home-fall f2">●</i><i class="bomb-home-heart h1">♥</i><i class="bomb-home-heart h2">♥</i><span class="bomb-home-player">🐱</span></div><div class="lhp-bottom"><i></i> HINDARI BOM · KUMPULKAN HATI</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-bomb-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-bomb-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="balloonpop">
           <div class="game-catalog-index"><span>MINI GAME 04</span></div>
-          <div class="game-catalog-copy"><h2>Balloon Pop <i>🎈</i></h2><p>Pecahkan balon sebanyak mungkin, kumpulkan balon hati dan emas, tetapi hindari bom.</p></div>
+          <div class="game-catalog-info"><h2>Balloon Pop <i>🎈</i></h2><p>Pecahkan balon untuk mengumpulkan poin. Ambil balon hati dan emas, tetapi hindari bom agar skor tidak hilang.</p></div>
           <div class="game-catalog-preview"><div class="landing-game-preview balloon-home-preview" aria-hidden="true"><div class="lhp-top"><span>BALLOON POP</span><span>+10 POINTS</span></div><div class="balloon-home-sky"><i class="balloon-orb a">♥</i><i class="balloon-orb b">✦</i><i class="balloon-orb c">●</i><i class="balloon-orb d">♥</i><i class="balloon-home-bomb">💣</i><span class="balloon-home-tap">TAP!</span></div><div class="lhp-bottom"><i></i> POP · SCORE · AVOID BOMBS</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-balloon-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-balloon-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="arcade">
           <div class="game-catalog-index"><span>MINI GAME 05</span></div>
-          <div class="game-catalog-copy"><h2>One Tap <i>✦</i></h2><p>Dua pemain berada di satu jalur terbang. Ketuk layar untuk mengepak, lewati pipa bersama, dan kumpulkan skor selama 60 detik.</p></div>
+          <div class="game-catalog-info"><h2>One Tap <i>✦</i></h2><p>Ketuk layar agar karaktermu mengepak dan melewati pipa di satu jalur bersama. Raih skor tertinggi dalam 60 detik.</p></div>
           <div class="game-catalog-preview"><div class="arcade-preview-screen" aria-label="Pratinjau One Tap untuk Player 1 dan Player 2"><div class="arcade-preview-top"><span>ONE TAP</span><span>SHARED LANE · 60s</span></div><div class="arcade-preview-arena"><i class="arcade-preview-stars"></i><i class="arcade-preview-pipe p1"></i><i class="arcade-preview-pipe p2"></i><i class="arcade-preview-pipe p3"></i><i class="arcade-preview-pipe bottom p1"></i><i class="arcade-preview-pipe bottom p2"></i><i class="arcade-preview-pipe bottom p3"></i><i class="arcade-preview-floor"></i><span class="arcade-preview-character host">🐱</span><span class="arcade-preview-character guest">🐰</span><span class="arcade-preview-heart h1">♥</span><span class="arcade-preview-heart h2">♥</span><span class="arcade-preview-coin">✦</span></div><div class="arcade-preview-score"><b>PLAYER 1</b><span>ONE LANE</span><b>PLAYER 2</b></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-arcade-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-arcade-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="lovematch">
           <div class="game-catalog-index"><span>MINI GAME 06</span></div>
-          <div class="game-catalog-copy"><h2>Love Match <i>♡</i></h2><p>Pilih dari 80 pertanyaan kepribadian; 32 soal dipilih acak. Jawaban tetap pribadi sampai keduanya selesai, lalu lihat profil dan kecocokan kalian.</p></div>
+          <div class="game-catalog-info"><h2>Love Match <i>♡</i></h2><p>Jawab pertanyaan kepribadian secara pribadi. Setelah 32 pertanyaan, lihat profil masing-masing dan seberapa cocok kalian.</p></div>
           <div class="game-catalog-preview"><div class="brain-game-preview love-preview" aria-hidden="true"><div class="brain-progress-top"><span>01 / 32</span><i></i></div><div class="love-preview-question">Akhir pekan idealmu lebih seperti…</div><div class="love-preview-answers"><span>Waktu tenang berdua</span><span>Menjelajah tempat baru</span></div><div class="love-preview-match"><b>♡</b><span>PRIVATE ANSWERS · SHARED REVEAL</span><b>♡</b></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-love-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-love-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="colormatch">
           <div class="game-catalog-index"><span>MINI GAME 07</span></div>
-          <div class="game-catalog-copy"><h2>Color Match <i>◉</i></h2><p>Amati satu warna selama beberapa detik, lalu bangun kembali dari ingatan lewat slider merah, hijau, dan biru.</p></div>
+          <div class="game-catalog-info"><h2>Color Match <i>◉</i></h2><p>Ingat warna yang ditampilkan, lalu susun kembali menggunakan slider merah, hijau, dan biru. Tebakan yang paling mendekati mendapat skor tertinggi.</p></div>
           <div class="game-catalog-preview"><div class="brain-game-preview color-preview" aria-hidden="true"><div class="color-preview-top"><span>ROUND 1 OF 5</span><span>00:03</span></div><div class="color-preview-swatch"></div><div class="color-preview-sliders"><i></i><i></i><i></i></div><div class="color-preview-caption">REMEMBER THE COLOR</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-color-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-color-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="iqduel">
           <div class="game-catalog-index"><span>MINI GAME 08</span></div>
-          <div class="game-catalog-copy"><h2>IQ Duel <i>✦</i></h2><p>Hadapi soal pola, matriks, deret angka, logika, analogi, dan hitung cepat. Jawaban benar dibuka setelah ronde terakhir.</p></div>
+          <div class="game-catalog-info"><h2>IQ Duel <i>✦</i></h2><p>Jawab tantangan pola, logika, deret angka, analogi, dan hitung cepat. Kumpulkan poin sebanyak mungkin sebelum waktu habis.</p></div>
           <div class="game-catalog-preview"><div class="brain-game-preview iq-preview" aria-hidden="true"><div class="iq-preview-top"><span>QUESTION 1 OF 12</span><span>30s</span></div><p>Which tile completes the grid?</p><div class="iq-preview-grid"><span>•</span><span>••</span><span>•••</span><span>••</span><span>•••</span><span>••••</span><span>•••</span><span>••••</span><span>?</span></div><div class="iq-preview-options"><i>••</i><i>•••</i><i>••••</i><i>•••••</i></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-iq-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-iq-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="typingrace">
           <div class="game-catalog-index"><span>MINI GAME 09 · BARU</span></div>
-          <div class="game-catalog-copy"><h2>Type Rush <i>⌨</i></h2><p>Balapan mengetik dengan teks yang sama. Kejar WPM tertinggi, jaga akurasi, dan lihat siapa yang menyelesaikan teks lebih dulu.</p></div>
+          <div class="game-catalog-info"><h2>Type Rush <i>⌨</i></h2><p>Ketik kalimat yang sama secepat dan setepat mungkin. Bandingkan kecepatan mengetik, akurasi, dan waktu penyelesaian.</p></div>
           <div class="game-catalog-preview"><div class="tr-home-preview" aria-hidden="true"><div class="tr-home-top"><span>TYPE RUSH</span><span>60s · 2 PLAYERS</span></div><div class="tr-home-passage"><b>Kecepatan</b> bukan segalanya. <i>Ketepatan</i> juga penting saat mengetik.</div><div class="tr-home-progress"><span><i></i></span><b>PLAYER 1</b><strong>48 WPM</strong></div><div class="tr-home-progress blue"><span><i></i></span><b>PLAYER 2</b><strong>52 WPM</strong></div><div class="tr-home-keys"><i>Q</i><i>W</i><i>E</i><i>R</i><i>T</i><i>Y</i><i>U</i><i>I</i><i>O</i><i>P</i></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-type-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-type-join">Gabung sesi</button></div>
         </article>
@@ -394,7 +394,7 @@ function renderActiveSession(room, current) {
     : isBomberArena
     ? import('./games/bomber-arena.js?v=0.51.3').then(module => ({ mount: module.mountBomberArena }))
     : isArcade
-      ? import('./games/arcade.js?v=0.51.0').then(module => ({ mount: module.mountArcade }))
+      ? import('./games/arcade.js?v=0.51.9').then(module => ({ mount: module.mountArcade }))
     : isLoveMatch
       ? import('./games/love-match.js?v=0.48.0').then(module => ({ mount: module.mountLoveMatch }))
       : isColorMatch

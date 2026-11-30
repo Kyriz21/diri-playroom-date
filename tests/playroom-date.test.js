@@ -105,3 +105,21 @@ test('home menyediakan preview visual untuk seluruh mini-game unggulan yang sebe
   assert.doesNotMatch(app, /<section class="bomber-landing-card">/);
   assert.doesNotMatch(app, /data-action="open-bomber-(?:create|join)"/);
 });
+
+
+test('mobile catalog explicitly presents a readable game title and Indonesian description for every active card', async () => {
+  const app = await readFile(new URL('js/app.js', root), 'utf8');
+  const css = await readFile(new URL('css/game-catalog.css', root), 'utf8');
+  const ids = ['drawtogether', 'guesspartner', 'bombstorm', 'balloonpop', 'arcade', 'lovematch', 'colormatch', 'iqduel', 'typingrace'];
+  for (const id of ids) {
+    const start = app.indexOf(`data-game-card="${id}"`);
+    assert.notEqual(start, -1, `${id} card exists`);
+    const card = app.slice(start, app.indexOf('</article>', start));
+    assert.match(card, /class="game-catalog-info"/);
+    assert.match(card, /<h2>[^<]+/);
+    const paragraph = card.match(/<p>([^<]+)<\/p>/);
+    assert.ok(paragraph && paragraph[1].trim().length >= 45, `${id} has a meaningful description`);
+  }
+  assert.match(css, /grid-template-areas: "index" "info" "preview" "actions"/);
+  assert.match(css, /\.game-catalog-info \{[\s\S]*?display: grid !important/);
+});

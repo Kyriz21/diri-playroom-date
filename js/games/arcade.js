@@ -4,8 +4,8 @@ import { createArcadeFeedback } from '../services/arcade-feedback.js';
 import {
   ARCADE_STAGES, ARCADE_AVATARS, ARCADE_STAGE_DURATION_MS,
   createArcadePlayer, createArcadeEntities, getArcadeEntityPosition,
-  stepArcadePlayer, getArcadeRemaining, getArcadeWinner, getArcadeLane
-} from './arcade-logic.js';
+  stepArcadeFrame, getArcadeRemaining, getArcadeWinner
+} from './arcade-logic.js?v=0.51.9';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const isImageAvatar = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(value) && value.length <= 22000;
@@ -70,8 +70,15 @@ export function mountArcade(root, context) {
   let lastPhase = '';
   let rafId = 0;
   let lastFrame = 0;
+  let physicsAccumulator = 0;
+  let queuedJump = false;
+  let remoteTargetY = null;
+  let remoteRenderY = null;
+  let resizeObserver = null;
+  const supportsPointerEvents = typeof window !== 'undefined' && 'PointerEvent' in window;
   let lastWriteAt = 0;
   let lastNotifyAt = 0;
+  let lastFinishAttemptAt = 0;
   let input = { jump: false, jumpPressed: false };
   let localSim = null;
   let localStageIndex = -1;
@@ -80,6 +87,9 @@ export function mountArcade(root, context) {
   let avatarSources = { host: '', guest: '' };
   let canvas = null;
   let canvasTapHandler = null;
+  let canvasLegacyTapHandler = null;
+  let legacyControlStartHandler = null;
+  let legacyControlEndHandler = null;
   let ctx = null;
   let stageNode = null;
   let timerNode = null;
@@ -154,12 +164,22 @@ export function mountArcade(root, context) {
     bannerNode = root.querySelector('[data-ar-banner]');
     for (const playerRole of ['host', 'guest']) { scoreNodes[playerRole] = root.querySelector(`[data-ar-score="${playerRole}"]`); livesNodes[playerRole] = root.querySelector(`[data-ar-lives="${playerRole}"]`); }
     canvasTapHandler = event => {
-      if (data.meta?.phase !== 'playing' || event.target.closest('[data-ar-input]')) return;
-      event.preventDefault();
+      if (data.meta?.phase !== 'playing' || event.target.closest?.('[data-ar-input]')) return;
+      event.preventDefault?.();
       input.jumpPressed = true;
     };
-    canvas?.addEventListener('pointerdown', canvasTapHandler);
+    if (supportsPointerEvents) canvas?.addEventListener('pointerdown', canvasTapHandler, { passive: false });
+    else {
+      canvasLegacyTapHandler = event => canvasTapHandler(event);
+      canvas?.addEventListener('touchstart', canvasLegacyTapHandler, { passive: false });
+      canvas?.addEventListener('mousedown', canvasLegacyTapHandler);
+    }
     resizeCanvas();
+    if (typeof ResizeObserver !== 'undefined' && canvas) {
+      resizeObserver?.disconnect();
+      resizeObserver = new ResizeObserver(() => resizeCanvas());
+      resizeObserver.observe(canvas);
+    }
     updateAvatarCache();
     updateStageHud();
   }
@@ -168,15 +188,22 @@ export function mountArcade(root, context) {
     const screen = root.querySelector('[data-ar-screen]');
     const players = data.players || {};
     const winner = getArcadeWinner(players);
-    const winnerLabel = winner.winner === 'draw' ? 'Skor imbang!' : `${playerLabels[winner.winner]} menang!`;
+    const hostOut = Number(players.host?.lives ?? 3) <= 0;
+    const guestOut = Number(players.guest?.lives ?? 3) <= 0;
+    const endedByElimination = hostOut || guestOut;
+    const winnerLabel = winner.winner === 'draw' ? (hostOut && guestOut ? 'Keduanya kehabisan nyawa' : 'Skor imbang!') : `${playerLabels[winner.winner]} menang!`;
+    const resultDescription = endedByElimination
+      ? hostOut && guestOut ? 'Kedua pemain kehabisan nyawa pada ronde ini.' : `${playerLabels[hostOut ? 'host' : 'guest']} kehabisan seluruh nyawa. Ronde langsung dihentikan.`
+      : 'Waktu 60 detik habis. Pemenang ditentukan dari jumlah pipa yang berhasil dilewati.';
     const playerCard = playerRole => {
       const score = Number(players[playerRole]?.score || 0);
       const gates = Number(players[playerRole]?.gatesPassed || 0);
       const lives = Math.max(0, Number(players[playerRole]?.lives ?? 0));
-      return `<article class="${playerRole === 'host' ? 'is-pink' : 'is-blue'}"><span>${playerLabels[playerRole]}</span><strong>${score}</strong><small>${gates} pipa terlewati · ${lives}/3 nyawa tersisa</small></article>`;
+      const status = lives <= 0 ? 'Kehabisan nyawa' : `${lives}/3 nyawa tersisa`;
+      return `<article class="${playerRole === 'host' ? 'is-pink' : 'is-blue'}"><span>${playerLabels[playerRole]}</span><strong>${score}</strong><small>${gates} pipa terlewati · ${status}</small></article>`;
     };
     screen.innerHTML = `
-      <section class="arcade-result-card"><div class="arcade-result-top"><span class="arcade-eyebrow">ONE TAP · HASIL AKHIR</span><div class="arcade-result-trophy">${winner.winner === 'draw' ? '🤝' : '🏆'}</div><h2>${winnerLabel}</h2><p>Satu ronde One Tap selesai. Skor dihitung dari jumlah pipa yang berhasil dilewati pada jalur bersama.</p></div>
+      <section class="arcade-result-card"><div class="arcade-result-top"><span class="arcade-eyebrow">ONE TAP · HASIL AKHIR</span><div class="arcade-result-trophy">${winner.winner === 'draw' ? '🤝' : '🏆'}</div><h2>${winnerLabel}</h2><p>${resultDescription}</p></div>
         <div class="arcade-result-score-pair">${playerCard('host')}${playerCard('guest')}</div>
         <div class="arcade-result-actions"><button class="button button-primary" data-ar-action="back-to-lobby" ${role === 'host' ? '' : 'disabled'}>Kembali ke lobi</button><span>${role === 'host' ? 'Kamu bisa memilih tantangan lagi atau permainan lain.' : 'Menunggu pembuat sesi kembali ke lobi…'}</span></div>
       </section>`;
@@ -324,16 +351,24 @@ export function mountArcade(root, context) {
     for (const entity of entitiesByRole.host) {
       drawEntity(ctx, entity, getArcadeEntityPosition(entity, elapsed), stage);
     }
-    drawPlayer(ctx, 'host', role === 'host' && localSim ? localSim : data.players?.host, now);
-    drawPlayer(ctx, 'guest', role === 'guest' && localSim ? localSim : data.players?.guest, now);
+    const remoteState = data.players?.[opponentRole];
+    const smoothedRemote = remoteState && remoteRenderY !== null ? { ...remoteState, y: remoteRenderY } : remoteState;
+    drawPlayer(ctx, 'host', role === 'host' && localSim ? localSim : smoothedRemote, now);
+    drawPlayer(ctx, 'guest', role === 'guest' && localSim ? localSim : smoothedRemote, now);
   }
 
   function resizeCanvas() {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.max(1, Math.round((rect.width || 960) * ratio));
-    canvas.height = Math.max(1, Math.round((rect.width || 960) * 0.5625 * ratio));
+    const cssWidth = Math.max(1, rect.width || canvas.clientWidth || 960);
+    const cssHeight = Math.max(1, rect.height || cssWidth * 9 / 16);
+    const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const nextWidth = Math.max(1, Math.round(cssWidth * ratio));
+    const nextHeight = Math.max(1, Math.round(cssHeight * ratio));
+    if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+      canvas.width = nextWidth;
+      canvas.height = nextHeight;
+    }
   }
 
   function updateHud(now) {
@@ -427,6 +462,9 @@ export function mountArcade(root, context) {
 
   function resetStage(index = 0) {
     localStageIndex = index;
+    physicsAccumulator = 0;
+    queuedJump = false;
+    lastFrame = 0;
     const stored = ownPlayer();
     localSim = createArcadePlayer(role, {
       score: 0,
@@ -446,20 +484,34 @@ export function mountArcade(root, context) {
     updateStageHud();
   }
 
-  async function finishArcadeIfNeeded(now) {
+  async function finishArcadeIfNeeded(now, hostLivesOverride = null) {
     if (role !== 'host' || transitionBusy || data.meta?.phase !== 'playing') return;
+    const hostLives = hostLivesOverride === null ? Number(data.players?.host?.lives ?? 3) : Number(hostLivesOverride);
+    const guestLives = Number(data.players?.guest?.lives ?? 3);
+    const hostOut = hostLives <= 0;
+    const guestOut = guestLives <= 0;
+    const playerOut = hostOut || guestOut;
     const startedAt = Number(data.meta.startedAt || 0);
     const timedOut = startedAt > 0 && now >= startedAt + ARCADE_STAGE_DURATION_MS;
-    const bothOut = Number(data.players?.host?.lives ?? 3) <= 0 && Number(data.players?.guest?.lives ?? 3) <= 0;
-    if (!timedOut && !bothOut) return;
+    if (!timedOut && !playerOut) return;
+    if (now - lastFinishAttemptAt < 500) return;
+    lastFinishAttemptAt = now;
     transitionBusy = true;
     try {
       await runTransaction(metaRef, current => {
         if (!current || current.phase !== 'playing') return;
         const expired = nowServer() >= Number(current.startedAt || 0) + ARCADE_STAGE_DURATION_MS;
-        const noLives = Number(data.players?.host?.lives ?? 3) <= 0 && Number(data.players?.guest?.lives ?? 3) <= 0;
-        if (!expired && !noLives) return;
-        return { ...current, phase: 'result', endedAt: nowServer() };
+        const latestHostOut = (hostLivesOverride === null ? Number(data.players?.host?.lives ?? 3) : Number(hostLivesOverride)) <= 0;
+        const latestGuestOut = Number(data.players?.guest?.lives ?? 3) <= 0;
+        const eliminated = latestHostOut || latestGuestOut;
+        if (!expired && !eliminated) return;
+        return {
+          ...current,
+          phase: 'result',
+          endedAt: nowServer(),
+          endReason: eliminated ? (latestHostOut && latestGuestOut ? 'both-out' : 'player-out') : 'time-up',
+          loser: latestHostOut && latestGuestOut ? 'both' : latestHostOut ? 'host' : latestGuestOut ? 'guest' : ''
+        };
       }, { applyLocally: false });
     } catch (error) {
       const t = Date.now();
@@ -473,7 +525,7 @@ export function mountArcade(root, context) {
 
   function tick(timestamp) {
     if (destroyed) return;
-    const dt = lastFrame ? Math.min(0.05, Math.max(0, (timestamp - lastFrame) / 1000)) : 1 / 60;
+    const frameDt = lastFrame ? Math.min(0.1, Math.max(0, (timestamp - lastFrame) / 1000)) : 1 / 60;
     lastFrame = timestamp;
     const now = nowServer();
     if (data.meta?.phase === 'playing') {
@@ -481,21 +533,41 @@ export function mountArcade(root, context) {
       const startedAt = Number(data.meta.startedAt || now);
       const elapsed = now - startedAt;
       if (elapsed >= 0 && elapsed < ARCADE_STAGE_DURATION_MS && localSim && localSim.lives > 0) {
-        const result = stepArcadePlayer({ player: localSim, role, stage: ARCADE_STAGES[0], input, dt, elapsedMs: elapsed, entities: entitiesByRole[role], now });
+        const result = stepArcadeFrame({
+          player: localSim, role, stage: ARCADE_STAGES[0], input: { ...input, jumpPressed: input.jumpPressed || queuedJump },
+          frameDt, accumulator: physicsAccumulator, elapsedMs: elapsed, entities: entitiesByRole[role], now
+        });
         localSim = result.player;
-        if (result.events.some(event => event.kind === 'hit')) notify('Ups! Kena pipa atau batas arena. Satu nyawa berkurang.', 'error', { duration: 1100 });
+        physicsAccumulator = result.accumulator;
+        queuedJump = result.jumpQueued;
+        const wasHit = result.events.some(event => event.kind === 'hit');
+        if (wasHit) notify('Ups! Kena pipa atau batas arena. Satu nyawa berkurang.', 'error', { duration: 1100 });
         if (result.events.some(event => event.kind === 'passed')) notify('Pipa terlewati! +10', 'success', { duration: 650 });
         if (result.events.length || timestamp - lastWriteAt > 120) {
           lastWriteAt = timestamp;
-          void writeOwn({ x: localSim.x, y: localSim.y, score: localSim.score, stageScore: localSim.stageScore, lives: localSim.lives, gatesPassed: localSim.gatesPassed }).catch(error => {
+          const stateToSave = { x: localSim.x, y: localSim.y, score: localSim.score, stageScore: localSim.stageScore, lives: localSim.lives, gatesPassed: localSim.gatesPassed };
+          const ownLivesAtWrite = localSim.lives;
+          const savePromise = writeOwn(stateToSave);
+          savePromise.catch(error => {
             if (Date.now() - lastNotifyAt > 5000) { lastNotifyAt = Date.now(); notify(`Sinkronisasi terputus: ${error.message}`, 'error'); }
           });
+          if (role === 'host' && ownLivesAtWrite <= 0) {
+            void savePromise.then(() => finishArcadeIfNeeded(nowServer(), 0)).catch(() => {});
+          }
         }
       }
       void finishArcadeIfNeeded(now);
+      if (remoteTargetY !== null) {
+        if (remoteRenderY === null) remoteRenderY = remoteTargetY;
+        const blend = 1 - Math.exp(-18 * frameDt);
+        remoteRenderY += (remoteTargetY - remoteRenderY) * blend;
+      }
       updateHud(now);
       drawArena(timestamp);
       input.jumpPressed = false;
+    } else {
+      physicsAccumulator = 0;
+      queuedJump = false;
     }
     rafId = requestAnimationFrame(tick);
   }
@@ -545,18 +617,39 @@ export function mountArcade(root, context) {
   }
 
   function pointerDown(event) {
-    const button = event.target.closest('[data-ar-input="jump"]');
+    const button = event.target.closest?.('[data-ar-input="jump"]');
     if (!button) return;
     event.preventDefault();
-    button.setPointerCapture?.(event.pointerId);
+    try { button.setPointerCapture?.(event.pointerId); } catch { /* Some mobile browsers do not expose pointer capture. */ }
     setControl('jump', true);
     button.classList.add('is-pressed');
   }
-  function pointerUp(event) {
-    const button = event.target.closest('[data-ar-input="jump"]');
-    if (!button) return;
+  function releaseJumpInput() {
     setControl('jump', false);
-    button.classList.remove('is-pressed');
+    root.querySelector('[data-ar-input="jump"]')?.classList.remove('is-pressed');
+  }
+  function pointerUp(event) {
+    if (event.target?.closest?.('[data-ar-input="jump"]') || input.jump) releaseJumpInput();
+  }
+  function legacyControlStart(event) {
+    const button = event.target.closest?.('[data-ar-input="jump"]');
+    if (!button) return;
+    event.preventDefault();
+    setControl('jump', true);
+    button.classList.add('is-pressed');
+  }
+  function legacyControlEnd() { releaseJumpInput(); }
+  function handlePageVisibility() {
+    if (document.hidden) {
+      releaseJumpInput();
+      input.jumpPressed = false;
+      queuedJump = false;
+      physicsAccumulator = 0;
+      lastFrame = 0;
+    } else {
+      lastFrame = 0;
+      resizeCanvas();
+    }
   }
   function keyDown(event) {
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.repeat) return;
@@ -578,7 +671,13 @@ export function mountArcade(root, context) {
       if (data.meta?.phase === 'setup') updateSetupUI();
     }, error => notify(`Status koneksi pemain tidak dapat dibaca: ${error.message}`, 'error'));
     unsubscribeGame = onValue(baseRef, snapshot => {
-      data = snapshot.val() || {};
+      const incoming = snapshot.val() || {};
+      const remoteY = Number(incoming.players?.[opponentRole]?.y);
+      if (Number.isFinite(remoteY)) {
+        remoteTargetY = remoteY;
+        if (remoteRenderY === null) remoteRenderY = remoteY;
+      }
+      data = incoming;
       if (!data.meta && role === 'host') void seedMeta().catch(error => notify(`Room One Tap belum siap: ${error.message}`, 'error'));
       renderFromData();
     }, error => notify(`Koneksi One Tap terputus: ${error.message}`, 'error'));
@@ -587,9 +686,20 @@ export function mountArcade(root, context) {
 
   buildShell();
   root.addEventListener('click', clickHandler);
-  root.addEventListener('pointerdown', pointerDown);
-  root.addEventListener('pointerup', pointerUp);
-  root.addEventListener('pointercancel', pointerUp);
+  if (supportsPointerEvents) {
+    root.addEventListener('pointerdown', pointerDown, { passive: false });
+    root.addEventListener('pointerup', pointerUp);
+    root.addEventListener('pointercancel', releaseJumpInput);
+    root.addEventListener('lostpointercapture', releaseJumpInput);
+  } else {
+    legacyControlStartHandler = legacyControlStart;
+    legacyControlEndHandler = legacyControlEnd;
+    root.addEventListener('touchstart', legacyControlStartHandler, { passive: false });
+    root.addEventListener('touchend', legacyControlEndHandler, { passive: true });
+    root.addEventListener('touchcancel', legacyControlEndHandler, { passive: true });
+    root.addEventListener('mousedown', legacyControlStartHandler);
+    window.addEventListener('mouseup', legacyControlEndHandler);
+  }
   root.addEventListener('change', async event => {
     if (event.target.matches('[data-ar-gallery]')) {
       const file = event.target.files?.[0];
@@ -599,7 +709,11 @@ export function mountArcade(root, context) {
   });
   document.addEventListener('keydown', keyDown);
   document.addEventListener('keyup', keyUp);
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', resizeCanvas, { passive: true });
+  window.addEventListener('orientationchange', resizeCanvas, { passive: true });
+  window.addEventListener('blur', releaseJumpInput);
+  document.addEventListener('visibilitychange', handlePageVisibility);
+  window.visualViewport?.addEventListener('resize', resizeCanvas, { passive: true });
   void initialize().catch(error => notify(`One Tap gagal disiapkan: ${error.message}`, 'error'));
 
   return {
@@ -609,13 +723,34 @@ export function mountArcade(root, context) {
       unsubscribeGame?.(); unsubscribePresence?.(); unsubscribeOffset?.();
       avatarCamera?.destroy(); feedback?.destroy();
       if (canvas && canvasTapHandler) canvas.removeEventListener('pointerdown', canvasTapHandler);
+      if (canvas && canvasLegacyTapHandler) {
+        canvas.removeEventListener('touchstart', canvasLegacyTapHandler);
+        canvas.removeEventListener('mousedown', canvasLegacyTapHandler);
+      }
+      resizeObserver?.disconnect();
       root.removeEventListener('click', clickHandler);
       root.removeEventListener('pointerdown', pointerDown);
       root.removeEventListener('pointerup', pointerUp);
-      root.removeEventListener('pointercancel', pointerUp);
+      root.removeEventListener('pointercancel', releaseJumpInput);
+      root.removeEventListener('lostpointercapture', releaseJumpInput);
+      if (legacyControlStartHandler) {
+        root.removeEventListener('touchstart', legacyControlStartHandler);
+        root.removeEventListener('mousedown', legacyControlStartHandler);
+      }
+      if (legacyControlEndHandler) {
+        root.removeEventListener('touchend', legacyControlEndHandler);
+        root.removeEventListener('touchcancel', legacyControlEndHandler);
+        window.removeEventListener('mouseup', legacyControlEndHandler);
+      }
       document.removeEventListener('keydown', keyDown);
       document.removeEventListener('keyup', keyUp);
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('orientationchange', resizeCanvas);
+      window.removeEventListener('blur', releaseJumpInput);
+      document.removeEventListener('visibilitychange', handlePageVisibility);
+      window.visualViewport?.removeEventListener('resize', resizeCanvas);
+      physicsAccumulator = 0;
+      queuedJump = false;
       input = { jump: false, jumpPressed: false };
     }
   };

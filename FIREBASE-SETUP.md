@@ -158,3 +158,7 @@ v0.51.3 mengubah ekspresi `.write` untuk `roomGames/{roomCode}/{sessionId}/bombe
 ## v0.51.4 — Bomber Arena diarsipkan
 
 Bomber Arena tidak lagi tersedia untuk room baru. Rules khusus Bomber Arena tetap berada di file Rules untuk kompatibilitas sesi lama yang telah berjalan, tetapi frontend tidak akan membuat sesi baru untuk game tersebut. v0.51.4 tidak mengubah `firebase-database.rules.json`; tidak perlu Publish ulang hanya untuk memasang rilis ini.
+
+
+## One Tap v0.51.9 — elimination result rule
+The current `firebase-database.rules.json` allows only the room host to change the One Tap metadata to `result` when the timer expires or either player's lives reaches zero. Publish this updated Rules file before deploying/testing v0.51.9. This condition remains scoped to the active Arcade session and does not grant broad database writes.

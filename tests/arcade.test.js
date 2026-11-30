@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ARCADE_STAGES, ARCADE_STAGE_DURATION_MS, ARCADE_AVATARS,
   arcadeHash, createArcadeEntities, createArcadePlayer, getArcadeLane,
-  getArcadeEntityPosition, stepArcadePlayer, getArcadeRemaining, getArcadeWinner
+  getArcadeEntityPosition, stepArcadePlayer, stepArcadeFrame, ARCADE_PHYSICS_STEP_SECONDS, ARCADE_MAX_FRAME_DELTA_SECONDS, getArcadeRemaining, getArcadeWinner
 } from '../js/games/arcade-logic.js';
 
 test('One Tap hanya memiliki satu permainan selama 60 detik', () => {
@@ -117,4 +117,57 @@ test('timer 60 detik dibatasi dan rekap memilih pemenang berdasarkan jumlah gerb
     hostScore: 90, guestScore: 80, hostGates: 9, guestGates: 8, winner: 'host'
   });
   assert.equal(getArcadeWinner({ host: { score: 50 }, guest: { score: 50 } }).winner, 'draw');
+});
+
+
+test('One Tap mengakhiri pertandingan ketika salah satu pemain kehabisan nyawa', () => {
+  assert.equal(getArcadeWinner({ host: { lives: 0, score: 80 }, guest: { lives: 2, score: 20 } }).winner, 'guest');
+  assert.equal(getArcadeWinner({ host: { lives: 1, score: 10 }, guest: { lives: 0, score: 90 } }).winner, 'host');
+  assert.equal(getArcadeWinner({ host: { lives: 0, score: 90 }, guest: { lives: 0, score: 80 } }).winner, 'draw');
+});
+
+test('hasil berbasis skor tetap kompatibel untuk data lama tanpa field lives', () => {
+  assert.equal(getArcadeWinner({ host: { score: 90 }, guest: { score: 80 } }).winner, 'host');
+  assert.equal(getArcadeWinner({ host: { score: 50 }, guest: { score: 50 } }).winner, 'draw');
+});
+
+test('fisika fixed-step 120 Hz menghasilkan lintasan setara pada 30, 60, dan 144 FPS', () => {
+  assert.equal(ARCADE_PHYSICS_STEP_SECONDS, 1 / 120);
+  assert.equal(ARCADE_MAX_FRAME_DELTA_SECONDS, 0.1);
+  const simulate = fps => {
+    let player = createArcadePlayer('host');
+    let accumulator = 0;
+    let jumpQueued = false;
+    const frameCount = Math.round(fps * 0.2);
+    for (let frame = 0; frame < frameCount; frame += 1) {
+      const result = stepArcadeFrame({
+        player, role: 'host', frameDt: 1 / fps, accumulator,
+        input: { jumpPressed: frame === 0 || jumpQueued },
+        elapsedMs: (frame + 1) * 1000 / fps, now: 1000 + (frame + 1) * 1000 / fps
+      });
+      player = result.player;
+      accumulator = result.accumulator;
+      jumpQueued = result.jumpQueued;
+    }
+    return { player, accumulator };
+  };
+  const at10 = simulate(10).player;
+  const at30 = simulate(30).player;
+  const at60 = simulate(60).player;
+  const at144 = simulate(144).player;
+  assert.ok(Math.abs(at10.y - at30.y) < 0.002);
+  assert.ok(Math.abs(at10.vy - at30.vy) < 0.002);
+  assert.ok(Math.abs(at30.y - at60.y) < 0.002);
+  assert.ok(Math.abs(at30.vy - at60.vy) < 0.002);
+  assert.ok(Math.abs(at30.y - at144.y) < 0.003);
+  assert.ok(Math.abs(at30.vy - at144.vy) < 0.003);
+});
+
+test('input jump tersimpan saat frame high-refresh belum mencapai satu physics step', () => {
+  const first = stepArcadeFrame({ player: createArcadePlayer('host'), role: 'host', frameDt: 1 / 144, input: { jumpPressed: true } });
+  assert.equal(first.steps, 0);
+  assert.equal(first.jumpQueued, true);
+  const second = stepArcadeFrame({ player: first.player, role: 'host', frameDt: 1 / 144, accumulator: first.accumulator, input: { jumpPressed: first.jumpQueued } });
+  assert.equal(second.steps, 1);
+  assert.ok(second.player.y < 0.5);
 });

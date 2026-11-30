@@ -1,4 +1,12 @@
-## v0.51.7 — Type Rush scoring repair & result glossary
+# Changelog
+
+## v0.51.8 — Mobile Game Descriptions
+- Made each mini-game title and description explicitly visible in the mobile catalog.
+- Replaced the catalog copy wrapper with a dedicated information block and mobile-first visibility rules.
+- Rewrote all nine game descriptions in concise Indonesian copy suitable for phone screens.
+- Bumped app and catalog stylesheet cache versions to prevent stale mobile assets.
+- Firebase Rules and game logic are unchanged.
+
 
 - Memperbaiki bug WPM 0 pada pemain yang menyelesaikan teks: `progress/{role}` ditulis ulang dengan `set()`, dan payload sebelumnya tidak menyertakan kembali `startedAt`. Perhitungan hasil kini memakai durasi individual tersimpan, lalu fallback ke `public.meta.startedAt` bersama jika metadata waktu pemain tidak ada.
 - Setiap pembaruan progres mempertahankan `startedAt`; ketika teks selesai, aplikasi menyimpan `completedAt` dan `elapsedMs` untuk menghitung WPM final.
@@ -391,3 +399,13 @@
 - Type Rush memakai lobi eksplisit: kedua pemain harus online dan Ready sebelum host memulai.
 - Firebase Rules menambahkan `typingrace` ke allowlist pemilihan game dan activeSession, serta ke presence gate Ready/Start. Firebase Rules harus dipublikasikan ulang.
 - Menambahkan 6 regression/unit tests khusus Type Rush. `npm test`: 268/268 passed. Browser dan dua-perangkat Firebase playtest tetap perlu dilakukan.
+
+
+## v0.51.9 — One Tap Elimination & Smooth Mobile Controls
+- End One Tap immediately when either player reaches zero lives; both eliminated at the same time is a draw.
+- Add `endReason` and `loser` to the result metadata and award the win to the surviving player.
+- Update the scoped Firebase Realtime Database rule to permit host result transition when either player's lives reaches zero.
+- Move physics to a fixed 120 Hz timestep with accumulated frame time for consistent behavior on different refresh rates.
+- Smooth remote player rendering between Firebase snapshots.
+- Add Pointer Events and legacy Touch/Mouse fallbacks, release controls on blur/hidden tabs, and resize handling for orientation/viewport changes.
+- Add compact-phone and landscape control layouts.

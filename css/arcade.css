@@ -89,3 +89,31 @@
 .arcade-versus.arcade-together{color:#d95798;background:#fff3f9;border:1px solid #f2c9df;border-radius:50%;font-size:18px}
 .arcade-avatar-card>strong{text-transform:none}
 @media(max-width:620px){.arcade-preview-character.host{left:calc(50% - 39px)}.arcade-preview-character.guest{left:calc(50% + 1px)}}
+
+
+/* One Tap input and rendering compatibility across touch-first devices. */
+.arcade-arena,
+.arcade-flap-button {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+} 
+.arcade-arena { overscroll-behavior: contain; }
+.arcade-arena-wrap { width: 100%; min-width: 0; }
+.arcade-control-pad button.arcade-flap-button { min-height: 52px; }
+@media (max-width: 380px) {
+  .arcade-game-card { padding: 6px; }
+  .arcade-game-hud { grid-template-columns: minmax(0,1fr) minmax(88px,.8fr) minmax(0,1fr); }
+  .arcade-hud-player strong { max-width: 52px; font-size: 8px; }
+  .arcade-hud-player small { font-size: 7px; }
+  .arcade-hud-avatar { width: 25px; height: 25px; flex-basis: 25px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .arcade-shell { margin-top: 4px; gap: 8px; }
+  .arcade-header { padding: 2px; }
+  .arcade-header h1 { font-size: 28px; }
+  .arcade-game-card { padding: 7px; }
+  .arcade-controls { margin-top: 6px; padding: 7px 10px; }
+  .arcade-control-pad button.arcade-flap-button { min-height: 44px; height: 44px; }
+}

@@ -1,4 +1,4 @@
-/* v0.51.5 — One consistent catalog layout for every shared mini-game. */
+/* v0.51.8 — Unified game cards with explicitly visible mobile descriptions. */
 .game-catalog-section {
   display: grid;
   gap: 16px;
@@ -31,7 +31,7 @@
 .game-catalog-card {
   display: grid;
   grid-template-columns: minmax(118px, .42fr) minmax(220px, 1.08fr) minmax(220px, .92fr) minmax(164px, .62fr);
-  grid-template-areas: "index copy preview actions";
+  grid-template-areas: "index info preview actions";
   align-items: center;
   gap: clamp(12px, 1.8vw, 22px);
   min-width: 0;
@@ -56,34 +56,40 @@
   font-weight: 900;
   letter-spacing: .08em;
 }
-.game-catalog-copy {
-  grid-area: copy;
+.game-catalog-info {
+  grid-area: info;
   min-width: 0;
-  display: grid;
+  width: 100%;
+  display: grid !important;
   justify-items: start;
   align-content: center;
   gap: 7px;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
-.game-catalog-copy h2 {
+.game-catalog-info h2 {
+  display: block !important;
+  visibility: visible !important;
   margin: 0;
-  color: #282630;
+  color: #282630 !important;
   font-size: clamp(18px, 2vw, 22px);
   line-height: 1.1;
   letter-spacing: -.045em;
   font-weight: 900;
 }
-.game-catalog-copy h2 i {
+.game-catalog-info h2 i {
   color: #c66b99;
   font-style: normal;
   white-space: nowrap;
 }
-.game-catalog-copy p {
-  display: -webkit-box;
+.game-catalog-info p {
+  display: -webkit-box !important;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
+  visibility: visible !important;
   margin: 0;
-  color: #777984;
+  color: #777984 !important;
   font-size: 11px;
   line-height: 1.55;
 }
@@ -189,7 +195,7 @@
 @media (max-width: 1060px) {
   .game-catalog-card {
     grid-template-columns: minmax(0,1fr) minmax(220px,.9fr);
-    grid-template-areas: "index index" "copy preview" "actions preview";
+    grid-template-areas: "index index" "info preview" "actions preview";
     min-height: 214px;
     gap: 10px 18px;
   }
@@ -202,15 +208,35 @@
   .game-catalog-list { gap: 11px; }
   .game-catalog-card {
     grid-template-columns: minmax(0,1fr);
-    grid-template-areas: "index" "copy" "preview" "actions";
+    grid-template-areas: "index" "info" "preview" "actions";
+    grid-auto-rows: max-content;
     gap: 11px;
     min-height: 0;
     padding: 16px;
     border-radius: 17px;
   }
   .game-catalog-index span { padding: 7px 10px; font-size: 8px; }
-  .game-catalog-copy h2 { font-size: 20px; }
-  .game-catalog-copy p { -webkit-line-clamp: 4; font-size: 11px; }
+  .game-catalog-info {
+    display: grid !important;
+    grid-area: info;
+    min-height: 0;
+    gap: 5px;
+    align-content: start;
+  }
+  .game-catalog-info h2 {
+    display: block !important;
+    color: #282630 !important;
+    font-size: 19px;
+    line-height: 1.18;
+  }
+  .game-catalog-info p {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 3;
+    color: #777984 !important;
+    font-size: 12px;
+    line-height: 1.48;
+    overflow: hidden;
+  }
   .game-catalog-preview { height: 150px; }
   .game-catalog-preview > .landing-game-preview,
   .game-catalog-preview > .brain-game-preview,

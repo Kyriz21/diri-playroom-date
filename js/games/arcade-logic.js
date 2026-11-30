@@ -1,5 +1,7 @@
 export const ARCADE_STAGE_DURATION_MS = 60000;
 export const ARCADE_INTERMISSION_MS = 0;
+export const ARCADE_PHYSICS_STEP_SECONDS = 1 / 120;
+export const ARCADE_MAX_FRAME_DELTA_SECONDS = 0.1;
 
 // One Tap is a single, classic tap-to-fly challenge on a shared lane.
 export const ARCADE_STAGES = [
@@ -169,6 +171,38 @@ export function stepArcadePlayer({ player, role, stage = ARCADE_STAGES[0], input
   return { player: next, events };
 }
 
+/**
+ * Advances One Tap physics at a fixed 120 Hz regardless of display refresh rate.
+ * A queued jump is retained if a high-refresh frame arrives before a full physics step.
+ */
+export function stepArcadeFrame({ player, role, stage = ARCADE_STAGES[0], input = {}, frameDt = 1 / 60, accumulator = 0, elapsedMs = 0, entities = [], now = 0 }) {
+  let remaining = Math.max(0, Number(accumulator) || 0) + Math.min(ARCADE_MAX_FRAME_DELTA_SECONDS, Math.max(0, Number(frameDt) || 0));
+  let nextPlayer = player;
+  let jumpQueued = Boolean(input.jumpPressed || input.tap);
+  const events = [];
+  let steps = 0;
+  const epsilon = 1e-9;
+
+  while (remaining + epsilon >= ARCADE_PHYSICS_STEP_SECONDS && steps < 12 && Number(nextPlayer?.lives ?? 0) > 0) {
+    remaining = Math.max(0, remaining - ARCADE_PHYSICS_STEP_SECONDS);
+    const stepElapsedMs = elapsedMs - remaining * 1000;
+    const stepNow = now - remaining * 1000;
+    const result = stepArcadePlayer({
+      player: nextPlayer, role, stage,
+      input: { jumpPressed: jumpQueued },
+      dt: ARCADE_PHYSICS_STEP_SECONDS,
+      elapsedMs: stepElapsedMs, entities, now: stepNow
+    });
+    nextPlayer = result.player;
+    events.push(...result.events);
+    jumpQueued = false;
+    steps += 1;
+  }
+
+  if (Number(nextPlayer?.lives ?? 0) <= 0) remaining = 0;
+  return { player: nextPlayer, events, accumulator: remaining, jumpQueued, steps };
+}
+
 export function getArcadeRemaining(startedAt, durationMs, now) {
   if (!startedAt) return durationMs;
   return Math.min(durationMs, Math.max(0, durationMs - (now - startedAt)));
@@ -177,11 +211,16 @@ export function getArcadeRemaining(startedAt, durationMs, now) {
 export function getArcadeWinner(players = {}) {
   const hostScore = Number(players.host?.score || 0);
   const guestScore = Number(players.guest?.score || 0);
+  const hasHostLives = players.host?.lives !== undefined && Number.isFinite(Number(players.host.lives));
+  const hasGuestLives = players.guest?.lives !== undefined && Number.isFinite(Number(players.guest.lives));
+  const hostOut = hasHostLives && Number(players.host.lives) <= 0;
+  const guestOut = hasGuestLives && Number(players.guest.lives) <= 0;
+  const winner = hostOut && guestOut ? 'draw' : hostOut ? 'guest' : guestOut ? 'host' : hostScore === guestScore ? 'draw' : hostScore > guestScore ? 'host' : 'guest';
   return {
     hostScore,
     guestScore,
     hostGates: Number(players.host?.gatesPassed || 0),
     guestGates: Number(players.guest?.gatesPassed || 0),
-    winner: hostScore === guestScore ? 'draw' : hostScore > guestScore ? 'host' : 'guest'
+    winner
   };
 }

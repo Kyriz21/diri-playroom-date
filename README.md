@@ -1,4 +1,4 @@
-# Diri. Playroom Date v0.51.7
+# Diri. Playroom Date v0.51.9
 
 ## Fokus rilis — Type Rush
 - Menambahkan **Type Rush**, mini-game balapan mengetik untuk dua pemain.
@@ -20,3 +20,13 @@
 
 ## Catatan pengujian
 `npm test`: **271/271 tes lulus**. Pemeriksaan sintaks JavaScript dan parsing Firebase Rules perlu dijalankan pada build. Uji browser dan dua perangkat dengan Firebase project aktif tetap menjadi pemeriksaan rilis manual.
+
+
+## v0.51.8 — Mobile Game Descriptions
+All nine mini-game cards now render their title and concise Indonesian description as an explicit visible block between the category label and preview. The app and catalog CSS cache versions are bumped to 0.51.8. Firebase Rules are unchanged.
+
+
+## v0.51.9 — One Tap
+One Tap now ends immediately when either player loses all three lives. The surviving player wins; simultaneous elimination is a draw. Movement updates use fixed 120 Hz physics, remote positions are interpolated, and mobile input/resize fallbacks have been strengthened.
+
+**Deployment note:** Publish the updated `firebase-database.rules.json` from this release before testing One Tap. The only Rules change is the scoped One Tap result condition: host OR guest at zero lives may end the game.

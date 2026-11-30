@@ -13,7 +13,7 @@ test('One Tap tercantum aktif di katalog dan masuk ke alur lobby eksplisit', () 
   assert.match(roomService, /EXPLICIT_LOBBY_GAMES = new Set\(\[[^\]]*'arcade'/);
   assert.match(app, /data-action="open-arcade-create"/);
   assert.match(app, /data-action="open-arcade-join"/);
-  assert.match(app, /import\('\.\/games\/arcade\.js\?v=0\.51\.0'\)/);
+  assert.match(app, /import\('\.\/games\/arcade\.js\?v=0\.51\.9'\)/);
   assert.match(app, /One Tap/);
   const landingStart = app.indexOf('data-game-card="arcade"');
   const landingCard = app.slice(landingStart, app.indexOf('</article>', landingStart));
@@ -68,7 +68,7 @@ test('One Tap memiliki lobby avatar foto/emoji dan validasi avatar pada Firebase
   assert.match(rules.rules.roomGames.$roomCode.$sessionId.arcade.players.$role.avatar['.validate'], /22000/);
 });
 
-test('Firebase mengizinkan hasil One Tap setelah timer selesai atau kedua pemain kehabisan nyawa', () => {
+test('Firebase mengizinkan hasil One Tap setelah timer selesai atau salah satu pemain kehabisan nyawa', () => {
   const rules = JSON.parse(read('../firebase-database.rules.json'));
   const arcade = rules.rules.roomGames.$roomCode.$sessionId.arcade;
   const metaWrite = arcade.meta['.write'];
@@ -77,6 +77,7 @@ test('Firebase mengizinkan hasil One Tap setelah timer selesai atau kedua pemain
   assert.match(metaWrite, /60000/);
   assert.match(metaWrite, /players.*host.*lives/);
   assert.match(metaWrite, /players.*guest.*lives/);
+  assert.match(metaWrite, /lives.*<= 0 \|\|.*lives.*<= 0/);
   assert.match(metaWrite, /presence.*host.*connected/);
   assert.match(metaWrite, /presence.*guest.*connected/);
   assert.match(metaValidate, /stageIndex/);
@@ -102,4 +103,30 @@ test('semua ekspresi Firebase Rules memiliki tanda kurung yang seimbang', () => 
   };
   walk(rules.rules);
   assert.deepEqual(issues, []);
+});
+
+
+test('One Tap langsung mengakhiri ronde saat salah satu pemain tereliminasi dan menyimpan alasan hasil', () => {
+  const game = read('../js/games/arcade.js');
+  assert.match(game, /const playerOut = hostOut \|\| guestOut/);
+  assert.match(game, /endReason: eliminated \?/);
+  assert.match(game, /finishArcadeIfNeeded\(nowServer\(\), 0\)/);
+  assert.match(game, /kehabisan seluruh nyawa/);
+});
+
+test('One Tap memakai fixed-step physics, interpolasi remote, dan fallback input lintas perangkat', () => {
+  const game = read('../js/games/arcade.js');
+  const logic = read('../js/games/arcade-logic.js');
+  const css = read('../css/arcade.css');
+  assert.match(game, /stepArcadeFrame/);
+  assert.match(game, /arcade-logic\.js\?v=0\.51\.9/);
+  assert.match(logic, /ARCADE_PHYSICS_STEP_SECONDS = 1 \/ 120/);
+  assert.match(game, /remoteRenderY \+= \(remoteTargetY - remoteRenderY\) \* blend/);
+  assert.match(game, /ResizeObserver/);
+  assert.match(game, /orientationchange/);
+  assert.match(game, /touchstart/);
+  assert.match(game, /lostpointercapture/);
+  assert.match(game, /visibilitychange/);
+  assert.match(css, /touch-action:none/);
+  assert.match(css, /-webkit-tap-highlight-color:\s*transparent/);
 });

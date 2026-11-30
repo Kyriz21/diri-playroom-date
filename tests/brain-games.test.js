@@ -172,22 +172,26 @@ test('tiga mini game brain terdaftar aktif dan hanya menyediakan Buat sesi serta
 test('semua kartu mini game memakai layout katalog konsisten dan hanya memiliki dua aksi room', () => {
   const app = read('../js/app.js');
   const css = read('../css/game-catalog.css');
-  const ids = ['drawtogether', 'guesspartner', 'bombstorm', 'balloonpop', 'arcade', 'lovematch', 'colormatch', 'iqduel'];
-  const prefixes = ['draw', 'guess', 'bomb', 'balloon', 'arcade', 'love', 'color', 'iq'];
+  const ids = ['drawtogether', 'guesspartner', 'bombstorm', 'balloonpop', 'arcade', 'lovematch', 'colormatch', 'iqduel', 'typingrace'];
+  const prefixes = ['draw', 'guess', 'bomb', 'balloon', 'arcade', 'love', 'color', 'iq', 'type'];
   for (let index = 0; index < ids.length; index += 1) {
     const cardStart = app.indexOf(`data-game-card="${ids[index]}"`);
     assert.notEqual(cardStart, -1, `${ids[index]} has a home card`);
     const card = app.slice(cardStart, app.indexOf('</article>', cardStart));
     assert.match(card, /class="game-catalog-index"/);
-    assert.match(card, /class="game-catalog-copy"/);
+    assert.match(card, /class="game-catalog-info"/);
+    const description = card.match(/<p>([^<]{35,})<\/p>/);
+    assert.ok(description, `${ids[index]} must have a useful visible description`);
     assert.match(card, /class="game-catalog-preview"/);
     assert.match(card, /class="game-catalog-actions"/);
     assert.equal((card.match(/data-action=/g) || []).length, 2, `${ids[index]} must have exactly two actions`);
     assert.match(card, new RegExp(`data-action="open-${prefixes[index]}-(?:create|create)"`));
     assert.match(card, new RegExp(`data-action="open-${prefixes[index]}-join"`));
   }
-  assert.match(css, /grid-template-areas: "index copy preview actions"/);
+  assert.match(css, /grid-template-areas: "index info preview actions"/);
   assert.match(css, /@media \(max-width: 620px\)/);
+  assert.match(css, /\.game-catalog-info \{[\s\S]*?display: grid !important/);
+  assert.match(css, /\.game-catalog-info p \{[\s\S]*?display: -webkit-box !important/);
   assert.doesNotMatch(app, /open-(?:love|color|iq)-solo|openSoloMiniGame|Main di HP ini/);
 });
 
