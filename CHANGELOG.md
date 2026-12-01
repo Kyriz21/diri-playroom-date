@@ -409,3 +409,14 @@
 - Smooth remote player rendering between Firebase snapshots.
 - Add Pointer Events and legacy Touch/Mouse fallbacks, release controls on blur/hidden tabs, and resize handling for orientation/viewport changes.
 - Add compact-phone and landscape control layouts.
+
+
+## v0.52.0 — Multiplayer Stability · Shared Server Clock
+- Introduced one shared application-level server clock based on Firebase Realtime Database `/.info/serverTimeOffset`, gated by `/.info/connected === true`.
+- Anchors server epoch time to `performance.now()` so local wall-clock adjustments do not change an active match timer.
+- Type Rush now uses synchronized server time for start countdown, deadline, input gating, progress timestamps, player completion, and match finalization.
+- Color Match now uses synchronized server time for remote preview duration, preview-to-guessing transition, and remote finish timestamps. Standalone practice remains device-local.
+- IQ Duel now uses synchronized server time for remote question countdowns, timeout checks, round transitions, and finish timestamps. Standalone practice remains device-local.
+- Multiplayer start actions wait for the initial server offset; active views refresh when a clock sync arrives after reconnect.
+- Firebase Realtime Database Rules are unchanged; no Rules republish is required.
+- Automated tests: 287 passed, 0 failed. Live Firebase two-device and browser testing remains required.
