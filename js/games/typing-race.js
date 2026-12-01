@@ -1,4 +1,5 @@
 import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
 import {
   TYPE_RACE_DURATION_MS, TYPE_RACE_START_DELAY_MS, chooseTypingPrompt,
   getTypingMetrics, getTypingElapsedMs, compareTypingResults, formatTypingTime
@@ -13,6 +14,8 @@ export function mountTypingRace(root, context) {
   const base = `roomGames/${code}/${session.sessionId}/public`;
   const baseRef = ref(db, base);
   const metaRef = ref(db, `${base}/meta`);
+  const serverClock = getSharedServerClock(createFirebaseOffsetSubscription(db, ref, onValue));
+  const serverNow = () => serverClock.now();
   const names = { host: room.host?.name || 'Player 1', guest: room.guest?.name || 'Player 2' };
   let pub = {};
   let typedDraft = '';
@@ -42,7 +45,7 @@ export function mountTypingRace(root, context) {
     return item;
   }
 
-  function metricsForProgress(item, now = Date.now()) {
+  function metricsForProgress(item, now = (serverNow() ?? Date.now())) {
     const fallbackElapsed = Math.max(1_000, Math.min(TYPE_RACE_DURATION_MS, now - startedAt()));
     return getTypingMetrics(promptText(), item?.typed, getTypingElapsedMs(item, fallbackElapsed, startedAt()));
   }
@@ -68,7 +71,8 @@ export function mountTypingRace(root, context) {
 
   function playPanel() {
     const target = promptText();
-    const now = Date.now();
+    const now = serverNow() ?? Date.now();
+    const clockReady = serverClock.isSynced;
     const ownItem = localProgressSnapshot();
     const ownMetrics = metricsForProgress(ownItem, now);
     const progress = pub.progress || {};
@@ -76,15 +80,15 @@ export function mountTypingRace(root, context) {
       const item = playerRole === role ? ownItem : (progress[playerRole] || {});
       return playerTrack(playerRole, item, metricsForProgress(item, now));
     }).join('');
-    const hasStarted = Date.now() >= startedAt();
+    const hasStarted = clockReady && now >= startedAt();
     const isDone = ownMetrics.completed || Boolean(myCompletedAt || pub.progress?.[role]?.completedAt);
-    return `<section class="bm-panel tr-play-panel"><div class="tr-race-topline"><div><span class="bm-tag">${esc(pub.prompt?.category || 'TYPING RACE')}</span><strong data-tr-status>${hasStarted ? 'BALAPAN BERLANGSUNG' : 'BERSIAP…'}</strong></div><div class="tr-clock" data-tr-clock>${hasStarted ? formatTypingTime(deadlineAt() - Date.now()) : '00:03'}</div></div><div class="tr-race-players">${tracks}</div><div class="tr-prompt-label"><span>KETIK TEKS DI BAWAH INI</span><span>TEKS YANG SAMA UNTUK KEDUA PEMAIN</span></div><div class="tr-prompt" id="tr-prompt">${promptMarkup(target, typedDraft)}</div><label class="tr-input-label" for="tr-input">AREA MENGETIK</label><textarea id="tr-input" class="tr-input" data-tr-input rows="3" maxlength="${target.length}" placeholder="Mulai mengetik di sini…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${!hasStarted || isDone ? 'disabled' : ''}>${esc(typedDraft)}</textarea><div class="tr-input-footer"><span data-tr-help>${isDone ? 'Kamu sudah selesai. Menunggu pasangan…' : hasStarted ? 'Kesalahan ditandai merah · Backspace untuk memperbaiki' : 'Input akan terbuka setelah hitung mundur.'}</span><span><b data-tr-own-progress>${ownMetrics.progress}%</b> selesai</span></div></section>`;
+    return `<section class="bm-panel tr-play-panel"><div class="tr-race-topline"><div><span class="bm-tag">${esc(pub.prompt?.category || 'TYPING RACE')}</span><strong data-tr-status>${hasStarted ? 'BALAPAN BERLANGSUNG' : 'BERSIAP…'}</strong></div><div class="tr-clock" data-tr-clock>${hasStarted ? formatTypingTime(deadlineAt() - now) : '00:03'}</div></div><div class="tr-race-players">${tracks}</div><div class="tr-prompt-label"><span>KETIK TEKS DI BAWAH INI</span><span>TEKS YANG SAMA UNTUK KEDUA PEMAIN</span></div><div class="tr-prompt" id="tr-prompt">${promptMarkup(target, typedDraft)}</div><label class="tr-input-label" for="tr-input">AREA MENGETIK</label><textarea id="tr-input" class="tr-input" data-tr-input rows="3" maxlength="${target.length}" placeholder="Mulai mengetik di sini…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${!hasStarted || isDone ? 'disabled' : ''}>${esc(typedDraft)}</textarea><div class="tr-input-footer"><span data-tr-help>${isDone ? 'Kamu sudah selesai. Menunggu pasangan…' : hasStarted ? 'Kesalahan ditandai merah · Backspace untuk memperbaiki' : 'Input akan terbuka setelah hitung mundur.'}</span><span><b data-tr-own-progress>${ownMetrics.progress}%</b> selesai</span></div></section>`;
   }
 
   function resultPanel() {
     const target = promptText();
     const progress = pub.progress || {};
-    const elapsed = Math.max(1000, Math.min(TYPE_RACE_DURATION_MS, Number(pub.meta?.finishedAt || Date.now()) - startedAt()));
+    const elapsed = Math.max(1000, Math.min(TYPE_RACE_DURATION_MS, Number(pub.meta?.finishedAt || (serverNow() ?? Date.now())) - startedAt()));
     const result = compareTypingResults(target, progress.host || {}, progress.guest || {}, elapsed, startedAt());
     const winner = result.winner === 'draw' ? 'Hasil seri!' : `${names[result.winner]} menang!`;
     const cards = ['host', 'guest'].map(playerRole => {
@@ -112,16 +116,23 @@ export function mountTypingRace(root, context) {
     if (destroyed || pub.meta?.phase !== 'playing') return;
     const target = promptText();
     if (!target) return;
-    const now = Date.now();
+    const now = serverNow();
+    const clock = root.querySelector('[data-tr-clock]');
+    const status = root.querySelector('[data-tr-status]');
+    const input = root.querySelector('[data-tr-input]');
+    const help = root.querySelector('[data-tr-help]');
+    if (now === null) {
+      if (clock) clock.textContent = '—';
+      if (status) status.textContent = 'MENYINKRONKAN WAKTU…';
+      if (input) input.disabled = true;
+      if (help) help.textContent = 'Menghubungkan jam pertandingan ke server…';
+      return;
+    }
     const start = startedAt();
     const beforeStart = now < start;
     const timeExpired = now >= deadlineAt();
     const elapsed = Math.max(1_000, Math.min(TYPE_RACE_DURATION_MS, now - start));
     const remaining = beforeStart ? start - now : deadlineAt() - now;
-    const clock = root.querySelector('[data-tr-clock]');
-    const status = root.querySelector('[data-tr-status]');
-    const input = root.querySelector('[data-tr-input]');
-    const help = root.querySelector('[data-tr-help]');
     if (clock) clock.textContent = beforeStart ? `00:0${Math.max(1, Math.ceil(remaining / 1000))}` : formatTypingTime(remaining);
     if (status) status.textContent = beforeStart ? 'BERSIAP…' : 'BALAPAN BERLANGSUNG';
     const ownItem = localProgressSnapshot();
@@ -157,7 +168,7 @@ export function mountTypingRace(root, context) {
       if (state) state.textContent = metrics.completed ? 'SELESAI ✓' : metrics.typedChars ? 'MENGETIK' : 'SIAP';
     }
     if (!beforeStart && typedDraft.length === target.length && typedDraft === target && !myCompletedAt) {
-      myCompletedAt = Date.now();
+      myCompletedAt = now;
       void flushProgress();
     }
   }
@@ -178,16 +189,19 @@ export function mountTypingRace(root, context) {
     starting = true;
     render();
     try {
+      await serverClock.waitForSync();
+      const synchronizedNow = serverNow();
+      if (synchronizedNow === null) throw new Error('Jam server belum siap.');
       const snapshot = await get(baseRef);
       const latest = snapshot.val() || {};
       if (latest.meta?.phase !== 'setup') throw new Error('Balapan sudah dimulai.');
       const prompt = chooseTypingPrompt();
-      const beginsAt = Date.now() + TYPE_RACE_START_DELAY_MS;
+      const beginsAt = synchronizedNow + TYPE_RACE_START_DELAY_MS;
       const initialState = {
         settings: { durationMs: TYPE_RACE_DURATION_MS },
         prompt: { id: prompt.id, category: prompt.category, text: prompt.text },
         meta: { phase: 'playing', startedAt: beginsAt, deadlineAt: beginsAt + TYPE_RACE_DURATION_MS, durationMs: TYPE_RACE_DURATION_MS },
-        progress: { host: { typed: '', updatedAt: Date.now(), startedAt: beginsAt }, guest: { typed: '', updatedAt: Date.now(), startedAt: beginsAt } }
+        progress: { host: { typed: '', updatedAt: synchronizedNow, startedAt: beginsAt }, guest: { typed: '', updatedAt: synchronizedNow, startedAt: beginsAt } }
       };
       await set(baseRef, initialState);
       pub = initialState;
@@ -203,9 +217,11 @@ export function mountTypingRace(root, context) {
   async function flushProgress() {
     if (destroyed || pub.meta?.phase !== 'playing' || !promptText()) return;
     const target = promptText();
+    const now = serverNow();
+    if (now === null) throw new Error('Jam server belum tersinkronisasi.');
     const complete = typedDraft === target;
-    if (complete && !myCompletedAt) myCompletedAt = Date.now();
-    const payload = { typed: typedDraft, updatedAt: Date.now(), startedAt: startedAt() };
+    if (complete && !myCompletedAt) myCompletedAt = now;
+    const payload = { typed: typedDraft, updatedAt: now, startedAt: startedAt() };
     if (complete) {
       payload.completedAt = myCompletedAt;
       payload.elapsedMs = Math.max(1_000, myCompletedAt - startedAt());
@@ -223,7 +239,8 @@ export function mountTypingRace(root, context) {
 
   async function finishIfReady() {
     if (finishing || pub.meta?.phase !== 'playing') return;
-    const now = Date.now();
+    const now = serverNow();
+    if (now === null) return;
     const hostDone = Boolean(pub.progress?.host?.completedAt) || pub.progress?.host?.typed === promptText();
     const guestDone = Boolean(pub.progress?.guest?.completedAt) || pub.progress?.guest?.typed === promptText();
     const bothDone = hostDone && guestDone;
@@ -233,7 +250,9 @@ export function mountTypingRace(root, context) {
     try {
       await runTransaction(metaRef, current => {
         if (!current || current.phase !== 'playing') return;
-        return { ...current, phase: 'finished', finishedAt: now, finishReason: bothDone ? 'both-completed' : 'time-limit' };
+        const finishedAt = serverNow();
+        if (finishedAt === null) return;
+        return { ...current, phase: 'finished', finishedAt, finishReason: bothDone ? 'both-completed' : 'time-limit' };
       }, { applyLocally: false });
     } catch (error) {
       toast(`Hasil Type Rush belum bisa ditutup: ${error.message}`, 'error');
@@ -242,7 +261,8 @@ export function mountTypingRace(root, context) {
 
   function inputHandler(event) {
     if (!event.target.matches('[data-tr-input]') || pub.meta?.phase !== 'playing') return;
-    if (Date.now() < startedAt() || Date.now() >= deadlineAt() || pub.progress?.[role]?.completedAt || myCompletedAt) return;
+    const now = serverNow();
+    if (now === null || now < startedAt() || now >= deadlineAt() || pub.progress?.[role]?.completedAt || myCompletedAt) return;
     const target = promptText();
     typedDraft = event.target.value.slice(0, target.length);
     if (event.target.value !== typedDraft) event.target.value = typedDraft;
@@ -264,6 +284,12 @@ export function mountTypingRace(root, context) {
     updateLiveUI();
     void finishIfReady();
   }
+
+  const unsubscribeClock = serverClock.onSync(() => {
+    if (destroyed || pub.meta?.phase !== 'playing') return;
+    updateLiveUI();
+    void finishIfReady();
+  });
 
   root.addEventListener('click', clickHandler);
   root.addEventListener('input', inputHandler);
@@ -289,6 +315,7 @@ export function mountTypingRace(root, context) {
       root.removeEventListener('click', clickHandler);
       root.removeEventListener('input', inputHandler);
       unsubscribe?.();
+      unsubscribeClock?.();
     }
   };
 }

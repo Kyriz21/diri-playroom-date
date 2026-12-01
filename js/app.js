@@ -390,7 +390,7 @@ function renderActiveSession(room, current) {
   const activityName = isDrawTogether ? 'Gambar Bareng' : isGuessPartner ? 'Tebak Pasangan' : isBombStorm ? 'Bomb Storm' : isBalloonPop ? 'Balloon Pop' : isElementalDuo ? 'Elemental Duo' : isLoveMatch ? 'Love Match' : isColorMatch ? 'Color Match' : isIQDuel ? 'IQ Duel' : isArcade ? 'One Tap' : isTypingRace ? 'Type Rush' : isBomberArena ? 'Bomber Arena' : 'Photobooth';
   appRoot.innerHTML = `<section class="loading-state"><span class="loading-heart">♡</span><p>Membuka ${activityName}…</p></section>`;
   const modulePromise = isTypingRace
-    ? import('./games/typing-race.js?v=0.51.7').then(module => ({ mount: module.mountTypingRace }))
+    ? import('./games/typing-race.js?v=0.52.0').then(module => ({ mount: module.mountTypingRace }))
     : isBomberArena
     ? import('./games/bomber-arena.js?v=0.51.3').then(module => ({ mount: module.mountBomberArena }))
     : isArcade
@@ -398,9 +398,9 @@ function renderActiveSession(room, current) {
     : isLoveMatch
       ? import('./games/love-match.js?v=0.48.0').then(module => ({ mount: module.mountLoveMatch }))
       : isColorMatch
-        ? import('./games/color-match.js?v=0.51.4').then(module => ({ mount: module.mountColorMatch }))
+        ? import('./games/color-match.js?v=0.52.0').then(module => ({ mount: module.mountColorMatch }))
         : isIQDuel
-          ? import('./games/iq-duel.js?v=0.48.0').then(module => ({ mount: module.mountIQDuel }))
+          ? import('./games/iq-duel.js?v=0.52.0').then(module => ({ mount: module.mountIQDuel }))
           : isElementalDuo
           ? import('./games/elemental-duo.js?v=0.44.0').then(module => ({ mount: module.mountElementalDuo }))
           : isBalloonPop

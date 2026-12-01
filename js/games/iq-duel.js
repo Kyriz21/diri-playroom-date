@@ -1,4 +1,5 @@
 import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
 import { IQ_QUESTIONS, selectIQQuestions, createRandomSeed, scoreIqAnswers } from './brain-game-logic.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -9,6 +10,8 @@ export function mountIQDuel(root, context) {
   const base = standalone ? '' : `roomGames/${code}/${session.sessionId}/public`;
   const privateRoot = standalone ? '' : `privateRooms/${code}/iqduel/${session.sessionId}`;
   const baseRef = base ? ref(db, base) : null;
+  const serverClock = standalone ? null : getSharedServerClock(createFirebaseOffsetSubscription(db, ref, onValue));
+  const serverNow = () => serverClock?.now() ?? null;
   const myUid = player?.uid || 'local';
   const names = standalone ? { host: 'Kamu', guest: 'Pasangan' } : { host: room.host?.name || 'Host', guest: room.guest?.name || 'Guest' };
   let pub = {};
@@ -93,9 +96,12 @@ export function mountIQDuel(root, context) {
 
   async function startRemote() {
     if (role !== 'host' || pub.meta?.phase === 'playing' || pub.meta?.phase === 'result') return;
+    await serverClock.waitForSync();
+    const synchronizedNow = serverNow();
+    if (synchronizedNow === null) throw new Error('Jam server belum siap.');
     const rounds = Number(pub.settings?.rounds) === 20 ? 20 : 12;
     const selected = selectIQQuestions(createRandomSeed(), rounds);
-    await set(baseRef, { settings: { rounds }, questionIds: selected.map(q => q.id), meta: { phase: 'playing', questionIndex: 0, startedAt: Date.now(), durationSeconds: ROUND_SECONDS }, submissions: {} });
+    await set(baseRef, { settings: { rounds }, questionIds: selected.map(q => q.id), meta: { phase: 'playing', questionIndex: 0, startedAt: synchronizedNow, durationSeconds: ROUND_SECONDS }, submissions: {} });
   }
 
   async function submitRemote() {
@@ -115,7 +121,9 @@ export function mountIQDuel(root, context) {
     if (role !== 'host' || advancing || pub.meta?.phase !== 'playing') return;
     const index = Number(pub.meta.questionIndex || 0);
     const both = pub.submissions?.[index]?.host === true && pub.submissions?.[index]?.guest === true;
-    const expired = Date.now() >= Number(pub.meta.startedAt || 0) + Number(pub.meta.durationSeconds || ROUND_SECONDS) * 1000;
+    const now = serverNow();
+    if (now === null) return;
+    const expired = now >= Number(pub.meta.startedAt || 0) + Number(pub.meta.durationSeconds || ROUND_SECONDS) * 1000;
     if (!both && !expired && !force) return;
     advancing = true;
     try {
@@ -123,10 +131,12 @@ export function mountIQDuel(root, context) {
       await runTransaction(ref(db, `${base}/meta`), current => {
         if (!current || current.phase !== 'playing' || current.questionIndex !== index) return;
         const ready = pub.submissions?.[index]?.host === true && pub.submissions?.[index]?.guest === true;
-        const timeout = Date.now() >= Number(current.startedAt || 0) + Number(current.durationSeconds || ROUND_SECONDS) * 1000;
+        const transactionNow = serverNow();
+        if (transactionNow === null) return;
+        const timeout = transactionNow >= Number(current.startedAt || 0) + Number(current.durationSeconds || ROUND_SECONDS) * 1000;
         if (!ready && !timeout && !force) return;
-        if (index + 1 >= total) return { ...current, phase: 'result', finishedAt: Date.now() };
-        return { ...current, questionIndex: index + 1, startedAt: Date.now() };
+        if (index + 1 >= total) return { ...current, phase: 'result', finishedAt: transactionNow };
+        return { ...current, questionIndex: index + 1, startedAt: transactionNow };
       }, { applyLocally: false });
       // Submission flags are keyed by round, so an old round cannot auto-advance the next one.
     } catch (error) { toast(`Belum bisa lanjut ke soal berikutnya: ${error.message}`, 'error'); }
@@ -137,6 +147,7 @@ export function mountIQDuel(root, context) {
     if (role !== 'host' || pub.meta?.phase !== 'result' || pub.result || resultBusy || resultLoaded) return;
     resultBusy = true;
     try {
+      await serverClock.waitForSync();
       const [hostSnap, guestSnap] = await Promise.all([
         get(ref(db, `${privateRoot}/${room.host.uid}/answers`)),
         get(ref(db, `${privateRoot}/${room.guest.uid}/answers`))
@@ -153,7 +164,7 @@ export function mountIQDuel(root, context) {
         hostCorrect: hostScore.details[i]?.isCorrect === true,
         guestCorrect: guestScore.details[i]?.isCorrect === true
       }));
-      const result = { scores: { host: hostScore, guest: guestScore }, questions, publishedAt: Date.now() };
+      const result = { scores: { host: hostScore, guest: guestScore }, questions, publishedAt: serverNow() };
       await set(ref(db, `${base}/result`), result);
       resultLoaded = true;
     } catch (error) { toast(`Hasil IQ Duel belum dapat dihitung: ${error.message}`, 'error'); }
@@ -170,7 +181,9 @@ export function mountIQDuel(root, context) {
       return;
     }
     if (pub.meta?.phase !== 'playing') return;
-    remaining = Math.max(0, Math.ceil((Number(pub.meta.startedAt || Date.now()) + ROUND_SECONDS * 1000 - Date.now()) / 1000));
+    const now = serverNow();
+    if (now === null) return;
+    remaining = Math.max(0, Math.ceil((Number(pub.meta.startedAt || now) + ROUND_SECONDS * 1000 - now) / 1000));
     const el = root.querySelector('.iq-timer');
     if (el) el.textContent = `${remaining}s`;
     if (remaining <= 0 && role === 'host') void advanceRemote();
@@ -220,7 +233,7 @@ export function mountIQDuel(root, context) {
     if (action === 'back') onBack?.();
     if (action === 'local-start') localStart();
     if (action === 'local-submit') localSubmit(false);
-    if (action === 'start') void startRemote();
+    if (action === 'start') void startRemote().catch(error => toast(`IQ Duel belum bisa dimulai: ${error.message}`, 'error'));
     if (action === 'submit') void submitRemote();
     if (action === 'replay') { if (standalone) { local.phase = 'setup'; render(); } else onBack?.(); }
   }
@@ -230,6 +243,13 @@ export function mountIQDuel(root, context) {
       void set(ref(db, `${base}/settings/rounds`), Number(event.target.value));
     }
   }
+
+  const unsubscribeClock = serverClock?.onSync(() => {
+    if (destroyed || pub.meta?.phase !== 'playing') return;
+    updateTimer();
+    const roundIndex = Number(pub.meta?.questionIndex || 0);
+    if (role === 'host' && pub.submissions?.[roundIndex]?.host && pub.submissions?.[roundIndex]?.guest) void advanceRemote();
+  });
 
   root.addEventListener('click', clickHandler);
   root.addEventListener('change', changeHandler);
@@ -249,5 +269,5 @@ export function mountIQDuel(root, context) {
   } else render();
   timer = window.setInterval(updateTimer, 200);
 
-  return { destroy() { destroyed = true; window.clearInterval(timer); root.removeEventListener('click', clickHandler); root.removeEventListener('change', changeHandler); unsubscribePublic?.(); unsubscribeMine?.(); } };
+  return { destroy() { destroyed = true; window.clearInterval(timer); unsubscribeClock?.(); root.removeEventListener('click', clickHandler); root.removeEventListener('change', changeHandler); unsubscribePublic?.(); unsubscribeMine?.(); } };
 }

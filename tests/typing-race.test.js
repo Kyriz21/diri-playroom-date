@@ -104,13 +104,13 @@ test('Type Rush is registered as an active two-player game and has only create/j
   assert.match(roomService, /EXPLICIT_LOBBY_GAMES = new Set\([^\]]*'typingrace'/);
   assert.match(app, /open-type-create/);
   assert.match(app, /open-type-join/);
-  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.51\.7'/);
+  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.52\.0'/);
   assert.equal((cards.match(/data-action="open-type-(?:create|join)"/g) || []).length, 2);
   assert.match(rules.rules.rooms.$roomCode.lobby.selections.$role['.validate'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.ready.$role['.write'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.validate'], /typingrace/);
   assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.write'], /typingrace/);
-  assert.match(html, /typing-race\.css\?v=0\.51\.7/);
+  assert.match(html, /typing-race\.css\?v=0\.52\.0/);
 });
 
 test('Type Rush time formatting is stable for countdowns and elapsed time', () => {

@@ -1,4 +1,5 @@
 import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
 import { makeColor, makeDistinctColor, colorAccuracy, colorHex } from './brain-game-logic.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -10,6 +11,8 @@ export function mountColorMatch(root, context) {
   const base = standalone ? '' : `roomGames/${code}/${session.sessionId}/public`;
   const privateRoot = standalone ? '' : `privateRooms/${code}/colormatch/${session.sessionId}`;
   const baseRef = base ? ref(db, base) : null;
+  const serverClock = standalone ? null : getSharedServerClock(createFirebaseOffsetSubscription(db, ref, onValue));
+  const serverNow = () => serverClock?.now() ?? null;
   const myUid = player?.uid || 'local';
   const names = standalone ? { host: 'Kamu', guest: 'Pasangan' } : { host: room.host?.name || 'Host', guest: room.guest?.name || 'Guest' };
   let pub = {};
@@ -120,6 +123,9 @@ export function mountColorMatch(root, context) {
       return;
     }
     if (role !== 'host') return;
+    await serverClock.waitForSync();
+    const synchronizedNow = serverNow();
+    if (synchronizedNow === null) throw new Error('Jam server belum siap.');
     const settings = suppliedSettings || pub.settings || { mode: 'versus', difficulty: 'normal', clueRole: 'host' };
     const previousTargets = Object.values(pub.roundResults || {}).map(item => item.target).filter(Boolean);
     const target = makeDistinctColor(previousTargets);
@@ -127,7 +133,7 @@ export function mountColorMatch(root, context) {
     await set(ref(db, `${privateRoot}/${room.host.uid}/rounds/${round}/target`), target);
     await update(baseRef, {
       settings,
-      meta: { phase: 'preview', round, startedAt: Date.now(), previewMs: SHOW_MS[settings.difficulty] || SHOW_MS.normal },
+      meta: { phase: 'preview', round, startedAt: synchronizedNow, previewMs: SHOW_MS[settings.difficulty] || SHOW_MS.normal },
       previewColor: settings.mode === 'versus' ? target : null,
       submissions: { host: false, guest: false },
       totals: pub.totals || { host: 0, guest: 0 }
@@ -137,13 +143,15 @@ export function mountColorMatch(root, context) {
   async function updatePreviewToGuessing() {
     if (destroyed || role !== 'host' || transitioning || pub.meta?.phase !== 'preview') return;
     const round = Number(pub.meta.round || 1);
-    const elapsed = Date.now() - Number(pub.meta.startedAt || 0);
+    const now = serverNow();
+    if (now === null) return;
+    const elapsed = now - Number(pub.meta.startedAt || 0);
     if (elapsed < Number(pub.meta.previewMs || SHOW_MS.normal)) return;
     transitioning = true;
     try {
       const result = await runTransaction(ref(db, `${base}/meta`), current =>
         current?.phase === 'preview' && Number(current.round) === round
-          ? { ...current, phase: 'guessing', guessStartedAt: Date.now() }
+          ? { ...current, phase: 'guessing', guessStartedAt: now }
           : undefined,
         { applyLocally: false }
       );
@@ -163,7 +171,9 @@ export function mountColorMatch(root, context) {
   }
 
   function updatePreviewTimer() {
-    const elapsed = Date.now() - Number(pub.meta?.startedAt || 0);
+    const now = serverNow();
+    if (now === null) return;
+    const elapsed = now - Number(pub.meta?.startedAt || 0);
     const duration = Number(pub.meta?.previewMs || SHOW_MS.normal);
     remainingMs = Math.max(0, duration - elapsed);
     const label = root.querySelector('[data-cm-countdown]');
@@ -214,6 +224,7 @@ export function mountColorMatch(root, context) {
     if (processingRound === roundKey) return;
     processingRound = roundKey;
     try {
+      await serverClock.waitForSync();
       // If the host reconnects after the recap record was stored but before the
       // phase advanced, reuse it instead of counting the same round twice.
       let record = pub.roundResults?.[roundKey] || null;
@@ -237,7 +248,9 @@ export function mountColorMatch(root, context) {
         pub.roundResults = { ...(pub.roundResults || {}), [roundKey]: record };
       }
       if (round >= 5) {
-        await set(ref(db, `${base}/meta`), { ...pub.meta, phase: 'finished', finishedAt: Date.now() });
+        const finishedAt = serverNow();
+        if (finishedAt === null) throw new Error('Jam server belum tersinkronisasi.');
+        await set(ref(db, `${base}/meta`), { ...pub.meta, phase: 'finished', finishedAt });
       } else {
         await startRound(round + 1);
       }
@@ -252,6 +265,7 @@ export function mountColorMatch(root, context) {
     starting = true;
     render();
     try {
+      await serverClock.waitForSync();
       const snapshot = await get(baseRef);
       const latest = snapshot.val() || {};
       if (latest.meta?.phase !== 'setup') throw new Error('Sesi sudah dimulai atau tidak lagi berada di pengaturan.');
@@ -325,6 +339,10 @@ export function mountColorMatch(root, context) {
     }
   }
 
+  const unsubscribeClock = serverClock?.onSync(() => {
+    if (!destroyed && !standalone && pub.meta?.phase === 'preview') updatePreviewTimer();
+  });
+
   root.addEventListener('click', clickHandler);
   root.addEventListener('change', changeHandler);
   root.addEventListener('input', changeHandler);
@@ -346,5 +364,5 @@ export function mountColorMatch(root, context) {
   }, 100);
 
 
-  return { destroy() { destroyed = true; window.clearInterval(timer); root.removeEventListener('click', clickHandler); root.removeEventListener('change', changeHandler); root.removeEventListener('input', changeHandler); unsubscribePublic?.(); unsubscribePrivate?.(); } };
+  return { destroy() { destroyed = true; window.clearInterval(timer); unsubscribeClock?.(); root.removeEventListener('click', clickHandler); root.removeEventListener('change', changeHandler); root.removeEventListener('input', changeHandler); unsubscribePublic?.(); unsubscribePrivate?.(); } };
 }
