@@ -1,5 +1,16 @@
 const LOVE_AXES = ['I/E', 'S/N', 'T/F', 'J/P'];
 
+
+export const LOVE_MATCH_MODES = Object.freeze([
+  Object.freeze({ id: 'short', label: 'Singkat', count: 16, perAxis: 4, duration: 'Sekitar 3–5 menit', description: '4 pertanyaan dari setiap dimensi.' }),
+  Object.freeze({ id: 'standard', label: 'Standar', count: 32, perAxis: 8, duration: 'Sekitar 6–10 menit', description: '8 pertanyaan dari setiap dimensi.' }),
+  Object.freeze({ id: 'full', label: 'Lengkap', count: 80, perAxis: 20, duration: 'Sekitar 15–20 menit', description: '20 pertanyaan dari setiap dimensi.' })
+]);
+
+export function getLoveMatchMode(modeId = 'standard') {
+  return LOVE_MATCH_MODES.find(mode => mode.id === modeId) || LOVE_MATCH_MODES[1];
+}
+
 // A/B stays directionally consistent inside each dimension:
 // I, S, T, J are always option A; E, N, F, P are always option B.
 export const LOVE_QUESTIONS = [
@@ -25,6 +36,26 @@ export const LOVE_QUESTIONS = [
   { id:'ie18', axis:'I/E', prompt:'Jika ada waktu kosong di tempat umum, kamu cenderung…', a:'Menikmati waktu sendiri tanpa banyak interaksi', b:'Mencari kesempatan untuk berbincang' },
   { id:'ie19', axis:'I/E', prompt:'Ketika mendapat ide, kamu biasanya…', a:'Mengembangkannya sendiri terlebih dahulu', b:'Langsung mengujinya lewat percakapan' },
   { id:'ie20', axis:'I/E', prompt:'Dalam liburan bersama, kamu paling menikmati…', a:'Beberapa momen tenang tanpa jadwal padat', b:'Agenda bersama yang penuh aktivitas' },
+  { id:'ie21', axis:'I/E', prompt:'Saat menikmati waktu luang, kamu lebih sering memilih…', a:'Aktivitas tenang yang bisa dinikmati sendiri', b:'Kegiatan bersama yang membuat suasana hidup' },
+  { id:'ie22', axis:'I/E', prompt:'Ketika ada hal yang mengganggu pikiran, kamu biasanya…', a:'Memprosesnya sendiri sebelum bercerita', b:'Mencari orang untuk diajak berbicara' },
+  { id:'ie23', axis:'I/E', prompt:'Dalam grup baru, kamu cenderung…', a:'Menunggu suasana terasa nyaman sebelum aktif', b:'Menyapa dan bergabung sejak awal' },
+  { id:'ie24', axis:'I/E', prompt:'Cara paling nyaman merayakan pencapaian adalah…', a:'Menikmati keberhasilan secara sederhana bersama orang dekat', b:'Mengadakan perayaan dan membagikan kabar kepada banyak orang' },
+  { id:'ie25', axis:'I/E', prompt:'Saat bekerja atau belajar, kamu lebih produktif ketika…', a:'Memiliki waktu fokus tanpa banyak percakapan', b:'Bisa berdiskusi dan bertukar energi dengan orang lain' },
+  { id:'ie26', axis:'I/E', prompt:'Jika harus memilih kegiatan akhir pekan, kamu lebih tertarik…', a:'Membaca, menonton, atau menekuni hobi pribadi', b:'Mengunjungi tempat baru bersama teman' },
+  { id:'ie27', axis:'I/E', prompt:'Ketika berada di pesta, kamu biasanya…', a:'Berbincang cukup lama dengan beberapa orang', b:'Berpindah dari satu kelompok obrolan ke kelompok lain' },
+  { id:'ie28', axis:'I/E', prompt:'Untuk menyusun ide, kamu lebih nyaman…', a:'Menulis atau memikirkannya sendiri dahulu', b:'Menyampaikan ide sambil berdiskusi' },
+  { id:'ie29', axis:'I/E', prompt:'Setelah perjalanan bersama rombongan, kamu biasanya…', a:'Membutuhkan waktu tenang untuk memulihkan energi', b:'Masih bersemangat melanjutkan kegiatan bersama' },
+  { id:'ie30', axis:'I/E', prompt:'Ketika ada kesempatan tampil di depan kelompok, kamu cenderung…', a:'Memilih peran di balik layar jika memungkinkan', b:'Tidak keberatan menjadi orang yang tampil' },
+  { id:'ie31', axis:'I/E', prompt:'Kamu merasa paling terhubung dengan orang lain melalui…', a:'Percakapan mendalam dalam suasana tenang', b:'Banyak pengalaman dan aktivitas yang dilakukan bersama' },
+  { id:'ie32', axis:'I/E', prompt:'Saat harus menunggu di tempat umum, kamu lebih suka…', a:'Menikmati waktu sendiri dengan musik atau bacaan', b:'Mengobrol dengan orang di sekitar jika ada kesempatan' },
+  { id:'ie33', axis:'I/E', prompt:'Dalam obrolan kelompok, kamu biasanya…', a:'Berbicara setelah menemukan hal yang ingin disampaikan', b:'Berpikir sambil berbicara dan menanggapi spontan' },
+  { id:'ie34', axis:'I/E', prompt:'Jika mendapat undangan ke acara besar, kamu cenderung…', a:'Mempertimbangkan energi dan memilih datang sebentar', b:'Antusias karena bisa bertemu banyak orang' },
+  { id:'ie35', axis:'I/E', prompt:'Ketika ingin mencoba tempat baru, kamu lebih suka…', a:'Pergi dengan satu orang atau kelompok kecil', b:'Mengajak beberapa teman agar lebih ramai' },
+  { id:'ie36', axis:'I/E', prompt:'Cara terbaik mengenal seseorang bagimu adalah…', a:'Membangun percakapan personal secara bertahap', b:'Sering berinteraksi dalam berbagai kegiatan' },
+  { id:'ie37', axis:'I/E', prompt:'Jika sedang punya banyak ide, kamu biasanya…', a:'Mencatat dan merapikannya sendiri', b:'Menceritakannya untuk mendapat respons' },
+  { id:'ie38', axis:'I/E', prompt:'Ketika suasana rumah sedang ramai, kamu cenderung…', a:'Mencari sudut yang lebih tenang sesekali', b:'Ikut bergabung dalam aktivitas bersama' },
+  { id:'ie39', axis:'I/E', prompt:'Kamu lebih menikmati pekerjaan yang…', a:'Memberi ruang untuk bekerja mandiri', b:'Melibatkan komunikasi intens dengan banyak orang' },
+  { id:'ie40', axis:'I/E', prompt:'Saat liburan, kamu paling suka…', a:'Waktu santai yang memberi ruang untuk diri sendiri', b:'Agenda sosial dan kegiatan bersama yang beragam' },
 
   // Sensing / Intuition — original bank
   { id:'sn01', axis:'S/N', prompt:'Saat merencanakan liburan, hal pertama yang kamu pikirkan adalah…', a:'Tempat, jadwal, dan kebutuhan praktis', b:'Pengalaman unik yang mungkin terjadi' },
@@ -48,6 +79,26 @@ export const LOVE_QUESTIONS = [
   { id:'sn18', axis:'S/N', prompt:'Ketika membuat rencana bersama, kamu cenderung…', a:'Menyusun kebutuhan satu per satu', b:'Menentukan tema atau arah besar terlebih dahulu' },
   { id:'sn19', axis:'S/N', prompt:'Jika mendengar sebuah lagu, kamu lebih cepat menangkap…', a:'Lirik, instrumen, dan perubahan nadanya', b:'Suasana dan cerita yang dibayangkan lagu itu' },
   { id:'sn20', axis:'S/N', prompt:'Dalam menyelesaikan tugas, kamu lebih suka…', a:'Metode yang sudah terbukti bekerja', b:'Mencoba pendekatan baru yang potensial' },
+  { id:'sn21', axis:'S/N', prompt:'Saat mendengar cerita seseorang, kamu lebih mudah menangkap…', a:'Urutan kejadian dan detail yang diceritakan', b:'Makna tersirat dan kemungkinan di balik cerita' },
+  { id:'sn22', axis:'S/N', prompt:'Ketika memilih tempat tinggal, hal yang paling kamu perhatikan adalah…', a:'Kondisi bangunan, lokasi, dan fasilitas nyata', b:'Potensi suasana dan gambaran hidup di tempat itu' },
+  { id:'sn23', axis:'S/N', prompt:'Saat mempelajari sebuah konsep, kamu lebih suka…', a:'Melihat contoh penerapan yang bisa langsung dicoba', b:'Memahami teori dan hubungan konsep terlebih dahulu' },
+  { id:'sn24', axis:'S/N', prompt:'Dalam membicarakan rencana masa depan, kamu cenderung…', a:'Membahas langkah yang sudah bisa dipastikan', b:'Membayangkan berbagai skenario yang mungkin terjadi' },
+  { id:'sn25', axis:'S/N', prompt:'Saat melihat sebuah karya seni, perhatianmu lebih tertuju pada…', a:'Teknik, bahan, dan detail yang digunakan', b:'Pesan, simbol, dan interpretasi yang mungkin' },
+  { id:'sn26', axis:'S/N', prompt:'Ketika menerima informasi baru, kamu biasanya…', a:'Memeriksa sumber dan fakta spesifiknya', b:'Menghubungkannya dengan ide atau pola lain' },
+  { id:'sn27', axis:'S/N', prompt:'Jika diminta menjelaskan sebuah pengalaman, kamu lebih sering…', a:'Menceritakan kejadian secara runtut dan rinci', b:'Menjelaskan kesan dan pelajaran yang kamu tangkap' },
+  { id:'sn28', axis:'S/N', prompt:'Dalam memilih perangkat atau barang, kamu lebih mengutamakan…', a:'Spesifikasi, fungsi, dan bukti kinerja', b:'Konsep, kemungkinan penggunaan, dan inovasi' },
+  { id:'sn29', axis:'S/N', prompt:'Saat belajar keterampilan, kamu lebih cepat paham melalui…', a:'Latihan nyata dan demonstrasi langsung', b:'Gambaran prinsip lalu mencoba dengan caramu sendiri' },
+  { id:'sn30', axis:'S/N', prompt:'Ketika membaca berita, kamu paling tertarik pada…', a:'Fakta, data, dan apa yang benar-benar terjadi', b:'Konteks luas dan dampak yang mungkin muncul' },
+  { id:'sn31', axis:'S/N', prompt:'Untuk membuat hadiah personal, kamu lebih suka…', a:'Memilih sesuatu yang sesuai kebutuhan penerima', b:'Menciptakan sesuatu dengan pesan atau ide khusus' },
+  { id:'sn32', axis:'S/N', prompt:'Saat menjelajahi kota baru, kamu lebih nyaman…', a:'Mengikuti peta dan tempat yang sudah diketahui', b:'Mengikuti rasa ingin tahu dan menemukan tempat tak terduga' },
+  { id:'sn33', axis:'S/N', prompt:'Dalam diskusi, kamu cenderung memakai…', a:'Contoh yang pernah dialami atau diamati', b:'Perumpamaan dan kemungkinan untuk menjelaskan ide' },
+  { id:'sn34', axis:'S/N', prompt:'Jika diminta memperkirakan hasil suatu rencana, kamu akan…', a:'Menggunakan data dan pengalaman sebelumnya', b:'Membayangkan pola dan peluang yang belum terlihat' },
+  { id:'sn35', axis:'S/N', prompt:'Kamu lebih menyukai petunjuk yang…', a:'Menjelaskan apa yang harus dilakukan secara rinci', b:'Menjelaskan tujuan agar kamu menentukan pendekatan' },
+  { id:'sn36', axis:'S/N', prompt:'Ketika mengingat sebuah tempat, kamu lebih mudah mengingat…', a:'Bentuk, warna, suara, dan detail lokasinya', b:'Kesan, suasana, dan arti tempat tersebut bagimu' },
+  { id:'sn37', axis:'S/N', prompt:'Saat memilih film atau buku, kamu cenderung tertarik pada…', a:'Kisah yang terasa masuk akal dan dekat dengan realitas', b:'Kisah dengan ide unik dan dunia yang imajinatif' },
+  { id:'sn38', axis:'S/N', prompt:'Jika menemukan masalah berulang, kamu lebih dulu…', a:'Memeriksa proses dan kejadian satu per satu', b:'Mencari pola umum yang mungkin menjadi penyebab' },
+  { id:'sn39', axis:'S/N', prompt:'Dalam percakapan tentang pekerjaan, kamu lebih suka membahas…', a:'Apa yang sudah dilakukan dan hasil konkretnya', b:'Gagasan baru dan cara berbeda untuk berkembang' },
+  { id:'sn40', axis:'S/N', prompt:'Saat merancang sesuatu, kamu biasanya memulai dari…', a:'Kebutuhan nyata dan sumber daya yang tersedia', b:'Visi akhir dan berbagai kemungkinan bentuknya' },
 
   // Thinking / Feeling — original bank
   { id:'tf01', axis:'T/F', prompt:'Saat pasangan menghadapi masalah, bantuan pertamamu adalah…', a:'Mencari solusi yang paling masuk akal', b:'Mendengarkan perasaannya terlebih dahulu' },
@@ -71,6 +122,26 @@ export const LOVE_QUESTIONS = [
   { id:'tf18', axis:'T/F', prompt:'Kamu merasa paling dihargai ketika orang lain…', a:'Mengakui kompetensi dan pertimbanganmu', b:'Menghargai kepedulian dan ketulusanmu' },
   { id:'tf19', axis:'T/F', prompt:'Saat harus menyampaikan kabar yang sulit, kamu akan…', a:'Menyampaikannya secara jelas dan lugas', b:'Memilih waktu dan cara yang paling menjaga perasaan' },
   { id:'tf20', axis:'T/F', prompt:'Dalam hubungan, kamu cenderung menganggap kompromi yang baik sebagai…', a:'Kesepakatan yang masuk akal bagi keduanya', b:'Kesepakatan yang membuat keduanya merasa dihargai' },
+  { id:'tf21', axis:'T/F', prompt:'Saat harus memilih antara cepat dan sangat adil, kamu lebih mengutamakan…', a:'Kriteria yang konsisten meski hasilnya tidak selalu menyenangkan', b:'Pertimbangan kondisi tiap orang yang terdampak' },
+  { id:'tf22', axis:'T/F', prompt:'Ketika memberi saran kepada pasangan, kamu biasanya…', a:'Menjelaskan pilihan yang paling efektif beserta alasannya', b:'Memastikan saran itu sesuai kesiapan dan perasaannya' },
+  { id:'tf23', axis:'T/F', prompt:'Dalam menilai sebuah keputusan, kamu lebih memperhatikan…', a:'Apakah prosesnya logis dan konsisten', b:'Apakah dampaknya tetap menghargai orang yang terlibat' },
+  { id:'tf24', axis:'T/F', prompt:'Ketika ada perbedaan pendapat, kamu lebih ingin…', a:'Menguji alasan dan bukti dari masing-masing pihak', b:'Memahami nilai dan pengalaman yang membentuk pendapat' },
+  { id:'tf25', axis:'T/F', prompt:'Jika harus menyampaikan evaluasi, kamu cenderung…', a:'Langsung menyebut bagian yang perlu diperbaiki', b:'Mengawali dengan memahami usaha dan situasi orang tersebut' },
+  { id:'tf26', axis:'T/F', prompt:'Kamu lebih mudah percaya pada keputusan yang…', a:'Memiliki alasan objektif dan dapat dijelaskan', b:'Selaras dengan nilai yang penting bagi orang-orang terkait' },
+  { id:'tf27', axis:'T/F', prompt:'Saat melihat teman melakukan kesalahan, kamu biasanya…', a:'Memisahkan tindakan dari pribadi dan membahas faktanya', b:'Mempertimbangkan situasi yang mungkin sedang dialaminya' },
+  { id:'tf28', axis:'T/F', prompt:'Dalam kerja sama, kamu lebih menghargai pemimpin yang…', a:'Tegas pada standar dan keputusan yang konsisten', b:'Peka terhadap kebutuhan dan semangat anggota' },
+  { id:'tf29', axis:'T/F', prompt:'Ketika pasangan meminta pendapat tentang masalahnya, kamu lebih dulu…', a:'Mencari inti persoalan dan alternatif penyelesaian', b:'Menanyakan bagaimana masalah itu memengaruhinya' },
+  { id:'tf30', axis:'T/F', prompt:'Jika sebuah aturan terasa tidak cocok untuk satu keadaan, kamu cenderung…', a:'Memeriksa apakah aturan itu masih perlu diterapkan secara konsisten', b:'Mempertimbangkan pengecualian berdasarkan dampak kemanusiaannya' },
+  { id:'tf31', axis:'T/F', prompt:'Kamu merasa lebih puas setelah menyelesaikan konflik ketika…', a:'Masalah dan kesepakatan akhirnya jelas', b:'Kedua pihak merasa didengar dan hubungan kembali hangat' },
+  { id:'tf32', axis:'T/F', prompt:'Saat memilih kata-kata dalam pesan sulit, kamu lebih fokus pada…', a:'Ketepatan dan kejelasan isi pesan', b:'Nada dan perasaan yang mungkin diterima pembaca' },
+  { id:'tf33', axis:'T/F', prompt:'Jika seseorang tidak memenuhi janji, respons awalmu adalah…', a:'Membahas komitmen dan konsekuensinya', b:'Mencari tahu alasan serta keadaan yang membuatnya gagal' },
+  { id:'tf34', axis:'T/F', prompt:'Dalam mengambil keputusan bersama, kamu lebih nyaman jika…', a:'Pilihan dibandingkan dengan kriteria yang telah disepakati', b:'Setiap orang menyampaikan kebutuhan sebelum diputuskan' },
+  { id:'tf35', axis:'T/F', prompt:'Pernyataan yang paling menggambarkan caramu membantu adalah…', a:'Aku membantu dengan mencari cara menyelesaikan masalah', b:'Aku membantu dengan menemani dan memahami perasaan' },
+  { id:'tf36', axis:'T/F', prompt:'Ketika menonton kisah yang menyentuh, kamu lebih sering…', a:'Memikirkan keputusan dan sebab-akibat para tokohnya', b:'Terbawa pada pengalaman dan perasaan para tokohnya' },
+  { id:'tf37', axis:'T/F', prompt:'Jika harus menentukan prioritas kelompok, kamu akan…', a:'Memilih yang paling efektif untuk tujuan bersama', b:'Memilih yang paling memperhatikan kebutuhan anggota' },
+  { id:'tf38', axis:'T/F', prompt:'Dalam percakapan serius, kamu lebih menghargai…', a:'Kejujuran yang jelas meskipun terdengar tegas', b:'Kejujuran yang disampaikan dengan empati dan kehati-hatian' },
+  { id:'tf39', axis:'T/F', prompt:'Saat meminta maaf, menurutmu hal terpenting adalah…', a:'Mengakui tindakan dan tanggung jawab dengan jelas', b:'Mengakui dampak emosional dan memulihkan rasa percaya' },
+  { id:'tf40', axis:'T/F', prompt:'Ketika menilai keberhasilan hubungan, kamu lebih melihat…', a:'Kesepakatan dan masalah dapat diselesaikan dengan baik', b:'Keduanya merasa dihargai, aman, dan dipahami' },
 
   // Judging / Perceiving — original bank
   { id:'jp01', axis:'J/P', prompt:'Untuk perjalanan bersama, kamu lebih nyaman jika…', a:'Rencana utama sudah disusun', b:'Ada ruang untuk keputusan spontan' },
@@ -93,7 +164,115 @@ export const LOVE_QUESTIONS = [
   { id:'jp17', axis:'J/P', prompt:'Kamu lebih menikmati hadiah yang…', a:'Sudah dipilih dan disiapkan dengan rencana', b:'Muncul sebagai kejutan spontan' },
   { id:'jp18', axis:'J/P', prompt:'Jika ada perubahan jadwal kencan, kamu biasanya…', a:'Segera menyusun rencana pengganti', b:'Menganggapnya kesempatan untuk mencoba hal lain' },
   { id:'jp19', axis:'J/P', prompt:'Dalam menyelesaikan sesuatu, kepuasan terbesarmu datang dari…', a:'Daftar pekerjaan yang selesai satu per satu', b:'Proses mencoba dan menemukan kemungkinan baru' },
-  { id:'jp20', axis:'J/P', prompt:'Ketika akhir pekan tiba, kamu lebih suka…', a:'Sudah tahu kegiatan utama yang akan dilakukan', b:'Membiarkan hari berjalan tanpa terlalu banyak rencana' }
+  { id:'jp20', axis:'J/P', prompt:'Ketika akhir pekan tiba, kamu lebih suka…', a:'Sudah tahu kegiatan utama yang akan dilakukan', b:'Membiarkan hari berjalan tanpa terlalu banyak rencana' },
+  { id:'jp21', axis:'J/P', prompt:'Saat merencanakan hari libur, kamu lebih suka…', a:'Menentukan kegiatan utama sejak awal', b:'Memutuskan kegiatan sesuai suasana hati' },
+  { id:'jp22', axis:'J/P', prompt:'Ketika memiliki beberapa ide proyek, kamu cenderung…', a:'Memilih satu ide dan membuat rencana pelaksanaannya', b:'Membiarkan beberapa ide berkembang sebelum memilih' },
+  { id:'jp23', axis:'J/P', prompt:'Untuk mengatur keuangan pribadi, kamu lebih nyaman…', a:'Membuat anggaran dan jadwal yang cukup terperinci', b:'Menetapkan batas umum lalu menyesuaikan kebutuhan' },
+  { id:'jp24', axis:'J/P', prompt:'Jika perjalanan mengalami perubahan mendadak, kamu lebih suka…', a:'Segera menyusun rute dan jadwal pengganti', b:'Melihat pilihan yang tersedia sambil berjalan' },
+  { id:'jp25', axis:'J/P', prompt:'Dalam mengerjakan tugas besar, kamu cenderung…', a:'Membagi pekerjaan menjadi tahap dengan tenggat', b:'Mulai dari bagian yang paling menarik atau mendesak' },
+  { id:'jp26', axis:'J/P', prompt:'Ketika membuat janji bertemu, kamu lebih nyaman…', a:'Menentukan tempat dan jam yang pasti', b:'Menyepakati waktu umum lalu mengonfirmasi mendekati hari' },
+  { id:'jp27', axis:'J/P', prompt:'Kamu lebih suka menyelesaikan pekerjaan dengan cara…', a:'Menutup satu pekerjaan sebelum memulai yang lain', b:'Berpindah di antara beberapa pekerjaan sesuai kebutuhan' },
+  { id:'jp28', axis:'J/P', prompt:'Saat mempersiapkan acara kecil, kamu biasanya…', a:'Membuat daftar kebutuhan dan urutan kegiatan', b:'Menyiapkan hal pokok lalu membiarkan acara berkembang' },
+  { id:'jp29', axis:'J/P', prompt:'Jika mendapat waktu kosong yang tidak terduga, kamu…', a:'Menggunakan waktu untuk hal yang sudah direncanakan', b:'Memilih kegiatan secara spontan' },
+  { id:'jp30', axis:'J/P', prompt:'Dalam menentukan pilihan, kamu lebih nyaman ketika…', a:'Keputusan sudah dibuat sehingga bisa fokus melangkah', b:'Masih ada ruang untuk mengubah pilihan jika muncul hal baru' },
+  { id:'jp31', axis:'J/P', prompt:'Ketika belajar untuk ujian atau presentasi, kamu cenderung…', a:'Membuat jadwal belajar yang teratur', b:'Belajar berdasarkan topik yang sedang ingin dipahami' },
+  { id:'jp32', axis:'J/P', prompt:'Saat mengemas barang untuk perjalanan, kamu biasanya…', a:'Menyusun daftar dan menyiapkannya lebih awal', b:'Mengemas hal penting lalu menambah sesuai kebutuhan' },
+  { id:'jp33', axis:'J/P', prompt:'Dalam menjalani rutinitas harian, kamu lebih suka…', a:'Pola kegiatan yang relatif tetap', b:'Rutinitas yang fleksibel dan mudah disesuaikan' },
+  { id:'jp34', axis:'J/P', prompt:'Ketika menghadapi tenggat, kamu biasanya…', a:'Menyelesaikan pekerjaan secara bertahap jauh sebelumnya', b:'Meningkatkan fokus ketika tenggat semakin dekat' },
+  { id:'jp35', axis:'J/P', prompt:'Jika teman mengajak melakukan sesuatu secara spontan, kamu cenderung…', a:'Memeriksa rencana yang sudah ada terlebih dahulu', b:'Mudah mengubah agenda jika terasa menarik' },
+  { id:'jp36', axis:'J/P', prompt:'Untuk mencapai tujuan pribadi, kamu lebih suka…', a:'Menetapkan target dan langkah yang terukur', b:'Menjaga arah umum sambil mengeksplorasi cara' },
+  { id:'jp37', axis:'J/P', prompt:'Saat memilih menu makan bersama, kamu biasanya…', a:'Menentukan pilihan setelah melihat beberapa opsi', b:'Menunggu inspirasi atau mengikuti pilihan saat itu' },
+  { id:'jp38', axis:'J/P', prompt:'Jika ada beberapa pekerjaan rumah, kamu cenderung…', a:'Membuat urutan agar semuanya selesai teratur', b:'Mengerjakan yang paling mudah atau menarik lebih dulu' },
+  { id:'jp39', axis:'J/P', prompt:'Kamu paling mudah berkonsentrasi ketika…', a:'Prioritas dan urutan kegiatan sudah jelas', b:'Bisa menentukan langkah berikutnya sesuai keadaan' },
+  { id:'jp40', axis:'J/P', prompt:'Dalam membuat keputusan jangka panjang, kamu lebih suka…', a:'Menentukan pilihan lalu menyusun rencana yang jelas', b:'Menjaga beberapa kemungkinan terbuka sampai waktunya tepat' }
+,
+  // Introversion / Extraversion — expanded bank
+  { id:'ie41', axis:'I/E', prompt:'Saat mengikuti kelas atau kegiatan baru, kamu cenderung…', a:'Menyimak lebih dulu dan bertanya ketika sudah punya pertanyaan', b:'Aktif bertanya dan berinteraksi sejak awal' },
+  { id:'ie42', axis:'I/E', prompt:'Jika bekerja dari tempat umum, kamu lebih nyaman…', a:'Memilih sudut yang tenang dan minim interaksi', b:'Duduk di area bersama yang terasa hidup' },
+  { id:'ie43', axis:'I/E', prompt:'Ketika datang lebih awal ke sebuah acara, kamu biasanya…', a:'Menikmati waktu sendiri sambil menunggu', b:'Mencari orang untuk diajak berbincang' },
+  { id:'ie44', axis:'I/E', prompt:'Saat bergabung dengan komunitas baru, kamu lebih suka…', a:'Mengenal beberapa anggota secara bertahap', b:'Berkenalan dengan sebanyak mungkin anggota' },
+  { id:'ie45', axis:'I/E', prompt:'Untuk merayakan pencapaian kecil, kamu cenderung…', a:'Menikmatinya secara sederhana bersama orang terdekat', b:'Mengajak beberapa orang merayakannya bersama' },
+  { id:'ie46', axis:'I/E', prompt:'Ketika ada tamu berkunjung ke rumah, kamu biasanya…', a:'Lebih nyaman berbincang dalam kelompok kecil', b:'Senang menjadi tuan rumah yang menghidupkan suasana' },
+  { id:'ie47', axis:'I/E', prompt:'Dalam komunikasi sehari-hari, kamu lebih menyukai…', a:'Pesan pribadi yang terarah dan seperlunya', b:'Percakapan yang berkembang melalui banyak tanggapan' },
+  { id:'ie48', axis:'I/E', prompt:'Saat menyampaikan ide kepada kelompok, kamu cenderung…', a:'Menyusun pikiran dahulu sebelum berbicara', b:'Mengembangkan ide sambil bertukar tanggapan' },
+  { id:'ie49', axis:'I/E', prompt:'Ketika berlibur bersama rombongan, kamu lebih nyaman…', a:'Memiliki waktu jeda untuk menikmati suasana sendiri', b:'Mengikuti sebagian besar kegiatan bersama rombongan' },
+  { id:'ie50', axis:'I/E', prompt:'Jika diminta membantu acara, peran yang lebih kamu sukai adalah…', a:'Menangani persiapan atau tugas di balik layar', b:'Menyambut peserta dan berinteraksi langsung' },
+  { id:'ie51', axis:'I/E', prompt:'Kamu lebih nyaman menceritakan kabar pribadi melalui…', a:'Percakapan dengan satu orang yang dipercaya', b:'Obrolan bersama beberapa orang dekat' },
+  { id:'ie52', axis:'I/E', prompt:'Dalam kegiatan sukarela, kamu lebih tertarik pada tugas yang…', a:'Memberi ruang untuk fokus menyelesaikan bagian tertentu', b:'Melibatkan koordinasi dan interaksi dengan banyak orang' },
+  { id:'ie53', axis:'I/E', prompt:'Saat menunggu teman di tempat yang ramai, kamu cenderung…', a:'Mencari tempat yang lebih tenang untuk menunggu', b:'Menikmati suasana dan berinteraksi jika ada kesempatan' },
+  { id:'ie54', axis:'I/E', prompt:'Ketika harus menyampaikan presentasi, kamu lebih nyaman…', a:'Menggunakan persiapan matang dan alur yang sudah disusun', b:'Membangun interaksi dan membaca respons audiens' },
+  { id:'ie55', axis:'I/E', prompt:'Di acara keluarga besar, kamu biasanya…', a:'Menghabiskan waktu lebih lama dengan beberapa orang dekat', b:'Berkeliling menyapa dan berbincang dengan banyak keluarga' },
+  { id:'ie56', axis:'I/E', prompt:'Saat tertarik pada hobi baru, kamu cenderung…', a:'Mencobanya sendiri terlebih dahulu', b:'Mencari teman atau komunitas untuk mencobanya bersama' },
+  { id:'ie57', axis:'I/E', prompt:'Untuk membahas pengalaman yang penting bagimu, kamu memilih…', a:'Percakapan berdua yang lebih mendalam', b:'Berbagi cerita dalam suasana kelompok' },
+  { id:'ie58', axis:'I/E', prompt:'Ketika diminta memberi pendapat dalam diskusi, kamu biasanya…', a:'Mendengarkan semua pandangan lalu menyampaikan kesimpulan', b:'Menyampaikan respons secara spontan selama diskusi' },
+  { id:'ie59', axis:'I/E', prompt:'Jika teman datang berkunjung tanpa pemberitahuan, kamu cenderung…', a:'Membutuhkan sedikit waktu untuk menyesuaikan diri', b:'Langsung merasa senang dan siap menemani' },
+  { id:'ie60', axis:'I/E', prompt:'Setelah mengalami sesuatu yang menyenangkan, kamu biasanya…', a:'Menikmati dan mengingatnya secara pribadi terlebih dahulu', b:'Segera menghubungi orang lain untuk menceritakannya' },
+
+  // Sensing / Intuition — expanded bank
+  { id:'sn41', axis:'S/N', prompt:'Saat mencoba resep baru, kamu lebih suka…', a:'Mengikuti takaran dan urutan langkah dengan cermat', b:'Memakai resep sebagai inspirasi untuk bereksperimen' },
+  { id:'sn42', axis:'S/N', prompt:'Ketika menceritakan sebuah tempat, kamu lebih sering…', a:'Menggambarkan lokasi, bentuk, dan detail yang terlihat', b:'Menggambarkan suasana dan kesan yang ditimbulkan' },
+  { id:'sn43', axis:'S/N', prompt:'Jika diminta merancang sebuah acara, kamu cenderung mulai dari…', a:'Daftar kebutuhan, lokasi, dan urusan teknis', b:'Tema besar dan pengalaman yang ingin diciptakan' },
+  { id:'sn44', axis:'S/N', prompt:'Saat mempelajari aplikasi baru, kamu lebih nyaman…', a:'Mencoba fitur satu per satu secara langsung', b:'Memahami konsep dan cara kerja umumnya terlebih dahulu' },
+  { id:'sn45', axis:'S/N', prompt:'Ketika membaca petunjuk penggunaan, kamu biasanya mencari…', a:'Langkah spesifik untuk menyelesaikan tugas', b:'Prinsip umum yang bisa diterapkan pada banyak situasi' },
+  { id:'sn46', axis:'S/N', prompt:'Dalam mengingat percakapan, hal yang lebih melekat bagimu adalah…', a:'Kata-kata dan informasi tertentu yang disebutkan', b:'Ide utama dan makna keseluruhan percakapan' },
+  { id:'sn47', axis:'S/N', prompt:'Saat menyusun rencana keuangan, kamu lebih mengandalkan…', a:'Catatan pemasukan dan pengeluaran yang nyata', b:'Pola serta kemungkinan kondisi keuangan mendatang' },
+  { id:'sn48', axis:'S/N', prompt:'Ketika melihat kumpulan data, perhatian pertamamu tertuju pada…', a:'Angka dan informasi aktual satu per satu', b:'Tren atau pola yang menghubungkan informasi' },
+  { id:'sn49', axis:'S/N', prompt:'Ketika sebuah kebiasaan kecil berubah, kamu lebih cepat memperhatikan…', a:'Perubahan yang langsung terlihat dalam kegiatan', b:'Kemungkinan alasan dan dampak jangka panjangnya' },
+  { id:'sn50', axis:'S/N', prompt:'Saat memilih sesuatu yang bermakna untuk pasangan, kamu cenderung…', a:'Memilih hal yang sesuai dengan kebutuhan nyata', b:'Memilih simbol yang mewakili cerita atau harapan kalian' },
+  { id:'sn51', axis:'S/N', prompt:'Ketika menceritakan pengalaman, kamu lebih suka…', a:'Mengurutkan kejadian dari awal hingga akhir', b:'Menyampaikan pesan atau pelajaran utamanya' },
+  { id:'sn52', axis:'S/N', prompt:'Jika sebuah barang tidak berfungsi, kamu biasanya…', a:'Memeriksa bagian-bagiannya satu per satu', b:'Mencari gambaran penyebab dari keseluruhan sistem' },
+  { id:'sn53', axis:'S/N', prompt:'Saat memilih kelas atau kursus, kamu lebih tertarik pada…', a:'Keterampilan praktis yang bisa segera digunakan', b:'Gagasan baru yang membuka cara pandang berbeda' },
+  { id:'sn54', axis:'S/N', prompt:'Ketika mencoba memahami perasaan sendiri, kamu cenderung…', a:'Mengidentifikasi peristiwa yang memicu perasaan itu', b:'Mencari makna lebih luas di balik perasaan tersebut' },
+  { id:'sn55', axis:'S/N', prompt:'Dalam permainan strategi, kamu lebih sering fokus pada…', a:'Situasi dan langkah yang tersedia saat ini', b:'Pola permainan dan beberapa kemungkinan langkah berikutnya' },
+  { id:'sn56', axis:'S/N', prompt:'Saat menggambarkan seseorang, kamu biasanya menyebutkan…', a:'Perilaku nyata yang pernah kamu lihat', b:'Motivasi atau potensi yang kamu tangkap darinya' },
+  { id:'sn57', axis:'S/N', prompt:'Ketika memilih tujuan perjalanan, kamu lebih mempertimbangkan…', a:'Informasi fasilitas, akses, dan rute yang tersedia', b:'Pengalaman baru dan kemungkinan untuk dijelajahi' },
+  { id:'sn58', axis:'S/N', prompt:'Saat mempelajari sejarah, kamu lebih tertarik pada…', a:'Fakta, tokoh, tanggal, dan urutan peristiwa', b:'Hubungan antarperistiwa serta dampaknya bagi masa depan' },
+  { id:'sn59', axis:'S/N', prompt:'Ketika menyusun presentasi, kamu lebih suka memulai dengan…', a:'Contoh konkret yang mudah dibayangkan', b:'Konsep atau kerangka besar yang menghubungkan topik' },
+  { id:'sn60', axis:'S/N', prompt:'Jika menemukan masalah yang belum pernah dihadapi, kamu cenderung…', a:'Memulai dari cara yang sudah terbukti berhasil', b:'Mencoba pendekatan baru yang mungkin memberi hasil berbeda' },
+
+  // Thinking / Feeling — expanded bank
+  { id:'tf41', axis:'T/F', prompt:'Ketika membagi biaya kegiatan bersama, kamu lebih mengutamakan…', a:'Aturan pembagian yang jelas dan konsisten', b:'Mempertimbangkan kemampuan dan keadaan setiap orang' },
+  { id:'tf42', axis:'T/F', prompt:'Jika seseorang terlambat memenuhi janji, respons awalmu adalah…', a:'Membicarakan komitmen dan dampak keterlambatan', b:'Mencari tahu keadaan yang membuatnya terlambat' },
+  { id:'tf43', axis:'T/F', prompt:'Saat memberi apresiasi kepada pasangan, kamu cenderung…', a:'Menyebutkan tindakan atau hasil spesifik yang kamu hargai', b:'Mengungkapkan perasaan dan arti tindakannya bagimu' },
+  { id:'tf44', axis:'T/F', prompt:'Ketika dua orang memiliki kebutuhan berbeda, kamu lebih dulu…', a:'Mencari kriteria yang adil untuk menentukan pilihan', b:'Mendengarkan kebutuhan emosional masing-masing' },
+  { id:'tf45', axis:'T/F', prompt:'Saat mengevaluasi rencana bersama, kamu lebih memperhatikan…', a:'Efektivitas, biaya, dan hasil yang bisa diukur', b:'Pengalaman serta pengaruh rencana terhadap orang yang terlibat' },
+  { id:'tf46', axis:'T/F', prompt:'Ketika pasangan merasa cemas, hal pertama yang ingin kamu lakukan adalah…', a:'Membantu menyusun langkah praktis untuk mengatasi penyebabnya', b:'Membuatnya merasa didengar dan dipahami terlebih dahulu' },
+  { id:'tf47', axis:'T/F', prompt:'Saat membuat batasan dalam hubungan, kamu cenderung…', a:'Menjaga prinsip yang sudah disepakati secara konsisten', b:'Mempertimbangkan konteks dan kebutuhan emosional saat itu' },
+  { id:'tf48', axis:'T/F', prompt:'Jika harus memilih keputusan yang kurang populer, kamu lebih mungkin…', a:'Memilih alasan yang paling kuat dan konsisten', b:'Mempertimbangkan penerimaan serta perasaan orang yang terdampak' },
+  { id:'tf49', axis:'T/F', prompt:'Ketika menerima kritik, hal yang paling kamu butuhkan adalah…', a:'Contoh spesifik dan alasan yang dapat diperiksa', b:'Penjelasan maksud serta kepedulian di balik kritik' },
+  { id:'tf50', axis:'T/F', prompt:'Dalam menyelesaikan konflik, kamu biasanya lebih dulu mencari…', a:'Fakta, tanggung jawab, dan solusi yang masuk akal', b:'Kebutuhan atau harapan yang belum tersampaikan' },
+  { id:'tf51', axis:'T/F', prompt:'Saat membuat keputusan penting bersama, kamu lebih nyaman jika…', a:'Konsekuensi setiap pilihan dibandingkan secara objektif', b:'Nilai dan kebutuhan pribadi masing-masing didengar' },
+  { id:'tf52', axis:'T/F', prompt:'Ketika teman mengalami kesulitan, bantuan yang spontan kamu berikan adalah…', a:'Mencari solusi atau langkah yang bisa dilakukan', b:'Menemani dan memberi ruang untuk bercerita' },
+  { id:'tf53', axis:'T/F', prompt:'Jika memimpin kerja sama, kamu lebih menekankan…', a:'Standar dan pembagian tanggung jawab yang jelas', b:'Pendekatan yang menyesuaikan kebutuhan anggota' },
+  { id:'tf54', axis:'T/F', prompt:'Menurutmu, permintaan maaf terasa tulus ketika seseorang…', a:'Mengakui kesalahan dan menunjukkan cara memperbaikinya', b:'Memahami perasaan pihak yang terluka dan memulihkan kedekatan' },
+  { id:'tf55', axis:'T/F', prompt:'Jika kesepakatan bersama dilanggar, kamu cenderung…', a:'Menegaskan kembali aturan dan tanggung jawab', b:'Memahami alasan serta dampaknya bagi hubungan' },
+  { id:'tf56', axis:'T/F', prompt:'Dalam percakapan yang sensitif, kamu lebih memilih…', a:'Penyampaian yang lugas agar inti persoalan jelas', b:'Penyampaian yang lembut agar perasaan tetap terjaga' },
+  { id:'tf57', axis:'T/F', prompt:'Ketika menentukan prioritas kelompok, kamu lebih mempertimbangkan…', a:'Urgensi dan hasil yang paling efektif', b:'Kebutuhan orang-orang yang paling terdampak' },
+  { id:'tf58', axis:'T/F', prompt:'Saat teman meminta pendapat jujur, kamu cenderung…', a:'Menyampaikan penilaian secara langsung dan jelas', b:'Menyampaikan hal yang sama dengan mempertimbangkan perasaannya' },
+  { id:'tf59', axis:'T/F', prompt:'Jika rencana bersama tidak berjalan sesuai harapan, kamu lebih dulu…', a:'Menganalisis penyebab dan menentukan perbaikan', b:'Membicarakan kekecewaan dan perasaan yang muncul' },
+  { id:'tf60', axis:'T/F', prompt:'Menurutmu, hubungan yang adil terutama dibangun melalui…', a:'Kesepakatan dan tanggung jawab yang seimbang', b:'Kebutuhan personal yang didengar dan dihargai' },
+
+  // Judging / Perceiving — expanded bank
+  { id:'jp41', axis:'J/P', prompt:'Sebelum memulai minggu baru, kamu biasanya…', a:'Menyusun agenda dan prioritas untuk beberapa hari ke depan', b:'Melihat kebutuhan setiap hari sebelum menentukan kegiatan' },
+  { id:'jp42', axis:'J/P', prompt:'Saat menyelesaikan pekerjaan, kamu lebih nyaman menggunakan…', a:'Daftar tugas yang bisa ditandai satu per satu', b:'Alur kerja yang bisa berubah sesuai keadaan' },
+  { id:'jp43', axis:'J/P', prompt:'Jika mendapat kesempatan bepergian secara mendadak, kamu cenderung…', a:'Memastikan persiapan penting sebelum memutuskan', b:'Memanfaatkan kesempatan dan mengatur detail sambil berjalan' },
+  { id:'jp44', axis:'J/P', prompt:'Untuk mengingat janji penting, kamu lebih mengandalkan…', a:'Kalender atau catatan yang dibuat sejak awal', b:'Pengingat saat waktunya semakin dekat' },
+  { id:'jp45', axis:'J/P', prompt:'Saat menata ruang pribadi, kamu lebih suka…', a:'Setiap barang memiliki tempat penyimpanan yang jelas', b:'Barang mudah dijangkau meskipun susunannya fleksibel' },
+  { id:'jp46', axis:'J/P', prompt:'Ketika memulai proyek kreatif, kamu biasanya…', a:'Menentukan hasil dan tahapan yang ingin dicapai', b:'Mengeksplorasi ide terlebih dahulu sebelum menetapkan arah' },
+  { id:'jp47', axis:'J/P', prompt:'Jika memiliki beberapa urusan dalam satu hari, kamu cenderung…', a:'Mengurutkan semuanya berdasarkan prioritas', b:'Memilih urusan berikutnya berdasarkan situasi' },
+  { id:'jp48', axis:'J/P', prompt:'Saat menetapkan target pribadi, kamu lebih suka…', a:'Membuat tahapan dan tanggal pencapaian yang jelas', b:'Menentukan tujuan umum lalu menyesuaikan jalannya' },
+  { id:'jp49', axis:'J/P', prompt:'Ketika acara yang kamu rencanakan mengalami perubahan, kamu biasanya…', a:'Menyusun ulang detail agar tetap teratur', b:'Mengikuti alur baru dan melihat peluang yang muncul' },
+  { id:'jp50', axis:'J/P', prompt:'Saat menyiapkan perjalanan, kamu lebih nyaman memiliki…', a:'Rencana kegiatan dan rute yang cukup rinci', b:'Tujuan utama dengan banyak waktu bebas' },
+  { id:'jp51', axis:'J/P', prompt:'Untuk tugas yang tidak memiliki tenggat, kamu cenderung…', a:'Menetapkan batas waktu sendiri agar selesai', b:'Mengerjakannya ketika menjadi prioritas' },
+  { id:'jp52', axis:'J/P', prompt:'Ketika memilih dari banyak pilihan, kamu lebih suka…', a:'Memutuskan setelah informasi penting sudah cukup', b:'Menjaga beberapa pilihan terbuka lebih lama' },
+  { id:'jp53', axis:'J/P', prompt:'Dalam menjaga rutinitas olahraga, kamu lebih cocok dengan…', a:'Hari dan jam latihan yang relatif tetap', b:'Latihan ketika waktu dan suasana mendukung' },
+  { id:'jp54', axis:'J/P', prompt:'Saat menyimpan dokumen dan foto, kamu biasanya…', a:'Mengelompokkannya ke folder dengan nama yang teratur', b:'Menyimpannya dengan cara yang cepat ditemukan kembali' },
+  { id:'jp55', axis:'J/P', prompt:'Ketika mempersiapkan tamu di rumah, kamu cenderung…', a:'Merencanakan menu dan kebutuhan sebelum mereka datang', b:'Menyiapkan hal pokok lalu menyesuaikan saat mereka tiba' },
+  { id:'jp56', axis:'J/P', prompt:'Jika kegiatan yang direncanakan selesai lebih cepat, kamu biasanya…', a:'Melanjutkan hal lain yang sudah masuk agenda', b:'Memilih kegiatan spontan untuk mengisi waktu' },
+  { id:'jp57', axis:'J/P', prompt:'Untuk pekerjaan yang membutuhkan waktu lama, kamu lebih suka…', a:'Membaginya menjadi tahapan dengan jadwal yang jelas', b:'Mengerjakannya sesuai alur dan dorongan saat itu' },
+  { id:'jp58', axis:'J/P', prompt:'Saat membuat keputusan besar, kamu cenderung…', a:'Menetapkan waktu untuk mengumpulkan informasi lalu memutuskan', b:'Menunggu sampai pilihan terasa paling tepat dan terbuka' },
+  { id:'jp59', axis:'J/P', prompt:'Ketika menata akhir pekan, kamu lebih nyaman…', a:'Memastikan kegiatan utama sudah ditentukan', b:'Menyisakan sebagian besar waktu untuk pilihan spontan' },
+  { id:'jp60', axis:'J/P', prompt:'Jika mendapat tugas baru, kamu lebih suka…', a:'Mengetahui tenggat dan langkah kerja sejak awal', b:'Memiliki kebebasan menentukan cara dan urutan kerja' }
 ];
 
 const PROFILE_DETAILS = {
@@ -141,6 +320,10 @@ export function selectLoveQuestions(seed = createRandomSeed(), perAxis = 8) {
     return seededShuffle(axisQuestions, (Number(seed) + (index + 1) * 7919) >>> 0).slice(0, Math.min(perAxis, axisQuestions.length));
   });
   return seededShuffle(selected, (Number(seed) ^ 0x4c4f5645) >>> 0);
+}
+
+export function selectLoveQuestionsForMode(seed = createRandomSeed(), modeId = 'standard') {
+  return selectLoveQuestions(seed, getLoveMatchMode(modeId).perAxis);
 }
 
 function normalizeAnswers(answers, total) {

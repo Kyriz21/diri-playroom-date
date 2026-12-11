@@ -88,3 +88,67 @@ test('rematch cleanup requires both players to confirm their own canvas is clear
   assert.equal(canFinishRematch(meta, { host: 4321 }), false);
   assert.equal(canFinishRematch({ ...meta, phase: 'result' }, { host: 4321, guest: 4321 }), false);
 });
+
+test('draw guessing word bank contains concise Indonesian nouns and supports deterministic selection', async () => {
+  const logic = await import('../js/games/draw-together-logic.js');
+  assert.ok(logic.DRAW_GUESS_WORDS.length >= 30);
+  assert.equal(logic.chooseDrawWord(() => 0), logic.DRAW_GUESS_WORDS[0]);
+  assert.equal(logic.chooseDrawWord(() => 0.999999), logic.DRAW_GUESS_WORDS.at(-1));
+});
+
+test('guess normalization ignores letter case, accents, punctuation, and repeated spaces', async () => {
+  const { normalizeGuess } = await import('../js/games/draw-together-logic.js');
+  assert.equal(normalizeGuess('  Kucing!!  '), 'KUCING');
+  assert.equal(normalizeGuess('Es   Krim'), 'ES KRIM');
+  assert.equal(normalizeGuess('jerapáh'), 'JERAPAH');
+});
+
+test('draw guessing match creates unique keys and assigns Host to the first drawing turn', async () => {
+  const { createGuessDrawMatch, drawerRoleForTurn, getTurnKey } = await import('../js/games/draw-together-logic.js');
+  const meta = createGuessDrawMatch(1700000000000, 'testmatch');
+  assert.equal(meta.phase, 'ready');
+  assert.equal(meta.turnNumber, 1);
+  assert.equal(meta.drawerRole, 'host');
+  assert.equal(meta.turnKey, meta.turn1Key);
+  assert.equal(meta.turn2Key, getTurnKey(meta.matchId, 2));
+  assert.equal(drawerRoleForTurn(1), 'host');
+  assert.equal(drawerRoleForTurn(2), 'guest');
+  assert.notEqual(meta.turn1Key, meta.turn2Key);
+});
+
+test('second draw turn switches drawer role to Guest and starts a fresh timer', async () => {
+  const { createGuessDrawMatch, createSecondDrawTurn } = await import('../js/games/draw-together-logic.js');
+  const first = createGuessDrawMatch(1700000000000, 'turntest');
+  const result = { ...first, phase: 'turn-result', endedAt: 1700000009000, resultReason: 'correct' };
+  const second = createSecondDrawTurn(result, 1700000010000);
+  assert.equal(second.turnNumber, 2);
+  assert.equal(second.drawerRole, 'guest');
+  assert.equal(second.turnKey, first.turn2Key);
+  assert.equal(second.startedAt, 1700000010000);
+  assert.equal(second.phase, 'drawing');
+  assert.equal(createSecondDrawTurn(first, 1700000010000), null);
+});
+
+test('turn outcome prioritizes a correct guess and otherwise completes only at timeout', async () => {
+  const { getTurnOutcome } = await import('../js/games/draw-together-logic.js');
+  assert.equal(getTurnOutcome({ guessExists: true, now: 1000, startedAt: 1000, durationSeconds: 90 }), 'correct');
+  assert.equal(getTurnOutcome({ guessExists: false, now: 90999, startedAt: 1000, durationSeconds: 90 }), 'playing');
+  assert.equal(getTurnOutcome({ guessExists: false, now: 91000, startedAt: 1000, durationSeconds: 90 }), 'timeout');
+});
+
+test('scores award one point to the guesser for each correct alternating turn', async () => {
+  const { createGuessDrawMatch, scoreGuessTurns, getWinnerFromScores } = await import('../js/games/draw-together-logic.js');
+  const meta = createGuessDrawMatch(1700000000000, 'scoretest');
+  assert.deepEqual(scoreGuessTurns(meta, { [meta.turn1Key]: { guest: { answer: 'KUCING' } } }), { host: 0, guest: 1 });
+  assert.deepEqual(scoreGuessTurns(meta, { [meta.turn1Key]: { guest: { answer: 'KUCING' } }, [meta.turn2Key]: { host: { answer: 'ROKET' } } }), { host: 1, guest: 1 });
+  assert.equal(getWinnerFromScores({ host: 2, guest: 1 }), 'host');
+  assert.equal(getWinnerFromScores({ host: 1, guest: 2 }), 'guest');
+  assert.equal(getWinnerFromScores({ host: 1, guest: 1 }), 'draw');
+});
+
+test('alternate word picker does not repeat the first turn answer', async () => {
+  const { chooseDifferentDrawWord, DRAW_GUESS_WORDS } = await import('../js/games/draw-together-logic.js');
+  const first = DRAW_GUESS_WORDS[0];
+  const next = chooseDifferentDrawWord(first, () => 0);
+  assert.notEqual(next, first);
+});

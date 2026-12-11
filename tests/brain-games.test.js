@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   LOVE_QUESTIONS,
+  LOVE_MATCH_MODES,
+  getLoveMatchMode,
+  selectLoveQuestionsForMode,
   loveProfile,
   calculateLoveMatch,
   colorAccuracy,
@@ -19,21 +22,31 @@ import {
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Love Match memiliki 80 pertanyaan seimbang dan memilih bank acak 32 soal per sesi', () => {
-  assert.equal(LOVE_QUESTIONS.length, 80);
+test('Love Match memiliki 240 pertanyaan seimbang dan tiga mode sesi 16, 32, serta 80 soal', () => {
+  assert.equal(LOVE_QUESTIONS.length, 240);
+  assert.equal(new Set(LOVE_QUESTIONS.map(question => question.id)).size, 240);
+  assert.equal(new Set(LOVE_QUESTIONS.map(question => question.prompt.trim().toLowerCase())).size, 240);
   for (const axis of ['I/E', 'S/N', 'T/F', 'J/P']) {
-    assert.equal(LOVE_QUESTIONS.filter(question => question.axis === axis).length, 20, `${axis} harus memiliki 20 pertanyaan`);
+    assert.equal(LOVE_QUESTIONS.filter(question => question.axis === axis).length, 60, `${axis} harus memiliki 60 pertanyaan`);
   }
   for (const question of LOVE_QUESTIONS) {
     assert.ok(question.prompt && question.a && question.b);
     assert.notEqual(question.a, question.b);
   }
-  const first = selectLoveQuestions(1001, 8);
-  const second = selectLoveQuestions(2002, 8);
-  assert.equal(first.length, 32);
-  assert.equal(new Set(first.map(q => q.id)).size, 32);
-  for (const axis of ['I/E', 'S/N', 'T/F', 'J/P']) assert.equal(first.filter(q => q.axis === axis).length, 8);
-  assert.notDeepEqual(first.map(q => q.id), second.map(q => q.id));
+  assert.deepEqual(LOVE_MATCH_MODES.map(mode => [mode.id, mode.count, mode.perAxis]), [
+    ['short', 16, 4], ['standard', 32, 8], ['full', 80, 20]
+  ]);
+  for (const mode of LOVE_MATCH_MODES) {
+    const first = selectLoveQuestionsForMode(1001, mode.id);
+    const second = selectLoveQuestionsForMode(2002, mode.id);
+    assert.equal(first.length, mode.count);
+    assert.equal(new Set(first.map(question => question.id)).size, mode.count);
+    for (const axis of ['I/E', 'S/N', 'T/F', 'J/P']) {
+      assert.equal(first.filter(question => question.axis === axis).length, mode.perAxis, `${mode.label} harus seimbang pada ${axis}`);
+    }
+    assert.notDeepEqual(first.map(question => question.id), second.map(question => question.id));
+  }
+  assert.equal(getLoveMatchMode('unknown').id, 'standard');
 });
 
 test('Love Match memetakan A ke I/S/T/J dan B ke E/N/F/P pada bank soal terpilih', () => {
@@ -220,13 +233,86 @@ test('Firebase Rules membatasi pembacaan jawaban privat ke sesi aktif dan fase h
 });
 
 
-test('Love Match melompat langsung ke satu kartu rekap setelah kedua pemain menyelesaikan jawaban', () => {
+test('Love Match melompat langsung ke rekap hasil dan perbandingan jawaban responsif, bukan tabel lebar', () => {
   const game = read('../js/games/love-match.js');
+  const css = read('../css/brain-games.css');
   assert.match(game, /phase: 'result', finishedAt/);
   assert.match(game, /REKAPAN LOVE MATCH/);
+  assert.match(game, /lm-review-group/);
+  assert.match(game, /lm-answer-item/);
+  assert.doesNotMatch(game, /lm-answer-table/);
+  assert.match(css, /lm-answer-player-grid/);
+  assert.match(css, /@media\(max-width:520px\)/);
   assert.doesNotMatch(game, /function revealView\(/);
   assert.doesNotMatch(game, /function nextReveal\(/);
   assert.doesNotMatch(game, /next-reveal/);
+});
+
+test('Love Match menawarkan mode pada setup lokal dan host room serta menyimpan mode bersama dengan question IDs', () => {
+  const game = read('../js/games/love-match.js');
+  const app = read('../js/app.js');
+  assert.match(app, /Pilih mode 16, 32, atau 80 pertanyaan dari bank 240 soal/);
+  assert.match(app, /01 \/ 80 MAX/);
+  assert.match(game, /function modePicker\(/);
+  assert.match(game, /function setupLocal\(/);
+  assert.match(game, /function setupRemote\(/);
+  assert.match(game, /data-lm-mode/);
+  assert.match(game, /selectLoveQuestionsForMode\(createRandomSeed\(\), mode\.id\)/);
+  assert.match(game, /modeId: mode\.id/);
+  assert.match(game, /total: questions\.length/);
+  assert.match(game, /setQuestionSet\(pub\.questionIds, pub\.meta\?\.modeId\)/);
+});
+
+test('Love Match mengekspor laporan visual siap cetak PDF, bukan JSON atau CSV', () => {
+  const game = read('../js/games/love-match.js');
+  assert.match(game, /function printableReport\(/);
+  assert.match(game, /@page\{size:A4/);
+  assert.match(game, /Simpan sebagai PDF/);
+  assert.match(game, /window\.open\('', '_blank'\)/);
+  assert.match(game, /data-bm-action=\"download-pdf\"/);
+  assert.doesNotMatch(game, /download-json|download-csv|application\/json|text\/csv/);
+});
+
+test('Color Match menghapus Duet dari pilihan sesi baru dan hanya menawarkan Versus', () => {
+  const game = read('../js/games/color-match.js');
+  const constants = read('../js/constants.js');
+  const app = read('../js/app.js');
+  const setupStart = game.indexOf('function setupPanel()');
+  const setupEnd = game.indexOf('function colorPreview()', setupStart);
+  const setup = game.slice(setupStart, setupEnd);
+  assert.notEqual(setupStart, -1);
+  assert.doesNotMatch(setup, /data-cm-setting=\"mode\"|<option[^>]*value=\"duet\"|Mode permainan/);
+  assert.match(setup, /Color Match · Versus/);
+  assert.match(setup, /VERSUS · ADU AKURASI/);
+  assert.match(setup, /data-cm-setting=\"difficulty\"/);
+  assert.match(constants, /description: 'Ingat warna target yang sama, susun kembali dengan slider RGB, dan adu akurasi selama lima ronde\.'/);
+  assert.match(app, /Color Match <i>◉<\/i><\/h2><p>Ingat warna yang ditampilkan, lalu susun kembali menggunakan slider merah, hijau, dan biru\. Tebakan yang paling mendekati mendapat skor tertinggi\./);
+});
+
+test('Color Match memaksa semua sesi baru ke Versus dan memigrasikan room Duet lama yang belum dimulai', () => {
+  const game = read('../js/games/color-match.js');
+  const seedStart = game.indexOf('async function seedRemote()');
+  const seedEnd = game.indexOf('async function startRound(', seedStart);
+  const seed = game.slice(seedStart, seedEnd);
+  const startStart = game.indexOf('async function startRemoteGame()');
+  const startEnd = game.indexOf('async function submitRemoteGuess()', startStart);
+  const start = game.slice(startStart, startEnd);
+  assert.match(seed, /mode: 'versus', difficulty: 'normal'/);
+  assert.match(seed, /existing\.meta\?\.phase === 'setup' && existing\.settings\?\.mode === 'duet'/);
+  assert.match(seed, /mode: 'versus', clueRole: null/);
+  assert.match(start, /mode: 'versus'/);
+  assert.doesNotMatch(start, /clueRole/);
+  assert.match(game, /Existing setup rooms created with the retired Duet mode are migrated/);
+  assert.match(game, /Already-running legacy Duet rounds remain readable/);
+});
+
+test('Color Match Versus membutuhkan tebakan kedua pemain dan menilai keduanya', () => {
+  const game = read('../js/games/color-match.js');
+  assert.match(game, /pub\.submissions\?\.host === true && pub\.submissions\?\.guest === true/);
+  assert.match(game, /const rows = mode === 'duet' \? \['guest'\] : standalone \? \['host'\] : \['host', 'guest'\]/);
+  assert.match(game, /nextTotals\.host \+= scores\.host; nextTotals\.guest \+= scores\.guest/);
+  assert.match(game, /data-cm-setting=\"difficulty\"/);
+  assert.doesNotMatch(game, /data-cm-setting=\"mode\"/);
 });
 
 test('Color Match mengumpulkan lima hasil ronde dan menampilkannya sebagai satu rekap kartu', () => {

@@ -1,24 +1,17 @@
-# Diri. Playroom Date v0.52.0
+# Diri. Playroom Date — v0.52.7
 
-## Fokus rilis — Multiplayer Stability · Shared Server Clock
-- Menambahkan satu layanan jam bersama berbasis Firebase Realtime Database `/.info/serverTimeOffset`.
-- Jam permainan di-anchor ke estimasi waktu server lalu berjalan menggunakan `performance.now()` agar perubahan jam perangkat tidak menggeser countdown yang sedang berlangsung.
-- Type Rush memakai jam server untuk countdown, batas 60 detik, waktu selesai, progres, dan transisi hasil.
-- Color Match memakai jam server untuk durasi fase preview, perpindahan ke fase menebak, serta timestamp rekap remote. Mode latihan mandiri tetap memakai jam lokal.
-- IQ Duel memakai jam server untuk timer setiap soal, pergantian soal, dan penyelesaian pertandingan remote. Mode latihan mandiri tetap memakai jam lokal.
-- Ketiga game menunggu sinkronisasi jam server sebelum memulai sesi baru dan memperbarui tampilan setelah sinkronisasi tersedia saat reconnect.
-- Firebase Rules tidak berubah; tidak perlu Publish ulang Rules untuk fase ini.
+## Fokus rilis — Ular Tangga 50 Kotak + Tantangan Pasangan
+- Papan zig-zag 10×5 berisi 50 kotak, dengan mode Klasik (6 tangga/6 ular tetap) dan Variatif (6 tangga/6 ular deterministik berdasarkan session seed).
+- Jika lemparan dadu melewati kotak 50, bidak memantul kembali sebanyak jumlah langkah yang berlebih. Pemain harus mendarat tepat di kotak 50 untuk menang.
+- Setiap pendaratan memunculkan tantangan pasangan acak dari bank 40 prompt. Pemain yang mendapat tantangan menyelesaikannya, lalu pasangan mengonfirmasi; kedua konfirmasi diperlukan untuk membuka giliran berikutnya.
+- Animasi lempar dadu dibagikan melalui Firebase sehingga Host dan Guest melihat urutan muka dadu berdasarkan request ID dan waktu server yang sama.
+- Firebase Rules ditambahkan untuk animasi dadu dan konfirmasi tantangan per UID serta memperbarui validasi posisi/hasil dari 100 menjadi 50 kotak.
 
-## Instalasi
-1. Backup repository GitHub Pages.
-2. Ekstrak ZIP v0.52.0 dan upload seluruh isinya ke root repository, timpa file lama.
-3. Tunggu deployment selesai, lalu hard refresh kedua perangkat.
-4. Buat room baru untuk Type Rush, Color Match, dan IQ Duel.
-5. Uji dengan dua perangkat yang memiliki jam sistem berbeda beberapa menit. Countdown dan pergantian fase harus tetap sama.
+## Deployment
+1. Backup repository GitHub Pages dan ekspor data Realtime Database.
+2. Publikasikan seluruh isi `firebase-database.rules.json` v0.52.7 melalui Firebase Console → Realtime Database → Rules. Rules berubah untuk batas papan, fase `challenge`, `diceAnimation`, dan `challengeAcks`.
+3. Upload seluruh isi ZIP ke root repository GitHub Pages.
+4. Hard refresh kedua perangkat.
+5. Buat room Ular Tangga baru, pilih Klasik atau Variatif, lalu uji dadu bersama, tantangan, konfirmasi dua pemain, ular/tangga, pantulan kotak 50, hasil, kembali ke lobby, dan rematch.
 
-## Verifikasi
-- `npm test`: **287/287 tes lulus** pada build ini.
-- Tes simulasi dua perangkat dengan jam lokal berbeda, perubahan jam lokal saat pertandingan, serta pembaruan offset Firebase lulus.
-- Pemeriksaan sintaks JavaScript dan parsing Firebase Rules valid.
-- Firebase Rules identik dengan source upload sebelumnya.
-- Pengujian browser dan Firebase project aktif pada dua perangkat tetap diperlukan sebelum dinyatakan stabil secara produksi.
+**Catatan keamanan:** rilis ini merupakan perubahan khusus Ular Tangga dari baseline v0.52.6. Hardening Firebase role-scoped Fase 2 v0.53.0 belum terintegrasi penuh ke baseline ini. Jangan menganggap update ini sebagai pengganti implementasi Fase 2 untuk game lain.

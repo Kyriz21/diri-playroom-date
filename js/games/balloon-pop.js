@@ -1,6 +1,6 @@
-import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js';
-import { createAvatarCamera } from '../services/avatar-camera.js';
-import { createArcadeFeedback } from '../services/arcade-feedback.js';
+import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createAvatarCamera } from '../services/avatar-camera.js?v=0.52.4';
+import { createArcadeFeedback } from '../services/arcade-feedback.js?v=0.52.4';
 import {
   BALLOON_POP_DURATION_SECONDS, BALLOON_POP_MAX_OBJECTS, BALLOON_POP_FLIGHT_MS,
   BALLOON_POP_SPAWN_INTERVAL_MS, createBalloon, getBalloonY, getBalloonX,
@@ -128,11 +128,9 @@ export function mountBalloonPop(root, context) {
         <section class="bp-panel bp-result-panel" data-bp-panel="result" hidden>
           <span class="bp-kicker">ARCADE SELESAI</span><div class="bp-result-icon">🎈</div><h2 data-bp-result-title>Hasil Balloon Pop</h2><p data-bp-result-subtitle>Siapa yang paling banyak memecahkan balon?</p>
           <div class="bp-result-grid">${['host','guest'].map(playerRole=>`<article><div class="bp-result-avatar" data-bp-result-avatar="${playerRole}">${playerRole==='host'?'👾':'🧸'}</div><strong>${esc(names[playerRole])}</strong><b data-bp-result-score="${playerRole}">0</b><small>poin</small><span data-bp-result-stats="${playerRole}">0 balon · 0 bom</span></article>`).join('')}</div>
-          <div class="bp-rematch-grid"><span data-bp-rematch="host">${esc(names.host)} · Belum memilih</span><span data-bp-rematch="guest">${esc(names.guest)} · Belum memilih</span></div>
-          <div class="bp-result-actions"><button class="button button-primary" data-bp-action="rematch">Main lagi</button><button class="button button-secondary" data-bp-action="back">Kembali</button></div>
-          <p class="bp-note">Kalian berdua perlu memilih Main lagi untuk memulai ronde baru.</p>
+          <div class="bp-result-actions"><button class="button button-primary" data-bp-action="finish">Kembali ke lobi</button></div>
         </section>
-        <section class="bp-error" data-bp-panel="error" hidden><h2>Balloon Pop belum bisa dibuka</h2><p data-bp-error></p><button class="button button-secondary" data-bp-action="back">Kembali</button></section>
+        <section class="bp-error" data-bp-panel="error" hidden><h2>Balloon Pop belum bisa dibuka</h2><p data-bp-error></p></section>
       </section>`;
     root.addEventListener('click',clickHandler);
     root.addEventListener('change',changeHandler);
@@ -395,7 +393,7 @@ export function mountBalloonPop(root, context) {
     const action=event.target.closest('[data-bp-action]')?.dataset.bpAction;
     if(action==='back'){onBack?.();return;}
     if(action==='ready')void markReady();
-    if(action==='rematch')void requestRematch();
+    if(action==='finish'){onBack?.({finished:true});return;}
     if(action==='camera')void avatarCamera?.open();
     if(action==='gallery')root.querySelector('#bp-gallery')?.click();
     const character=event.target.closest('[data-bp-character]')?.dataset.bpCharacter;if(character)void selectCharacter(character);

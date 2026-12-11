@@ -5,13 +5,11 @@ import {
 import { ROOM_TTL_MS, RECONNECT_GRACE_MS } from '../constants.js';
 import {
   generateRoomCode, normalizeRoomCode, getPlayerRole,
-  isRoomExpired, canStartGame, canClearGuest, isAllowedGameId, isSelectableGameId
+  isRoomExpired, canStartGame, canClearGuest, isAllowedGameId, isSelectableGameId, needsExplicitLobby
 } from '../room-utils.js';
 
 const roomRef = (code) => ref(db, `rooms/${normalizeRoomCode(code)}`);
 const roomPath = (code) => `rooms/${normalizeRoomCode(code)}`;
-const EXPLICIT_LOBBY_GAMES = new Set(['lovematch', 'colormatch', 'iqduel', 'arcade', 'typingrace']);
-const needsExplicitLobby = (gameId) => EXPLICIT_LOBBY_GAMES.has(gameId);
 
 function cleanName(name) {
   const value = String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, 24);
@@ -40,8 +38,9 @@ export async function createRoom({ uid, name, gameId = 'photobooth' }) {
       lastMeaningfulActivityAt: serverTimestamp(),
       lobby: {
         selections: { host: gameId, guest: '' },
-        ready: { host: !needsExplicitLobby(gameId), guest: false },
-        activeSession: null
+        ready: { host: false, guest: false },
+        activeSession: null,
+        ...(gameId === 'snakesladders' ? { gameSettings: { snakesLadders: { mode: 'classic' } } } : {})
       }
     };
     try {
@@ -106,7 +105,8 @@ export async function joinRoom({ code, uid, name, expectedGameId = null }) {
 
   await update(roomRef(normalized), {
     'lobby/selections/guest': room.lobby?.selections?.host || 'photobooth',
-    'lobby/ready/guest': !needsExplicitLobby(room.lobby?.selections?.host || 'photobooth'),
+    'lobby/ready/host': false,
+    'lobby/ready/guest': false,
     lastMeaningfulActivityAt: serverTimestamp()
   });
   return { code: normalized, role: 'guest', rejoined: false };
@@ -132,13 +132,35 @@ export async function touchRoom(code) {
 export async function setGameSelection({ code, role, gameId }) {
   if (!isAllowedGameId(gameId)) throw new Error('Pilihan permainan tidak dikenal.');
   if (!isSelectableGameId(gameId)) throw new Error('Permainan ini sedang diarsipkan dan tidak dapat dipilih.');
+  if (!['host', 'guest'].includes(role)) throw new Error('Peran pemain tidak valid.');
   const updates = {
     [`lobby/selections/${role}`]: gameId,
+    [`lobby/ready/${role}`]: false,
+    lastMeaningfulActivityAt: serverTimestamp()
+  };
+  if (role === 'host') {
+    updates['lobby/ready/guest'] = false;
+    updates['lobby/returnRequest'] = null;
+  } else {
+    updates['lobby/ready/host'] = false;
+  }
+  await update(roomRef(code), updates);
+}
+
+export async function setSnakesLaddersMode({ code, uid, mode }) {
+  if (!['classic', 'varied'].includes(mode)) throw new Error('Mode Ular Tangga tidak dikenal.');
+  const room = await readRoom(code);
+  if (!room) throw new Error('Ruang sudah tidak tersedia.');
+  if (getPlayerRole(room, uid) !== 'host') throw new Error('Hanya Host yang dapat memilih mode Ular Tangga.');
+  if (room.lobby?.activeSession) throw new Error('Mode tidak dapat diubah saat permainan berlangsung.');
+  if (room.lobby?.selections?.host !== 'snakesladders') throw new Error('Room ini bukan sesi Ular Tangga.');
+  await update(roomRef(code), {
+    'lobby/gameSettings/snakesLadders/mode': mode,
     'lobby/ready/host': false,
     'lobby/ready/guest': false,
     lastMeaningfulActivityAt: serverTimestamp()
-  };
-  await update(roomRef(code), updates);
+  });
+  return { mode };
 }
 
 export async function setReady({ code, role, ready }) {
@@ -169,13 +191,23 @@ export async function startSelectedGame({ code, uid }) {
   if (needsExplicitLobby(gameId) && (room.presence?.host?.connected !== true || room.presence?.guest?.connected !== true)) {
     throw new Error('Kedua perangkat harus tetap online sebelum permainan dimulai.');
   }
+  // Keep the previous result visible in the lobby. Delete its session payload
+  // only now, immediately before creating the next session, so the newly
+  // started game cannot be deleted by a delayed cleanup from the prior match.
+  if (room.lobby?.lastResult) {
+    await remove(ref(db, `roomGames/${normalizeRoomCode(code)}`));
+    await remove(ref(db, `privateRooms/${normalizeRoomCode(code)}`));
+  }
   const session = {
     gameId,
     sessionId: crypto.randomUUID(),
-    startedAt: serverTimestamp()
+    startedAt: serverTimestamp(),
+    ...(gameId === 'snakesladders' ? { settings: { mode: room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'varied' : 'classic' } } : {})
   };
   const updates = {
     'lobby/activeSession': session,
+    'lobby/lastResult': null,
+    'lobby/returnRequest': null,
     lastMeaningfulActivityAt: serverTimestamp()
   };
   // Every selectable game consumes the Ready flags when a session starts.
@@ -187,19 +219,44 @@ export async function startSelectedGame({ code, uid }) {
   return session;
 }
 
-export async function returnToLobby({ code, uid }) {
+export async function requestReturnToLobby({ code, uid, status = 'finished' }) {
   const room = await readRoom(code);
   if (!room) throw new Error('Ruang sudah tidak tersedia.');
-  if (getPlayerRole(room, uid) !== 'host') throw new Error('Hanya Pembuat ruang yang dapat mengembalikan ruang ke lobi.');
-  await remove(ref(db, `roomGames/${normalizeRoomCode(code)}`));
-  await remove(ref(db, `privateRooms/${normalizeRoomCode(code)}`));
-  const explicitLobby = needsExplicitLobby(room.lobby?.selections?.host);
+  if (getPlayerRole(room, uid) !== 'guest') throw new Error('Hanya Tamu yang menggunakan permintaan kembali ke lobi.');
+  const session = room.lobby?.activeSession;
+  if (!session?.sessionId) throw new Error('Sesi permainan sudah tidak aktif.');
+  await set(ref(db, `${roomPath(code)}/lobby/returnRequest`), {
+    sessionId: session.sessionId,
+    status: status === 'stopped' ? 'stopped' : 'finished',
+    requestedAt: serverTimestamp()
+  });
+  return { requested: true, sessionId: session.sessionId };
+}
+
+export async function returnToLobby({ code, uid, status = 'finished' }) {
+  const room = await readRoom(code);
+  if (!room) throw new Error('Ruang sudah tidak tersedia.');
+  if (getPlayerRole(room, uid) !== 'host') throw new Error('Hanya Pembuat ruang yang dapat menyelesaikan transisi kembali ke lobi.');
+  const activeSession = room.lobby?.activeSession;
+  if (!activeSession?.sessionId) return { alreadyReturned: true };
+  // Preserve the result payload while both players are in the post-game lobby.
+  // It is removed by Host immediately before a rematch, or when the room closes.
+  // Deferring cleanup prevents a fast Ready/Start sequence from racing with a
+  // delayed delete that could otherwise remove the next session's fresh data.
   await update(roomRef(code), {
     'lobby/activeSession': null,
-    'lobby/ready/host': !explicitLobby,
+    'lobby/ready/host': false,
     'lobby/ready/guest': false,
+    'lobby/returnRequest': null,
+    'lobby/lastResult': {
+      gameId: activeSession.gameId,
+      sessionId: activeSession.sessionId,
+      status: status === 'stopped' ? 'stopped' : 'finished',
+      returnedAt: serverTimestamp()
+    },
     lastMeaningfulActivityAt: serverTimestamp()
   });
+  return { returned: true, gameId: activeSession.gameId, sessionId: activeSession.sessionId, cleanupDeferred: true };
 }
 
 export async function leaveRoom({ code, uid }) {
@@ -219,11 +276,31 @@ export async function leaveRoom({ code, uid }) {
   await update(roomRef(code), {
     guest: null,
     'lobby/selections/guest': '',
+    'lobby/ready/host': false,
     'lobby/ready/guest': false,
     'presence/guest': null,
     lastMeaningfulActivityAt: serverTimestamp()
   });
   return { closed: false };
+}
+
+
+export async function clearLobbyAfterGuestDeparture({ code, uid }) {
+  const room = await readRoom(code);
+  if (!room) return { alreadyGone: true };
+  if (getPlayerRole(room, uid) !== 'host') throw new Error('Hanya Pembuat ruang yang dapat membersihkan lobi setelah Tamu keluar.');
+  if (room.guest?.uid || room.lobby?.activeSession) return { skipped: true };
+  if (room.lobby?.lastResult) {
+    await remove(ref(db, `roomGames/${normalizeRoomCode(code)}`));
+    await remove(ref(db, `privateRooms/${normalizeRoomCode(code)}`));
+  }
+  await update(roomRef(code), {
+    'lobby/ready/host': false,
+    'lobby/lastResult': null,
+    'lobby/returnRequest': null,
+    lastMeaningfulActivityAt: serverTimestamp()
+  });
+  return { cleared: true };
 }
 
 export async function clearDisconnectedGuest({ code, uid }) {
@@ -243,8 +320,10 @@ export async function clearDisconnectedGuest({ code, uid }) {
     guest: null,
     'lobby/selections/host': 'photobooth',
     'lobby/selections/guest': '',
-    'lobby/ready/host': true,
+    'lobby/ready/host': false,
     'lobby/ready/guest': false,
+    'lobby/returnRequest': null,
+    'lobby/lastResult': null,
     'presence/guest': null,
     'lobby/activeSession': null,
     lastMeaningfulActivityAt: serverTimestamp()

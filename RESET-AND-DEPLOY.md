@@ -44,3 +44,15 @@ Lihat `FIREBASE-SETUP.md` untuk detail per langkah.
 5. Hapus hanya jika sudah tidak diperlukan dan backup konfigurasi/data sudah disimpan.
 
 Penghapusan Firebase project juga berdampak pada layanan Google Cloud yang terkait. Jangan menghapus project lama saat project baru belum diuji.
+
+## D. Post-game room lobby — build v0.52.4
+
+1. Sebelum deployment, backup/export Realtime Database dan unduh Rules aktif.
+2. Publikasikan seluruh `firebase-database.rules.json` dari paket v0.52.4. Rules berubah untuk `lobby/returnRequest`, `lobby/lastResult`, reset Ready satu arah, dan penghapusan payload sesi oleh Host.
+3. Upload seluruh source ZIP v0.52.4 ke root GitHub Pages.
+4. Uji dengan dua UID/perangkat menggunakan room baru: selesaikan game → Kembali ke lobi → kedua pemain Ready → Host Main ulang. Uji juga Host Bubarkan room dan Guest Keluar room.
+5. Jangan menganggap pengujian statis sebagai verifikasi Rules produksi. Jalankan Firebase Emulator atau dua akun uji sebelum memakai room untuk sesi sungguhan.
+
+
+### v0.52.7 — Ular Tangga 50 Kotak
+Untuk mengaktifkan papan 50 kotak, tantangan acak, dan animasi dadu bersama, backup data dan publish seluruh `firebase-database.rules.json` v0.52.7, lalu deploy isi ZIP ke root GitHub Pages. Buat room baru; jangan lanjutkan sesi Ular Tangga v0.52.6 karena validasi posisi lama menggunakan rentang hingga 100.

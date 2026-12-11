@@ -187,7 +187,7 @@ test('Bomber Arena diarsipkan seperti Elemental Duo tetapi modul lama tetap ters
   assert.doesNotMatch(roomService, /EXPLICIT_LOBBY_GAMES = new Set\([^\]]*'bomberarena'/);
   assert.match(roomUtils, /export function isSelectableGameId/);
   assert.match(roomUtils, /isSelectableGameId\(selected\)/);
-  assert.match(app, /import\('\.\/games\/bomber-arena\.js\?v=0\.51\.3'\)/, 'module tetap dapat memulihkan sesi lama yang sudah aktif');
+  assert.match(app, /import\('\.\/games\/bomber-arena\.js\?v=0\.52\.4'\)/, 'module tetap dapat memulihkan sesi lama yang sudah aktif');
   const game = fs.readFileSync(new URL('../js/games/bomber-arena.js', import.meta.url), 'utf8');
   assert.match(game, /bomber-arena-logic\.js\?v=0\.51\.3/);
 });
@@ -197,8 +197,8 @@ test('Firebase Rules mengunci input pada pemain sendiri dan simulasi pada host',
   const roomRules = rules.rooms.$roomCode;
   const gameRules = rules.roomGames.$roomCode.$sessionId.bomberArena;
   assert.match(roomRules.lobby.selections.$role['.validate'], /bomberarena/);
-  assert.match(roomRules.lobby.ready.$role['.write'], /bomberarena/);
-  assert.match(roomRules.lobby.activeSession['.write'], /bomberarena/);
+  assert.match(roomRules.lobby.ready.$role['.write'], /newData.val\(\) === false/);
+  assert.match(roomRules.lobby.activeSession['.write'], /selections.*host/);
   assert.match(roomRules.lobby.activeSession['.validate'], /bomberarena/);
   assert.match(gameRules['.read'], /bomberarena/);
   assert.match(gameRules.meta['.write'], /presence.*host.*connected/);
@@ -365,12 +365,12 @@ test('cache Bomber Arena dan versi proyek diperbarui untuk build polish', () => 
   const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.52.0');
-  assert.match(index, /bomber-arena\.css\?v=0\.51\.3/);
+  assert.equal(pkg.version, '0.52.7');
+  assert.match(index, /bomber-arena\.css\?v=0\.52\.4/);
   assert.match(index, /game-catalog\.css\?v=0\.51\.8/);
-  assert.match(index, /app\.js\?v=0\.52\.0/);
-  assert.match(app, /bomber-arena\.js\?v=0\.51\.3/);
-  assert.match(app, /room-service\.js\?v=0\.51\.7/);
+  assert.match(index, /app\.js\?v=0\.52\.7/);
+  assert.match(app, /bomber-arena\.js\?v=0\.52\.4/);
+  assert.match(app, /room-service\.js\?v=0\.52\.6/);
 });
 
 
@@ -381,7 +381,7 @@ test('Bomber Arena tidak lagi dapat memulai sesi baru; modul lama hanya untuk se
   assert.match(start, /updates\['lobby\/ready\/host'\] = false/);
   assert.match(start, /updates\['lobby\/ready\/guest'\] = false/);
   assert.doesNotMatch(start, /gameId !== 'bomberarena'/);
-  assert.match(app, /isBomberArena[\s\S]{0,160}bomber-arena\.js\?v=0\.51\.3/);
+  assert.match(app, /isBomberArena[\s\S]{0,160}bomber-arena\.js\?v=0\.52\.4/);
   assert.doesNotMatch(app, /data-action=\"open-bomber-(?:create|join)/);
 });
 

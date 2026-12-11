@@ -134,12 +134,12 @@ test('Balloon Pop updates an atomic per-player stats transaction and only the cu
 });
 
 
-test('Balloon Pop immediately finishes when either player runs out of lives and retains a visible rematch action',()=>{
+test('Balloon Pop immediately finishes when either player runs out of lives and returns to the shared room lobby',()=>{
   const game=read('../js/games/balloon-pop.js');
   assert.match(game,/hasBalloonPopElimination\(data\.players\|\|\{\}\)/);
   assert.match(game,/!someoneOut&&!both&&elapsedNow<current\.durationSeconds\*1000\+6400/);
-  assert.match(game,/data-bp-action="rematch"/);
-  assert.match(game,/data-bp-rematch="host"/);
+  assert.match(game,/data-bp-action="finish">Kembali ke lobi/);
+  assert.match(game,/onBack\?\.\(\{finished:true\}\)/);
 });
 
 test('Balloon Pop uses an in-flow compact notification instead of the global floating toast stack',()=>{

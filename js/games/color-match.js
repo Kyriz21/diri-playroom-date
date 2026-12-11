@@ -1,6 +1,6 @@
-import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js';
-import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
-import { makeColor, makeDistinctColor, colorAccuracy, colorHex } from './brain-game-logic.js';
+import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.4';
+import { makeColor, makeDistinctColor, colorAccuracy, colorHex } from './brain-game-logic.js?v=0.52.4';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 const SHOW_MS = { easy: 5200, normal: 3600, hard: 2300 };
@@ -39,7 +39,7 @@ export function mountColorMatch(root, context) {
   function setupPanel() {
     if (standalone) return `<section class="bm-panel cm-setup"><span class="bm-tag">5 RONDE · LATIH INGATAN</span><h2>Seberapa akurat ingatan warnamu?</h2><p>Lihat warna selama beberapa detik, lalu susun kembali dengan tiga slider RGB.</p><label>Tingkat kesulitan<select data-cm-local-difficulty><option value="easy">Santai · 5 detik</option><option value="normal" selected>Sedang · 3,6 detik</option><option value="hard">Sulit · 2,3 detik</option></select></label><button class="button button-primary" data-cm-action="local-start">Mulai Color Match →</button></section>`;
     const settings = pub.settings || { mode: 'versus', difficulty: 'normal' };
-    return `<section class="bm-panel cm-setup"><span class="bm-tag">PENGATURAN PERMAINAN</span><h2>Color Match</h2><p>Lihat warna, ingat komposisinya, lalu bangun kembali dengan slider merah, hijau, dan biru. Setelah lima ronde, semua hasil muncul dalam satu rekap.</p><div class="cm-setting-grid"><label>Mode permainan<select data-cm-setting="mode" ${role !== 'host' ? 'disabled' : ''}><option value="versus" ${settings.mode === 'versus' ? 'selected' : ''}>Versus · Adu akurasi</option><option value="duet" ${settings.mode === 'duet' ? 'selected' : ''}>Duet · Beri petunjuk</option></select></label><label>Kesulitan<select data-cm-setting="difficulty" ${role !== 'host' ? 'disabled' : ''}><option value="easy" ${settings.difficulty === 'easy' ? 'selected' : ''}>Santai · 5 detik</option><option value="normal" ${settings.difficulty === 'normal' ? 'selected' : ''}>Sedang · 3,6 detik</option><option value="hard" ${settings.difficulty === 'hard' ? 'selected' : ''}>Sulit · 2,3 detik</option></select></label></div><div class="bm-result-actions">${role === 'host' ? `<button class="button button-primary" data-cm-action="start" ${starting || settingsBusy ? 'disabled' : ''}>${starting ? 'Menyiapkan warna acak…' : 'Mulai 5 ronde →'}</button>` : '<span class="bm-muted">Menunggu pembuat sesi memulai Color Match.</span>'}</div></section>`;
+    return `<section class="bm-panel cm-setup"><span class="bm-tag">PENGATURAN PERMAINAN</span><h2>Color Match · Versus</h2><p>Kedua pemain melihat warna target yang sama, lalu menyusun kembali warna tersebut secara mandiri menggunakan slider RGB. Setelah lima ronde, skor akurasi dibandingkan.</p><div class="cm-mode-summary"><span class="bm-mode-pill">VERSUS · ADU AKURASI</span><p>Kalian bermain dengan aturan dan target warna yang sama. Pemain dengan akurasi rata-rata tertinggi menang.</p></div><div class="cm-setting-grid"><label>Kesulitan<select data-cm-setting="difficulty" ${role !== 'host' ? 'disabled' : ''}><option value="easy" ${settings.difficulty === 'easy' ? 'selected' : ''}>Santai · 5 detik</option><option value="normal" ${settings.difficulty === 'normal' ? 'selected' : ''}>Sedang · 3,6 detik</option><option value="hard" ${settings.difficulty === 'hard' ? 'selected' : ''}>Sulit · 2,3 detik</option></select></label></div><div class="bm-result-actions">${role === 'host' ? `<button class="button button-primary" data-cm-action="start" ${starting || settingsBusy ? 'disabled' : ''}>${starting ? 'Menyiapkan warna acak…' : 'Mulai 5 ronde →'}</button>` : '<span class="bm-muted">Menunggu pembuat sesi memulai Color Match.</span>'}</div></section>`;
   }
 
   function colorPreview(color, visible = true) {
@@ -83,7 +83,7 @@ export function mountColorMatch(root, context) {
       : (pub.totals || {});
     const average = r => standalone ? Number(totals[r] || 0) : Math.round(Number(totals[r] || 0) / Math.max(1, results.length));
     const winner = standalone ? 'Latihan selesai!' : mode === 'duet' ? 'Duet selesai!' : (Number(totals.host || 0) === Number(totals.guest || 0) ? 'Seri!' : Number(totals.host || 0) > Number(totals.guest || 0) ? `${names.host} menang!` : `${names.guest} menang!`);
-    return `<section class="bm-panel cm-finish-panel"><span class="bm-tag">REKAPAN COLOR MATCH</span><h2>${winner}</h2><p>Lima ronde selesai. Semua hasil dirangkum di sini, tanpa perlu membuka hasil ronde satu per satu.</p><div class="cm-total-grid">${rows.map(r => `<article><small>${esc(names[r])}</small><strong>${average(r)}%</strong><span>rata-rata akurasi</span></article>`).join('')}</div><div class="cm-recap-grid">${results.map((item, index) => recapRoundCard(item, mode, index)).join('')}</div><div class="bm-result-actions"><button class="button button-primary" data-cm-action="replay">${standalone ? 'Latihan lagi' : 'Kembali ke lobi'}</button><button class="button button-quiet" data-cm-action="back">Kembali</button></div></section>`;
+    return `<section class="bm-panel cm-finish-panel"><span class="bm-tag">REKAPAN COLOR MATCH</span><h2>${winner}</h2><p>Lima ronde selesai. Semua hasil dirangkum di sini, tanpa perlu membuka hasil ronde satu per satu.</p><div class="cm-total-grid">${rows.map(r => `<article><small>${esc(names[r])}</small><strong>${average(r)}%</strong><span>rata-rata akurasi</span></article>`).join('')}</div><div class="cm-recap-grid">${results.map((item, index) => recapRoundCard(item, mode, index)).join('')}</div><div class="bm-result-actions"><button class="button button-primary" data-cm-action="${standalone ? 'replay' : 'finish'}">${standalone ? 'Latihan lagi' : 'Kembali ke lobi'}</button></div></section>`;
   }
 
   function render() {
@@ -108,8 +108,19 @@ export function mountColorMatch(root, context) {
   async function seedRemote() {
     if (role !== 'host') return;
     const snap = await get(baseRef);
-    if (snap.exists()) return;
-    await set(baseRef, { settings: { mode: 'versus', difficulty: 'normal', clueRole: 'host' }, meta: { phase: 'setup', round: 0 }, submissions: { host: false, guest: false }, totals: { host: 0, guest: 0 }, roundResults: {} });
+    if (snap.exists()) {
+      const existing = snap.val() || {};
+      // Existing setup rooms created with the retired Duet mode are migrated
+      // safely to Versus. Already-running legacy Duet rounds remain readable
+      // until they finish, but no new Duet session can be started.
+      if (existing.meta?.phase === 'setup' && existing.settings?.mode === 'duet') {
+        await update(ref(db, `${base}/settings`), { mode: 'versus', clueRole: null });
+        pub = { ...existing, settings: { ...existing.settings, mode: 'versus' } };
+        render();
+      }
+      return;
+    }
+    await set(baseRef, { settings: { mode: 'versus', difficulty: 'normal' }, meta: { phase: 'setup', round: 0 }, submissions: { host: false, guest: false }, totals: { host: 0, guest: 0 }, roundResults: {} });
   }
 
   async function startRound(round, suppliedSettings = null) {
@@ -271,10 +282,10 @@ export function mountColorMatch(root, context) {
       if (latest.meta?.phase !== 'setup') throw new Error('Sesi sudah dimulai atau tidak lagi berada di pengaturan.');
       if (!room?.host?.uid || !room?.guest?.uid) throw new Error('Kedua pemain harus berada di room sebelum Color Match dimulai.');
       pub = latest;
+      // Versus is the only supported mode for new multiplayer sessions.
       const settings = {
-        mode: latest.settings?.mode === 'duet' ? 'duet' : 'versus',
-        difficulty: ['easy', 'normal', 'hard'].includes(latest.settings?.difficulty) ? latest.settings.difficulty : 'normal',
-        clueRole: latest.settings?.clueRole === 'guest' ? 'guest' : 'host'
+        mode: 'versus',
+        difficulty: ['easy', 'normal', 'hard'].includes(latest.settings?.difficulty) ? latest.settings.difficulty : 'normal'
       };
       await startRound(1, settings);
       toast('Color Match dimulai dengan target warna acak.', 'success');
@@ -313,10 +324,11 @@ export function mountColorMatch(root, context) {
     event.preventDefault();
     const action = button.dataset.cmAction;
     if (action === 'back') onBack?.();
+    if (action === 'finish') onBack?.({ finished: true });
     if (action === 'local-start') { local.difficulty = root.querySelector('[data-cm-local-difficulty]').value; local.round = 1; local.scores = []; local.roundResults = []; startRound(1); }
     if (action === 'start' && role === 'host') void startRemoteGame();
     if (action === 'submit') standalone ? localSubmit() : void submitRemoteGuess();
-    if (action === 'replay') { if (standalone) { phase = 'setup'; local.scores = []; local.roundResults = []; local.round = 1; render(); } else onBack?.(); }
+    if (action === 'replay') { if (standalone) { phase = 'setup'; local.scores = []; local.roundResults = []; local.round = 1; render(); } }
   }
 
   function changeHandler(event) {
@@ -329,9 +341,9 @@ export function mountColorMatch(root, context) {
       if (preview) preview.style.setProperty('--guess-color', colorHex(draftGuess));
       return;
     }
-    if (event.target.matches('[data-cm-setting]') && role === 'host') {
+    if (event.target.matches('[data-cm-setting="difficulty"]') && role === 'host') {
       settingsBusy = true;
-      const setting = event.target.dataset.cmSetting;
+      const setting = 'difficulty';
       const value = event.target.value;
       void set(ref(db, `${base}/settings/${setting}`), value)
         .catch(error => toast(`Pengaturan belum tersimpan: ${error.message}`, 'error'))

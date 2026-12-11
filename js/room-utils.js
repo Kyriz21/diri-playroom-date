@@ -30,6 +30,11 @@ export function isSelectableGameId(gameId) {
   return SELECTABLE_GAMES.has(gameId);
 }
 
+// Every shared activity uses the same explicit room lobby before a session starts.
+export function needsExplicitLobby(gameId) {
+  return isSelectableGameId(gameId);
+}
+
 export function getPlayerRole(room, uid) {
   if (!room || !uid) return null;
   if (room.host?.uid === uid) return 'host';

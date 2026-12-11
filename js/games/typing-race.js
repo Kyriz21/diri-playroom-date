@@ -1,9 +1,9 @@
-import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
-import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
+import { db, ref, get, set, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.4';
 import {
   TYPE_RACE_DURATION_MS, TYPE_RACE_START_DELAY_MS, chooseTypingPrompt,
   getTypingMetrics, getTypingElapsedMs, compareTypingResults, formatTypingTime
-} from './typing-race-logic.js';
+} from './typing-race-logic.js?v=0.52.4';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
 const roleNames = { host: 'Player 1', guest: 'Player 2' };
@@ -96,7 +96,7 @@ export function mountTypingRace(root, context) {
       const isWinner = result.winner === playerRole;
       return `<article class="tr-result-player ${playerRole === 'host' ? 'is-pink' : 'is-blue'} ${isWinner ? 'is-winner' : ''}"><span>${roleAvatars[playerRole]} ${roleNames[playerRole]}</span><h3>${esc(names[playerRole])}</h3><strong>${metric.wpm} <small>WPM</small></strong><div class="tr-result-stats"><span>${metric.accuracy}% akurasi</span><span>${metric.correctChars} huruf benar</span><span>${metric.errors} kesalahan</span><span>${formatTypingTime(metric.elapsedMs)} durasi</span></div>${isWinner ? '<b class="tr-winner-label">PEMENANG</b>' : ''}</article>`;
     }).join('');
-    return `<section class="bm-panel tr-result-panel"><span class="bm-tag">HASIL TYPE RUSH</span><h2>${winner}</h2><p>Hasil dihitung dari kecepatan, ketepatan, dan waktu penyelesaian masing-masing pemain.</p><div class="tr-result-grid">${cards}</div><details class="tr-result-glossary" open><summary>Memahami hasil pertandingan</summary><div class="tr-glossary-grid"><article><b>WPM (Words Per Minute)</b><p>Perkiraan jumlah kata standar yang diketik per menit. Sistem memakai patokan 5 karakter termasuk spasi sebagai 1 kata, lalu menghitungnya berdasarkan waktu mengetik.</p></article><article><b>Akurasi</b><p>Persentase karakter yang benar dibandingkan seluruh karakter yang sudah diketik. Semakin tinggi persentasenya, semakin tepat ketikanmu.</p></article><article><b>Huruf benar</b><p>Jumlah karakter yang cocok dengan teks target pada posisi yang tepat.</p></article><article><b>Kesalahan</b><p>Jumlah karakter yang tidak cocok dengan teks target pada hasil akhir. Karakter yang sudah diperbaiki dengan Backspace tidak dihitung sebagai kesalahan akhir.</p></article><article><b>Progress</b><p>Persentase panjang teks yang sudah diketik. Progress menunjukkan seberapa jauh kamu mengetik, bukan seberapa banyak yang benar.</p></article><article><b>Waktu penyelesaian</b><p>Lama waktu sejak balapan dimulai sampai seluruh teks berhasil diketik dengan tepat.</p></article></div><p class="tr-glossary-winner"><b>Cara menentukan pemenang:</b> pemain yang menyelesaikan teks lebih dulu menang. Jika hanya satu pemain yang selesai, pemain itu menang. Jika tidak ada yang selesai dalam 60 detik, hasil dibandingkan berdasarkan huruf benar, akurasi, lalu WPM.</p></details><details class="tr-result-text"><summary>Lihat kembali teks balapan</summary><p>${esc(target)}</p></details><div class="bm-result-actions">${role === 'host' ? '<button class="button button-primary" data-tr-action="back">Kembali ke lobi</button>' : '<span class="tr-waiting-note"><i></i> Menunggu pembuat sesi kembali ke lobi…</span>'}</div></section>`;
+    return `<section class="bm-panel tr-result-panel"><span class="bm-tag">HASIL TYPE RUSH</span><h2>${winner}</h2><p>Hasil dihitung dari kecepatan, ketepatan, dan waktu penyelesaian masing-masing pemain.</p><div class="tr-result-grid">${cards}</div><details class="tr-result-glossary" open><summary>Memahami hasil pertandingan</summary><div class="tr-glossary-grid"><article><b>WPM (Words Per Minute)</b><p>Perkiraan jumlah kata standar yang diketik per menit. Sistem memakai patokan 5 karakter termasuk spasi sebagai 1 kata, lalu menghitungnya berdasarkan waktu mengetik.</p></article><article><b>Akurasi</b><p>Persentase karakter yang benar dibandingkan seluruh karakter yang sudah diketik. Semakin tinggi persentasenya, semakin tepat ketikanmu.</p></article><article><b>Huruf benar</b><p>Jumlah karakter yang cocok dengan teks target pada posisi yang tepat.</p></article><article><b>Kesalahan</b><p>Jumlah karakter yang tidak cocok dengan teks target pada hasil akhir. Karakter yang sudah diperbaiki dengan Backspace tidak dihitung sebagai kesalahan akhir.</p></article><article><b>Progress</b><p>Persentase panjang teks yang sudah diketik. Progress menunjukkan seberapa jauh kamu mengetik, bukan seberapa banyak yang benar.</p></article><article><b>Waktu penyelesaian</b><p>Lama waktu sejak balapan dimulai sampai seluruh teks berhasil diketik dengan tepat.</p></article></div><p class="tr-glossary-winner"><b>Cara menentukan pemenang:</b> pemain yang menyelesaikan teks lebih dulu menang. Jika hanya satu pemain yang selesai, pemain itu menang. Jika tidak ada yang selesai dalam 60 detik, hasil dibandingkan berdasarkan huruf benar, akurasi, lalu WPM.</p></details><details class="tr-result-text"><summary>Lihat kembali teks balapan</summary><p>${esc(target)}</p></details><div class="bm-result-actions"><button class="button button-primary" data-tr-action="finish">Kembali ke lobi</button></div></section>`;
   }
 
   function render() {
@@ -277,6 +277,7 @@ export function mountTypingRace(root, context) {
     const action = button.dataset.trAction;
     if (action === 'start') void startRace();
     if (action === 'back') onBack?.();
+    if (action === 'finish') onBack?.({ finished: true });
   }
 
   function tick() {

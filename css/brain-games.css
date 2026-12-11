@@ -190,6 +190,15 @@
 }
 
 
+
+.brain-lobby-postgame { margin:18px 0 20px; padding:18px 20px; border:1px solid #f0dce8; border-radius:19px; background:linear-gradient(135deg,#fff7fb,#f8f6ff); text-align:left; }
+.brain-lobby-postgame h2 { margin:6px 0 5px; color:#392d40; font-size:clamp(19px,3vw,25px); letter-spacing:-.04em; }
+.brain-lobby-postgame p { margin:0; color:#817786; font-size:12px; line-height:1.55; }
+.brain-lobby-postgame-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.brain-lobby-postgame-actions .button { min-width:150px; }
+.brain-lobby-postgame-actions span { color:#9a8e9e; font-size:10px; line-height:1.45; }
+@media(max-width:600px){.brain-lobby-postgame{padding:15px}.brain-lobby-postgame-actions{align-items:stretch;flex-direction:column}.brain-lobby-postgame-actions .button{width:100%}}
+
 /* v0.46 — explicit two-player lobby */
 .brain-room-lobby { width:min(100%,760px); margin:30px auto; padding:clamp(22px,4vw,42px); border:1px solid #ece5f0; border-radius:28px; background:rgba(255,255,255,.96); box-shadow:0 18px 55px rgba(104,70,112,.09); text-align:center; }
 .brain-room-lobby>.button-quiet { display:block; margin:0 auto 18px 0; }
@@ -251,3 +260,85 @@
   .brain-lobby-controls .button { width:100%; }
   .cm-recap-grid { grid-template-columns:1fr; }
 }
+
+/* v0.52.3 — Love Match modes, expanded bank, responsive recap and PDF report */
+.lm-mode-fieldset{min-width:0;margin:0;padding:0;border:0;display:grid;gap:11px}
+.lm-mode-fieldset legend{margin-bottom:2px;color:#514657;font-size:12px;font-weight:850}
+.lm-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lm-mode-option{position:relative;min-width:0;display:flex;align-items:flex-start;gap:9px;padding:14px;border:1px solid #eee2ed;border-radius:16px;background:#fff;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+.lm-mode-option:hover{border-color:#dfa4c1}
+.lm-mode-option.is-selected{border-color:#dc78a6;background:#fff6fa;box-shadow:0 0 0 3px rgba(220,120,166,.11)}
+.lm-mode-option input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#d85b96}
+.lm-mode-option-copy{min-width:0;display:grid;gap:4px}
+.lm-mode-option-copy strong{color:#3d3342;font-size:13px}
+.lm-mode-option-copy small{color:#bd5685;font-size:11px;font-weight:850}
+.lm-mode-option-copy em{color:#918795;font-size:9px;font-style:normal;line-height:1.4}
+.lm-mode-option>i{position:absolute;top:9px;right:10px;color:#b8aab8;font-size:8px;font-style:normal;font-weight:850}
+.lm-mode-option.is-selected>i{color:#bd4d7c}
+.lm-mode-description{margin:0;color:#847b89;font-size:11px;line-height:1.55}
+.lm-result-panel{display:grid;gap:20px;max-width:1120px;margin:0 auto}
+.lm-result-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.lm-result-heading h2{margin:10px 0 5px;color:#322b38;font-size:clamp(24px,4vw,34px);letter-spacing:-.055em}
+.lm-result-heading p{margin:0;color:#8a818f;font-size:12px;line-height:1.6}
+.lm-result-date{flex:0 0 auto;color:#9a8c9d;font-size:10px;font-weight:750}
+.lm-score-wrap{margin:0;padding:24px;border:1px solid #f1dfeb}
+.lm-score-wrap>p{max-width:540px;margin:10px 0 0;color:#847a89;font-size:11px;line-height:1.6;text-align:center}
+.lm-profile-grid{align-items:stretch}
+.lm-profile-card{min-width:0;align-content:start;justify-items:stretch;text-align:left;gap:11px;padding:clamp(16px,2.5vw,23px)}
+.lm-profile-card>span{text-align:center}
+.lm-profile-card>strong,.lm-profile-card>h3{text-align:center}
+.lm-profile-detail{width:100%;padding-top:10px;border-top:1px solid rgba(145,120,151,.13)}
+.lm-profile-detail>b{display:block;margin-bottom:4px;color:#806e84;font-size:10px}
+.lm-profile-detail>p{margin:0;color:#746e7b;font-size:11px;line-height:1.65}
+.lm-result-stat-grid{margin:0}
+.lm-axis-review{min-width:0}
+.lm-axis-review>.lm-section-heading{margin-bottom:12px}
+.lm-section-heading h3{margin:6px 0 0;color:#3b3340;font-size:19px;letter-spacing:-.035em}
+.lm-section-heading p{margin:6px 0 0;color:#8c8290;font-size:11px;line-height:1.55}
+.lm-axis-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.lm-axis-explain{min-width:0;padding:15px;border:1px solid #eee7ef;border-radius:15px;background:#fff}
+.lm-axis-explain>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lm-axis-explain>div strong{color:#675476;font-size:13px}
+.lm-axis-explain>div b{color:#a65380;font-size:11px}
+.lm-axis-explain h4{margin:8px 0 4px;color:#413848;font-size:12px}
+.lm-axis-explain p{margin:0;color:#817986;font-size:10px;line-height:1.55}
+.lm-axis-explain>i{display:block;height:6px;margin-top:12px;overflow:hidden;border-radius:99px;background:#f1ebf2}
+.lm-axis-explain>i>b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e99aba,#aa99e6)}
+.lm-answer-review{min-width:0;display:grid;gap:13px}
+.lm-answer-review>.lm-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lm-answer-review>.lm-section-heading>small{flex:0 0 auto;color:#9a8b9d;font-size:10px;font-weight:800}
+.lm-review-groups{display:grid;gap:11px}
+.lm-review-group{min-width:0;border:1px solid #ece5ef;border-radius:16px;background:#fff;overflow:hidden}
+.lm-review-group>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer;background:linear-gradient(100deg,#fff9fc,#faf8ff)}
+.lm-review-group>summary::-webkit-details-marker{display:none}
+.lm-review-group-title{min-width:0;flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px}
+.lm-review-group-title>b{display:grid;place-items:center;min-width:42px;height:28px;padding:0 7px;border-radius:9px;color:#9a5881;background:#f9eaf2;font-size:10px}
+.lm-review-group-title>strong{color:#443a49;font-size:12px}
+.lm-review-group-count{flex:0 0 auto;color:#8f7b91;font-size:10px;font-weight:850}
+.lm-review-chevron{flex:0 0 auto;color:#a48a9f;font-size:18px;transition:transform .15s ease}
+.lm-review-group[open] .lm-review-chevron{transform:rotate(180deg)}
+.lm-review-items{display:grid;gap:0;padding:0 13px 12px}
+.lm-answer-item{min-width:0;padding:14px 3px;border-top:1px solid #f0ebf2}
+.lm-answer-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lm-answer-item-head>span:first-child{color:#9b909e;font-size:9px;font-weight:900;letter-spacing:.08em}
+.lm-answer-axis{padding:4px 7px;border-radius:99px;color:#866d91;background:#f4eff8;font-size:9px;font-weight:850}
+.lm-answer-item h4{margin:8px 0 11px;color:#403847;font-size:13px;line-height:1.5}
+.lm-answer-player-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lm-answer-player{min-width:0;display:grid;grid-template-columns:1fr;gap:6px;padding:11px 12px;border:1px solid #eee8f0;border-radius:12px;background:#fff}
+.lm-answer-player.is-pink{border-color:#f2dce7;background:#fff8fb}
+.lm-answer-player.is-blue{border-color:#dce6f6;background:#f7faff}
+.lm-answer-player>small{overflow-wrap:anywhere;color:#918394;font-size:9px;font-weight:850}
+.lm-answer-player>div{display:flex;align-items:flex-start;gap:8px}
+.lm-answer-player>div>b{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:#ae5e87;background:#f9e7f0;font-size:10px}
+.lm-answer-player.is-blue>div>b{color:#5475ae;background:#e7effc}
+.lm-answer-player p{min-width:0;margin:1px 0 0;color:#554c5c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.lm-disclaimer{margin:0;padding:13px 15px;border:1px solid #eee8f0;border-radius:13px;background:#faf8fb;text-align:left!important}
+.lm-export-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.lm-export-actions .button{min-height:44px}
+.lm-export-note{margin:-9px 0 0;color:#968c99;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:760px){.lm-mode-grid{grid-template-columns:1fr}.lm-mode-option{align-items:center}.lm-result-heading{display:grid}.lm-result-date{order:-1}.lm-profile-grid{grid-template-columns:1fr}.lm-axis-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.lm-result-panel{gap:15px}.lm-result-heading h2{font-size:25px}.lm-score-wrap{padding:19px 12px}.lm-axis-grid,.lm-answer-player-grid{grid-template-columns:1fr}.lm-review-group>summary{padding:12px}.lm-review-group-title{gap:6px}.lm-review-group-title>strong{font-size:11px}.lm-review-group-count{font-size:9px}.lm-answer-item{padding:12px 1px}.lm-answer-item h4{font-size:12px}.lm-answer-player{padding:10px}.lm-result-actions{gap:8px}}
+
+/* v0.52.5 — Color Match is Versus-only for new multiplayer sessions. */
+.cm-mode-summary{display:grid;justify-items:start;gap:8px;padding:14px 16px;border:1px solid #f0deea;border-radius:15px;background:linear-gradient(135deg,#fff8fb,#faf8ff)}
+.cm-mode-summary p{margin:0;color:#827b89;font-size:12px;line-height:1.6}

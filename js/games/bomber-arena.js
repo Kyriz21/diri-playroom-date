@@ -156,7 +156,7 @@ export function mountBomberArena(root, context) {
           ${resultPlayerCard('host', host)}<div class="bomber-result-vs">VS</div>${resultPlayerCard('guest', guest)}
         </div>
         <div class="bomber-result-summary"><span>Durasi pertandingan</span><strong>${formatBomberTime(Math.max(0, Number(result.endedAt || now()) - Number(result.startedAt || now())))}</strong></div>
-        <div class="bomber-result-actions">${role === 'host' ? '<button type="button" class="button button-primary" data-ba-action="back">Kembali ke lobi</button>' : '<span>Menunggu pembuat ruang kembali ke lobi…</span>'}</div>
+        <div class="bomber-result-actions"><button type="button" class="button button-primary" data-ba-action="finish">Kembali ke lobi</button></div>
       </section>`;
   }
 
@@ -557,6 +557,7 @@ export function mountBomberArena(root, context) {
       void initializeGame();
       return;
     }
+    if (action === 'finish') { onBack?.({ finished: true }); return; }
     if (action === 'back') {
       if (data.meta?.phase === 'playing') {
         notify('Pertandingan sedang berlangsung. Selesaikan duel sebelum kembali ke lobi.', 'error');

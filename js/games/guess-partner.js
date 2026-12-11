@@ -1,9 +1,9 @@
-import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
+import { db, ref, get, set, onValue, runTransaction } from '../firebase.js?v=0.52.4';
 import {
   choosePrompt, nextRoundMeta, nextMatchMeta, cleanPlayerText, scoreForRating,
   evaluateAnswerMatch, ratingLabel, calculateGuessScores, answererRoleForRound, oppositeRole, getRemainingSeconds,
   formatTime, isBothLocked, TOTAL_ROUNDS, ROUND_DURATION_SECONDS
-} from './guess-partner-logic.js?v=0.23.0';
+} from './guess-partner-logic.js?v=0.24.0';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const makeKey = () => crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -108,19 +108,26 @@ export function mountGuessPartner(root, context) {
           <p>Enam ronde selesai. Lihat hasil tebak-tebakan kalian.</p>
           <div class="gp-final-scores"><div><span>✿</span><small>${esc(names.host)}</small><strong data-gp-final-host>0</strong><em>poin</em></div><div><span>♡</span><small>${esc(names.guest)}</small><strong data-gp-final-guest>0</strong><em>poin</em></div></div>
           <div class="gp-history" data-gp-history></div>
-          <div class="gp-rematch-row"><button class="button button-primary" data-gp-action="rematch">Main lagi</button><button class="button button-secondary" data-gp-action="back">Kembali</button></div>
-          <div class="gp-round-result-status"><span data-gp-rematch="host">Belum memilih</span><span data-gp-rematch="guest">Belum memilih</span></div>
-          <p class="gp-small-note" data-gp-rematch-note>Kalian berdua perlu memilih Main lagi untuk mengulang permainan.</p>
+          <div class="gp-rematch-row"><button class="button button-primary" data-gp-action="finish">Kembali ke lobi</button></div>
         </section>
 
-        <section class="gp-error-card" data-gp-panel="error" hidden><h2>Permainan belum bisa dibuka</h2><p data-gp-error></p><button class="button button-secondary" data-gp-action="back">Kembali</button></section>
+        <section class="gp-error-card" data-gp-panel="error" hidden><h2>Permainan belum bisa dibuka</h2><p data-gp-error></p></section>
       </section>`;
     root.addEventListener('click', clickHandler);
     root.addEventListener('submit', submitHandler);
   }
 
+  function promptSelectionHistory(matchKey = null, lastPrompt = '') {
+    const rounds = Object.values(data.rounds || {}).filter(item => item && typeof item.prompt === 'string');
+    return {
+      usedPrompts: rounds.map(item => item.prompt),
+      matchHistory: matchKey ? rounds.filter(item => item.matchKey === matchKey) : [],
+      lastPrompt: lastPrompt || ''
+    };
+  }
+
   function initialRoundMeta() {
-    const promptData = choosePrompt();
+    const promptData = choosePrompt(promptSelectionHistory(null, meta.prompt));
     return {
       phase: 'playing', matchNo: 1, matchKey: makeKey(), roundNo: 1, roundKey: makeKey(),
       prompt: promptData.prompt, category: promptData.category, answererRole: 'host',
@@ -132,6 +139,8 @@ export function mountGuessPartner(root, context) {
     if (role !== 'host') return;
     const snapshot = await get(metaRef);
     if (snapshot.exists()) return;
+    const baseSnapshot = await get(baseRef);
+    data = baseSnapshot.val() || data;
     const meta = initialRoundMeta();
     await set(ref(db, `${basePath}/rounds/${meta.roundKey}`), {
       matchNo: meta.matchNo, matchKey: meta.matchKey, roundNo: meta.roundNo, roundKey: meta.roundKey,
@@ -296,16 +305,6 @@ export function mountGuessPartner(root, context) {
         ? `<small>Kata cocok: ${esc(ratingData.matchedWords.join(', '))}</small>` : '';
       return `<article class="gp-history-item"><small>RONDE ${round.roundNo} · ${esc(round.category || 'Umum')}</small><strong>${esc(round.prompt)}</strong><p><b>${esc(names[answerer])}:</b> ${esc(answer)}</p><p><b>${esc(names[guesser])} menebak:</b> ${esc(guess)}</p><em>${label}</em>${matched}</article>`;
     }).join('') || '<p>Rangkuman belum tersedia.</p>';
-    for (const playerRole of ['host','guest']) {
-      const el = root.querySelector(`[data-gp-rematch="${playerRole}"]`);
-      if (el) el.textContent = data.rematchRequests?.[meta.matchKey]?.[playerRole] === true ? 'Ingin main lagi ✓' : 'Belum memilih';
-    }
-    const asked = data.rematchRequests?.[meta.matchKey]?.[role] === true;
-    const button = root.querySelector('[data-gp-action="rematch"]');
-    button.disabled = asked || rematchBusy;
-    button.textContent = asked ? 'Menunggu pasangan…' : rematchBusy ? 'Mengirim…' : 'Main lagi';
-    const otherAsked = data.rematchRequests?.[meta.matchKey]?.[opponentRole] === true;
-    root.querySelector('[data-gp-rematch-note]').textContent = asked && otherAsked ? 'Menyiapkan permainan berikutnya…' : asked ? 'Permintaan terkirim. Menunggu pasangan.' : otherAsked ? 'Pasangan ingin bermain lagi. Kamu mau ikut?' : 'Kalian berdua perlu memilih Main lagi untuk mengulang permainan.';
   }
 
   function render() {
@@ -426,7 +425,7 @@ export function mountGuessPartner(root, context) {
           return { ...current, phase: 'result-game', endedAt: Date.now() + serverOffset };
         }, { applyLocally: false });
       } else {
-        const promptData = choosePrompt(meta.prompt);
+        const promptData = choosePrompt(promptSelectionHistory(meta.matchKey, meta.prompt));
         const next = nextRoundMeta(meta, promptData, Date.now() + serverOffset, makeKey);
         await set(ref(db, `${basePath}/rounds/${next.roundKey}`), {
           matchNo: next.matchNo, matchKey: next.matchKey, roundNo: next.roundNo,
@@ -461,7 +460,7 @@ export function mountGuessPartner(root, context) {
     if (votes.host !== true || votes.guest !== true) return;
     advancing = true;
     try {
-      const promptData = choosePrompt(meta.prompt);
+      const promptData = choosePrompt(promptSelectionHistory(null, meta.prompt));
       const next = nextMatchMeta(meta, promptData, Date.now() + serverOffset, makeKey);
       await set(ref(db, `${basePath}/rounds/${next.roundKey}`), {
         matchNo: next.matchNo, matchKey: next.matchKey, roundNo: next.roundNo,
@@ -497,7 +496,7 @@ export function mountGuessPartner(root, context) {
     const name = action.dataset.gpAction;
     if (name === 'back') onBack?.();
     if (name === 'continue') void continueRound();
-    if (name === 'rematch') void requestRematch();
+    if (name === 'finish') onBack?.({ finished: true });
   }
 
   function submitHandler(event) {

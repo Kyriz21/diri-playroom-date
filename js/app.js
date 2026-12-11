@@ -1,4 +1,5 @@
-import { canStartGame, getPlayerRole, isRoomExpired, normalizeRoomCode, roleLabel, isSelectableGameId } from './room-utils.js';
+import { canStartGame, getPlayerRole, isRoomExpired, normalizeRoomCode, roleLabel, isSelectableGameId, needsExplicitLobby } from './room-utils.js?v=0.52.6';
+import { GAME_LABELS } from './constants.js?v=0.52.6';
 import { saveRoomCode, loadRoomCode, clearRoomCode, saveDisplayName, loadDisplayName } from './services/room-session.js';
 
 const appRoot = document.querySelector('#app');
@@ -8,8 +9,7 @@ const createForm = document.querySelector('#create-form');
 const joinForm = document.querySelector('#join-form');
 const dialogError = document.querySelector('#dialog-error');
 const toastRegion = document.querySelector('#toast-region');
-const EXPLICIT_LOBBY_GAMES = new Set(['lovematch', 'colormatch', 'iqduel', 'arcade', 'typingrace']);
-const needsExplicitLobby = gameId => EXPLICIT_LOBBY_GAMES.has(gameId);
+const ENGINE_GAME_IDS = new Set(['tictactoe', 'lovequiz', 'thisorthat', 'truthordare', 'memorycard', 'connectfour', 'drawguess', 'tebakkata']);
 
 const state = {
   player: null,
@@ -18,6 +18,8 @@ const state = {
   startingSession: false,
   expiring: false,
   recoveringRoom: false,
+  returningToLobbySession: null,
+  clearingEmptyLobby: false,
   mountedGame: null,
   loadingGameKey: null,
   pendingGameId: 'photobooth'
@@ -51,7 +53,7 @@ async function ensureBackend() {
       import('./firebase.js'),
       import('./services/auth-service.js'),
       import('./services/presence-service.js'),
-      import('./services/room-service.js?v=0.51.7')
+      import('./services/room-service.js?v=0.52.6')
     ]).then(([firebase, auth, presence, rooms]) => {
       if (!firebase.isFirebaseConfigured) {
         throw new Error('FIREBASE_NOT_CONFIGURED: Isi konfigurasi Web App project baru pada js/firebase.js sebelum membuat atau bergabung ke sesi.');
@@ -96,7 +98,7 @@ function openDialog(mode, gameId = 'photobooth') {
   setDialogError('');
   state.pendingGameId = gameId;
   const createMode = mode === 'create';
-  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', typingrace: 'Type Rush', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
+  const activityName = GAME_LABELS[gameId] || 'Photobooth';
   dialog.querySelector('.eyebrow').textContent = `${activityName.toUpperCase()} BERDUA`;
   dialogTitle.textContent = createMode ? `Buat sesi ${activityName}` : `Gabung ${activityName}`;
   createForm.querySelector('button[type="submit"]').innerHTML = `Buat sesi ${activityName} <span>♡</span>`;
@@ -131,6 +133,8 @@ function clearCurrentRoom({ clearStorage = true } = {}) {
   state.startingSession = false;
   state.expiring = false;
   state.recoveringRoom = false;
+  state.returningToLobbySession = null;
+  state.clearingEmptyLobby = false;
   if (clearStorage) clearRoomCode();
 }
 
@@ -167,8 +171,25 @@ async function handleRoomSnapshot(sourceCode, room) {
   }
   current.role = role;
   current.room = room;
-  if (!room.lobby?.activeSession) state.recoveringRoom = false;
+  if (!room.lobby?.activeSession) {
+    state.recoveringRoom = false;
+    state.returningToLobbySession = null;
+  }
   render();
+
+  const activeSession = room.lobby?.activeSession;
+  const returnRequest = room.lobby?.returnRequest;
+  if (role === 'host' && activeSession?.sessionId && returnRequest?.sessionId === activeSession.sessionId && state.returningToLobbySession !== activeSession.sessionId) {
+    state.returningToLobbySession = activeSession.sessionId;
+    try {
+      await backend.rooms.returnToLobby({ code: current.code, uid: state.player.uid, status: returnRequest.status || 'finished' });
+      showToast('Kalian sudah kembali ke lobi room.', 'success');
+    } catch (error) {
+      state.returningToLobbySession = null;
+      showToast(friendlyError(error), 'error');
+    }
+    return;
+  }
 
   if (isRoomExpired(room) && role === 'host' && !state.expiring) {
     state.expiring = true;
@@ -186,13 +207,29 @@ async function handleRoomSnapshot(sourceCode, room) {
     return;
   }
 
+  // If no guest remains after a match or lobby departure, reset the Host's
+  // Ready flag and clear the old result/request so a future guest starts clean.
+  const emptyLobbyNeedsCleanup = role === 'host' && !room.guest && !room.lobby?.activeSession
+    && (room.lobby?.ready?.host === true || Boolean(room.lobby?.lastResult) || Boolean(room.lobby?.returnRequest));
+  if (emptyLobbyNeedsCleanup && !state.clearingEmptyLobby) {
+    state.clearingEmptyLobby = true;
+    try {
+      await backend.rooms.clearLobbyAfterGuestDeparture({ code: current.code, uid: state.player.uid });
+    } catch (error) {
+      state.clearingEmptyLobby = false;
+      showToast(friendlyError(error), 'error');
+    }
+    return;
+  }
+  if (!emptyLobbyNeedsCleanup) state.clearingEmptyLobby = false;
+
   // If the guest leaves during an active session, only the host may clear the
   // host-owned activeSession path. Return to the invite screen before accepting
   // another guest.
   if (role === 'host' && !room.guest && room.lobby?.activeSession && !state.recoveringRoom) {
     state.recoveringRoom = true;
     try {
-      await backend.rooms.returnToLobby({ code: current.code, uid: state.player.uid });
+      await backend.rooms.returnToLobby({ code: current.code, uid: state.player.uid, status: 'stopped' });
     } catch (error) {
       state.recoveringRoom = false;
       showToast(friendlyError(error), 'error');
@@ -200,8 +237,7 @@ async function handleRoomSnapshot(sourceCode, room) {
     return;
   }
 
-  // Photobooth is the first activity in this fresh project. Once the invited player
-  // joins, the host starts the shared Photobooth session automatically.
+  // Legacy fallback for any future activity intentionally configured without an explicit lobby.
   if (role === 'host' && canStartGame(room) && !needsExplicitLobby(room.lobby?.selections?.host) && !state.startingSession) {
     state.startingSession = true;
     try {
@@ -258,8 +294,8 @@ function renderLanding() {
       <div class="game-catalog-list">
         <article class="game-catalog-card" data-game-card="drawtogether">
           <div class="game-catalog-index"><span>MINI GAME 01</span></div>
-          <div class="game-catalog-info"><h2>Gambar Bareng <i>✎</i></h2><p>Dapatkan tema yang sama, lalu gambar di kanvas masing-masing. Lihat coretan dan hasil gambar pasangan secara langsung.</p></div>
-          <div class="game-catalog-preview"><div class="landing-game-preview draw-home-preview" aria-hidden="true"><div class="lhp-top"><span>LIVE CANVAS</span><span>PLAYER 1 · 2</span></div><div class="draw-home-paper"><div class="draw-home-sheet pink"><i></i><b>P1</b></div><div class="draw-home-sheet lilac"><i></i><b>P2</b></div><span class="draw-home-sync">↔</span></div><div class="lhp-bottom"><i></i> CORETAN LANGSUNG</div></div></div>
+          <div class="game-catalog-info"><h2>Tebak Gambar <i>✎</i></h2><p>Satu pemain menggambar kata rahasia, pasangannya menebak. Setelah itu, tukar peran dan lihat siapa yang berhasil menebak.</p></div>
+          <div class="game-catalog-preview"><div class="landing-game-preview draw-guess-home-preview" aria-hidden="true"><div class="lhp-top"><span>DRAW & GUESS</span><span>2 GILIRAN</span></div><div class="draw-guess-home-flow"><div class="draw-guess-home-secret"><small>KATA RAHASIA</small><strong>● ● ● ● ●</strong></div><span class="draw-guess-home-arrow">→</span><div class="draw-guess-home-paper"><i></i><b>?</b></div><span class="draw-guess-home-arrow">→</span><div class="draw-guess-home-answer"><small>TEBAKAN</small><strong>???</strong></div></div><div class="lhp-bottom"><i></i> GAMBAR · TEBAK · TUKAR PERAN</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-draw-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-draw-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="guesspartner">
@@ -286,26 +322,32 @@ function renderLanding() {
           <div class="game-catalog-preview"><div class="arcade-preview-screen" aria-label="Pratinjau One Tap untuk Player 1 dan Player 2"><div class="arcade-preview-top"><span>ONE TAP</span><span>SHARED LANE · 60s</span></div><div class="arcade-preview-arena"><i class="arcade-preview-stars"></i><i class="arcade-preview-pipe p1"></i><i class="arcade-preview-pipe p2"></i><i class="arcade-preview-pipe p3"></i><i class="arcade-preview-pipe bottom p1"></i><i class="arcade-preview-pipe bottom p2"></i><i class="arcade-preview-pipe bottom p3"></i><i class="arcade-preview-floor"></i><span class="arcade-preview-character host">🐱</span><span class="arcade-preview-character guest">🐰</span><span class="arcade-preview-heart h1">♥</span><span class="arcade-preview-heart h2">♥</span><span class="arcade-preview-coin">✦</span></div><div class="arcade-preview-score"><b>PLAYER 1</b><span>ONE LANE</span><b>PLAYER 2</b></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-arcade-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-arcade-join">Gabung sesi</button></div>
         </article>
+        <article class="game-catalog-card" data-game-card="snakesladders">
+          <div class="game-catalog-index"><span>MINI GAME 06 · BARU</span></div>
+          <div class="game-catalog-info"><h2>Ular Tangga <i>🎲</i></h2><p>Capai kotak 50, naiki tangga, hindari ular, dan selesaikan tantangan pasangan acak setiap kali bidak mendarat.</p></div>
+          <div class="game-catalog-preview"><div class="sl-home-preview" aria-hidden="true"><div class="sl-home-top"><span> SNAKES & LADDERS </span><span>1—50</span></div><div class="sl-home-board"><i class="sl-home-ladder l1">↗</i><i class="sl-home-ladder l2">↗</i><i class="sl-home-snake s1">〰</i><i class="sl-home-snake s2">〰</i><b>41</b><b>42</b><b>43</b><b>44</b><b>45</b><b>46</b><b>47</b><b>48</b><b>49</b><b>50</b><b>40</b><b>39</b><b>38</b><b>37</b><b>36</b><b>35</b><b>34</b><b>33</b><b>32</b><b>31</b><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b><b>28</b><b>29</b><b>30</b><b>20</b><b>19</b><b>18</b><b>17</b><b>16</b><b>15</b><b>14</b><b>13</b><b>12</b><b>11</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><span class="sl-home-token one">1</span><span class="sl-home-token two">2</span></div><div class="sl-home-bottom"><span>🎲 GILIRAN BERGANTIAN</span><strong>CAPAI 50!</strong></div></div></div>
+          <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-snake-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-snake-join">Gabung sesi</button></div>
+        </article>
         <article class="game-catalog-card" data-game-card="lovematch">
-          <div class="game-catalog-index"><span>MINI GAME 06</span></div>
-          <div class="game-catalog-info"><h2>Love Match <i>♡</i></h2><p>Jawab pertanyaan kepribadian secara pribadi. Setelah 32 pertanyaan, lihat profil masing-masing dan seberapa cocok kalian.</p></div>
-          <div class="game-catalog-preview"><div class="brain-game-preview love-preview" aria-hidden="true"><div class="brain-progress-top"><span>01 / 32</span><i></i></div><div class="love-preview-question">Akhir pekan idealmu lebih seperti…</div><div class="love-preview-answers"><span>Waktu tenang berdua</span><span>Menjelajah tempat baru</span></div><div class="love-preview-match"><b>♡</b><span>PRIVATE ANSWERS · SHARED REVEAL</span><b>♡</b></div></div></div>
+          <div class="game-catalog-index"><span>MINI GAME 07</span></div>
+          <div class="game-catalog-info"><h2>Love Match <i>♡</i></h2><p>Pilih mode 16, 32, atau 80 pertanyaan dari bank 240 soal. Kenali profil masing-masing dan bandingkan jawaban kalian.</p></div>
+          <div class="game-catalog-preview"><div class="brain-game-preview love-preview" aria-hidden="true"><div class="brain-progress-top"><span>01 / 80 MAX</span><i></i></div><div class="love-preview-question">Akhir pekan idealmu lebih seperti…</div><div class="love-preview-answers"><span>Waktu tenang berdua</span><span>Menjelajah tempat baru</span></div><div class="love-preview-match"><b>♡</b><span>PRIVATE ANSWERS · SHARED REVEAL</span><b>♡</b></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-love-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-love-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="colormatch">
-          <div class="game-catalog-index"><span>MINI GAME 07</span></div>
+          <div class="game-catalog-index"><span>MINI GAME 08</span></div>
           <div class="game-catalog-info"><h2>Color Match <i>◉</i></h2><p>Ingat warna yang ditampilkan, lalu susun kembali menggunakan slider merah, hijau, dan biru. Tebakan yang paling mendekati mendapat skor tertinggi.</p></div>
           <div class="game-catalog-preview"><div class="brain-game-preview color-preview" aria-hidden="true"><div class="color-preview-top"><span>ROUND 1 OF 5</span><span>00:03</span></div><div class="color-preview-swatch"></div><div class="color-preview-sliders"><i></i><i></i><i></i></div><div class="color-preview-caption">REMEMBER THE COLOR</div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-color-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-color-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="iqduel">
-          <div class="game-catalog-index"><span>MINI GAME 08</span></div>
+          <div class="game-catalog-index"><span>MINI GAME 09</span></div>
           <div class="game-catalog-info"><h2>IQ Duel <i>✦</i></h2><p>Jawab tantangan pola, logika, deret angka, analogi, dan hitung cepat. Kumpulkan poin sebanyak mungkin sebelum waktu habis.</p></div>
           <div class="game-catalog-preview"><div class="brain-game-preview iq-preview" aria-hidden="true"><div class="iq-preview-top"><span>QUESTION 1 OF 12</span><span>30s</span></div><p>Which tile completes the grid?</p><div class="iq-preview-grid"><span>•</span><span>••</span><span>•••</span><span>••</span><span>•••</span><span>••••</span><span>•••</span><span>••••</span><span>?</span></div><div class="iq-preview-options"><i>••</i><i>•••</i><i>••••</i><i>•••••</i></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-iq-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-iq-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="typingrace">
-          <div class="game-catalog-index"><span>MINI GAME 09 · BARU</span></div>
+          <div class="game-catalog-index"><span>MINI GAME 10 · BARU</span></div>
           <div class="game-catalog-info"><h2>Type Rush <i>⌨</i></h2><p>Ketik kalimat yang sama secepat dan setepat mungkin. Bandingkan kecepatan mengetik, akurasi, dan waktu penyelesaian.</p></div>
           <div class="game-catalog-preview"><div class="tr-home-preview" aria-hidden="true"><div class="tr-home-top"><span>TYPE RUSH</span><span>60s · 2 PLAYERS</span></div><div class="tr-home-passage"><b>Kecepatan</b> bukan segalanya. <i>Ketepatan</i> juga penting saat mengetik.</div><div class="tr-home-progress"><span><i></i></span><b>PLAYER 1</b><strong>48 WPM</strong></div><div class="tr-home-progress blue"><span><i></i></span><b>PLAYER 2</b><strong>52 WPM</strong></div><div class="tr-home-keys"><i>Q</i><i>W</i><i>E</i><i>R</i><i>T</i><i>Y</i><i>U</i><i>I</i><i>O</i><i>P</i></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-type-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-type-join">Gabung sesi</button></div>
@@ -318,7 +360,7 @@ function renderWaitingRoom(room, current) {
   const roleText = roleLabel(current.role);
   const guestJoined = Boolean(room.guest?.uid);
   const gameId = room.lobby?.selections?.host || 'photobooth';
-  const activityName = ({ drawtogether: 'Gambar Bareng', guesspartner: 'Tebak Pasangan', bombstorm: 'Bomb Storm', balloonpop: 'Balloon Pop', elementalduo: 'Elemental Duo', lovematch: 'Love Match', colormatch: 'Color Match', iqduel: 'IQ Duel', arcade: 'One Tap', typingrace: 'Type Rush', bomberarena: 'Bomber Arena', photobooth: 'Photobooth' })[gameId] || 'Photobooth';
+  const activityName = GAME_LABELS[gameId] || 'Photobooth';
   if (!isSelectableGameId(gameId)) {
     appRoot.innerHTML = `<section class="date-waiting panel"><button class="button button-quiet" data-action="leave-room">← Keluar</button><span class="date-kicker">AKTIVITAS DIARSIPKAN</span><div class="date-waiting-icon">⏸</div><h1>${escapeHtml(activityName)} sedang dinonaktifkan</h1><p>Permainan ini sementara tidak tersedia untuk sesi baru. Implementasinya tetap disimpan, tetapi room ini tidak dapat memulainya.</p><p class="date-small-note">Keluar dari room ini, lalu buat sesi baru dengan permainan yang masih aktif.</p></section>`;
     return;
@@ -340,13 +382,15 @@ function renderWaitingRoom(room, current) {
     };
     appRoot.innerHTML = `
       <section class="brain-room-lobby panel">
-        <button class="button button-quiet" data-action="leave-room">← Keluar</button>
-        <div class="brain-lobby-head"><span class="date-kicker">LOBI PEMAIN · ${activityName.toUpperCase()}</span><div class="brain-lobby-symbol">♡</div><h1>${bothOnline ? 'Pastikan kedua pemain siap' : membersJoined ? 'Menghubungkan kedua perangkat' : 'Menunggu pasangan bergabung'}</h1><p>${bothOnline ? 'Periksa nama dan status online. Masing-masing tekan tombol Siap. Permainan baru dimulai setelah pembuat sesi menekan Mulai.' : 'Kedua perangkat harus terhubung dan terdeteksi online sebelum permainan dapat dimulai.'}</p></div>
+        ${!room.lobby?.lastResult ? `<button class="button button-quiet" data-action="leave-room">← ${current.role === 'host' ? 'Bubarkan room' : 'Keluar room'}</button>` : ''}
+        <div class="brain-lobby-head"><span class="date-kicker">LOBI PEMAIN · ${activityName.toUpperCase()}</span><div class="brain-lobby-symbol">♡</div><h1>${bothOnline ? (room.lobby?.lastResult ? 'Mau bermain lagi?' : 'Pastikan kedua pemain siap') : membersJoined ? 'Menghubungkan kedua perangkat' : 'Menunggu pasangan bergabung'}</h1><p>${bothOnline ? (room.lobby?.lastResult ? 'Hasil pertandingan sudah disimpan. Tandai kesiapan kalian untuk memulai pertandingan baru.' : 'Periksa nama dan status online. Masing-masing tekan tombol Siap. Permainan baru dimulai setelah pembuat sesi menekan Mulai.') : 'Kedua perangkat harus terhubung dan terdeteksi online sebelum permainan dapat dimulai.'}</p></div>
         <div class="brain-lobby-code"><small>KODE UNDANGAN</small><strong>${escapeHtml(current.code)}</strong><button class="button button-secondary button-small" data-action="copy-code">Salin kode</button></div>
+        ${room.lobby?.lastResult ? `<section class="brain-lobby-postgame"><span class="date-kicker">SESI SEBELUMNYA</span><h2>${escapeHtml(GAME_LABELS[room.lobby.lastResult.gameId] || activityName)} ${room.lobby.lastResult.status === 'stopped' ? 'dihentikan' : 'selesai'}</h2><p>Ingin mengulang permainan ini bersama pasangan?</p><div class="brain-lobby-postgame-actions"><button class="button button-secondary" data-action="leave-room">${current.role === 'host' ? 'Bubarkan room' : 'Keluar room'}</button><span>${current.role === 'host' ? 'Room akan ditutup untuk kedua pemain.' : 'Kamu keluar, room tetap tersedia untuk Host.'}</span></div></section>` : ''}
         <div class="brain-lobby-players">${playerCard('host', room.host, 'is-pink')}<div class="brain-lobby-versus">${gameId === 'arcade' ? '＋' : 'VS'}</div>${playerCard('guest', room.guest, 'is-blue')}</div>
+        ${gameId === 'snakesladders' ? `<section class="sl-lobby-mode"><div><small>PILIH PAPAN</small><strong>Mode permainan</strong><p>${current.role === 'host' ? 'Pilih susunan papan sebelum kedua pemain menekan Siap.' : 'Mode dipilih oleh Host dan berlaku untuk kedua pemain.'}</p></div>${current.role === 'host' ? `<select data-lobby-setting="snakesladders-mode" ${ready.host || ready.guest ? 'disabled' : ''}><option value="classic" ${(room.lobby?.gameSettings?.snakesLadders?.mode || 'classic') === 'classic' ? 'selected' : ''}>Klasik · susunan tetap</option><option value="varied" ${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'selected' : ''}>Variatif · susunan acak</option></select>` : `<span class="sl-mode-readonly">${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'Variatif · susunan acak' : 'Klasik · susunan tetap'}</span>`}</section>` : ''}
         <div class="brain-lobby-controls">
-          ${!bothOnline ? `<div class="brain-lobby-wait-note"><span class="brain-lobby-pulse"></span> ${membersJoined ? 'Menunggu koneksi kedua perangkat…' : 'Menunggu pemain kedua…'}</div>` : `<button class="button ${ready[current.role] ? 'button-secondary' : 'button-primary'}" data-action="toggle-room-ready">${ready[current.role] ? 'Batalkan status siap' : 'Saya siap bermain ✓'}</button>`}
-          ${current.role === 'host' ? `<button class="button button-primary brain-lobby-start" data-action="start-room-game" ${bothReady ? '' : 'disabled'}>Mulai ${escapeHtml(activityName)} →</button>` : `<p class="brain-lobby-wait-note">${bothReady ? 'Kalian berdua siap. Menunggu pembuat sesi memulai…' : 'Tunggu sampai kedua pemain online dan siap.'}</p>`}
+          ${!bothOnline ? `<div class="brain-lobby-wait-note"><span class="brain-lobby-pulse"></span> ${membersJoined ? 'Menunggu koneksi kedua perangkat…' : 'Menunggu pemain kedua…'}</div>` : `<button class="button ${ready[current.role] ? 'button-secondary' : 'button-primary'}" data-action="toggle-room-ready">${ready[current.role] ? 'Batalkan kesiapan' : room.lobby?.lastResult ? 'Saya siap main ulang ✓' : 'Saya siap bermain ✓'}</button>`}
+          ${current.role === 'host' ? `<button class="button button-primary brain-lobby-start" data-action="start-room-game" ${bothReady ? '' : 'disabled'}>${room.lobby?.lastResult ? 'Main ulang' : 'Mulai'} ${escapeHtml(activityName)} →</button>` : `<p class="brain-lobby-wait-note">${bothReady ? 'Kalian berdua siap. Menunggu pembuat sesi memulai…' : 'Tunggu sampai kedua pemain online dan siap.'}</p>`}
         </div>
         <p class="date-small-note">Sesi hanya dapat diikuti dua pemain. Jangan bagikan kode undangan kepada orang lain.</p>
       </section>`;
@@ -386,31 +430,36 @@ function renderActiveSession(room, current) {
   const isIQDuel = session.gameId === 'iqduel';
   const isArcade = session.gameId === 'arcade';
   const isTypingRace = session.gameId === 'typingrace';
+  const isSnakesLadders = session.gameId === 'snakesladders';
   const isBomberArena = session.gameId === 'bomberarena';
-  const activityName = isDrawTogether ? 'Gambar Bareng' : isGuessPartner ? 'Tebak Pasangan' : isBombStorm ? 'Bomb Storm' : isBalloonPop ? 'Balloon Pop' : isElementalDuo ? 'Elemental Duo' : isLoveMatch ? 'Love Match' : isColorMatch ? 'Color Match' : isIQDuel ? 'IQ Duel' : isArcade ? 'One Tap' : isTypingRace ? 'Type Rush' : isBomberArena ? 'Bomber Arena' : 'Photobooth';
+  const activityName = GAME_LABELS[session.gameId] || 'Photobooth';
   appRoot.innerHTML = `<section class="loading-state"><span class="loading-heart">♡</span><p>Membuka ${activityName}…</p></section>`;
-  const modulePromise = isTypingRace
-    ? import('./games/typing-race.js?v=0.52.0').then(module => ({ mount: module.mountTypingRace }))
+  const modulePromise = ENGINE_GAME_IDS.has(session.gameId)
+    ? import('./games/engine.js?v=0.52.6').then(module => ({ mount: module.mountGame }))
+    : isSnakesLadders
+      ? import('./games/snakes-ladders.js?v=0.52.7').then(module => ({ mount: module.mountSnakesLadders }))
+    : isTypingRace
+    ? import('./games/typing-race.js?v=0.52.4').then(module => ({ mount: module.mountTypingRace }))
     : isBomberArena
-    ? import('./games/bomber-arena.js?v=0.51.3').then(module => ({ mount: module.mountBomberArena }))
+    ? import('./games/bomber-arena.js?v=0.52.4').then(module => ({ mount: module.mountBomberArena }))
     : isArcade
-      ? import('./games/arcade.js?v=0.51.9').then(module => ({ mount: module.mountArcade }))
+      ? import('./games/arcade.js?v=0.52.4').then(module => ({ mount: module.mountArcade }))
     : isLoveMatch
-      ? import('./games/love-match.js?v=0.48.0').then(module => ({ mount: module.mountLoveMatch }))
+      ? import('./games/love-match.js?v=0.52.4').then(module => ({ mount: module.mountLoveMatch }))
       : isColorMatch
-        ? import('./games/color-match.js?v=0.52.0').then(module => ({ mount: module.mountColorMatch }))
+        ? import('./games/color-match.js?v=0.52.5').then(module => ({ mount: module.mountColorMatch }))
         : isIQDuel
-          ? import('./games/iq-duel.js?v=0.52.0').then(module => ({ mount: module.mountIQDuel }))
+          ? import('./games/iq-duel.js?v=0.52.4').then(module => ({ mount: module.mountIQDuel }))
           : isElementalDuo
-          ? import('./games/elemental-duo.js?v=0.44.0').then(module => ({ mount: module.mountElementalDuo }))
+          ? import('./games/elemental-duo.js?v=0.52.4').then(module => ({ mount: module.mountElementalDuo }))
           : isBalloonPop
-    ? import('./games/balloon-pop.js?v=0.23.0').then(module => ({ mount: module.mountBalloonPop }))
+    ? import('./games/balloon-pop.js?v=0.52.4').then(module => ({ mount: module.mountBalloonPop }))
     : isDrawTogether
-    ? import('./games/draw-together.js?v=0.13.0').then(module => ({ mount: module.mountDrawTogether }))
+    ? import('./games/draw-together.js?v=0.52.4').then(module => ({ mount: module.mountDrawTogether }))
     : isGuessPartner
-      ? import('./games/guess-partner.js?v=0.23.0').then(module => ({ mount: module.mountGuessPartner }))
+      ? import('./games/guess-partner.js?v=0.52.4').then(module => ({ mount: module.mountGuessPartner }))
       : isBombStorm
-        ? import('./games/bomb-storm.js?v=0.23.0').then(module => ({ mount: module.mountBombStorm }))
+        ? import('./games/bomb-storm.js?v=0.52.4').then(module => ({ mount: module.mountBombStorm }))
         : import('./photobooth/photobooth.js?v=0.24.3').then(module => ({ mount: module.mountPhotobooth }));
   void modulePromise.then(({ mount }) => {
     if (state.currentRoom?.code !== current.code || state.currentRoom?.room?.lobby?.activeSession?.sessionId !== session.sessionId) return null;
@@ -422,11 +471,23 @@ function renderActiveSession(room, current) {
       player: state.player,
       mode: 'couple',
       toast: showToast,
-      onBack: async () => {
-        if (current.role !== 'host') { showToast('Pembuat ruang yang dapat mengembalikan sesi ke lobi.'); return; }
-        const accepted = window.confirm(`Kembali ke lobi dan mengakhiri ${activityName}?`);
-        if (!accepted) return;
-        await backend.rooms.returnToLobby({ code: current.code, uid: state.player.uid });
+      onBack: async (options = {}) => {
+        const completed = options?.finished === true;
+        if (!completed) {
+          const accepted = window.confirm(`Kembali ke lobi dan mengakhiri ${activityName} untuk kedua pemain?`);
+          if (!accepted) return;
+        }
+        try {
+          if (current.role === 'host') {
+            await backend.rooms.returnToLobby({ code: current.code, uid: state.player.uid, status: completed ? 'finished' : 'stopped' });
+            showToast('Kalian sudah kembali ke lobi room. Data sesi lama akan dibersihkan saat main ulang atau room dibubarkan.', 'success');
+          } else {
+            await backend.rooms.requestReturnToLobby({ code: current.code, uid: state.player.uid, status: completed ? 'finished' : 'stopped' });
+            showToast('Permintaan kembali ke lobi dikirim. Menunggu Host menyelesaikan transisi…', 'success');
+          }
+        } catch (error) {
+          showToast(friendlyError(error), 'error');
+        }
       }
     });
     state.mountedGame = { key, destroy: instance?.destroy };
@@ -575,6 +636,8 @@ async function runAction(action, element) {
   if (action === 'open-arcade-join') return openDialog('join', 'arcade');
   if (action === 'open-type-create') return openDialog('create', 'typingrace');
   if (action === 'open-type-join') return openDialog('join', 'typingrace');
+  if (action === 'open-snake-create') return openDialog('create', 'snakesladders');
+  if (action === 'open-snake-join') return openDialog('join', 'snakesladders');
   if (action === 'open-solo') return openSoloPhotobooth();
   if (action === 'close-dialog') return closeDialog();
   if (action === 'go-home') {
@@ -612,8 +675,8 @@ async function runAction(action, element) {
   }
   if (action === 'leave-room') {
     const accepted = window.confirm(current.role === 'host'
-      ? 'Tutup sesi untuk kedua pemain?'
-      : 'Keluar dari sesi ini?');
+      ? 'Bubarkan room dan keluarkan kedua pemain?'
+      : 'Keluar dari room ini? Pembuat room tetap dapat mengundang pemain lain.');
     if (!accepted) return;
     await backend.rooms.leaveRoom({ code: current.code, uid: state.player.uid });
     clearCurrentRoom();
@@ -628,6 +691,22 @@ document.addEventListener('click', async (event) => {
   event.preventDefault();
   try { await runAction(element.dataset.action, element); }
   catch (error) { console.error(error); showToast(friendlyError(error), 'error'); }
+});
+
+document.addEventListener('change', async (event) => {
+  const select = event.target.closest('[data-lobby-setting="snakesladders-mode"]');
+  if (!select) return;
+  const current = state.currentRoom;
+  if (!current || current.role !== 'host') return;
+  select.disabled = true;
+  try {
+    await backend.rooms.setSnakesLaddersMode({ code: current.code, uid: state.player.uid, mode: select.value });
+    showToast(`Mode Ular Tangga diubah ke ${select.value === 'varied' ? 'Variatif' : 'Klasik'}.` , 'success');
+  } catch (error) {
+    showToast(friendlyError(error), 'error');
+  } finally {
+    if (select.isConnected) select.disabled = Boolean(current.room?.lobby?.ready?.host || current.room?.lobby?.ready?.guest);
+  }
 });
 
 createForm.addEventListener('submit', handleCreateSubmit);

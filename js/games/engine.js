@@ -1,6 +1,6 @@
-import { db, ref, get, set, update, remove, onValue, runTransaction, serverTimestamp } from '../firebase.js';
-import { getLocalCollection, saveLocalItem, putLocalMedia, getLocalMedia } from '../services/local-store.js';
-import { isTicTacToeWin, getConnectFourWin, getConnectFourDropIndex, nextMemoryTurn, isExactAnswerGuess, findForbiddenWord, hasMatchingImageDeck } from './logic.js';
+import { db, ref, get, set, update, remove, onValue, runTransaction, serverTimestamp } from '../firebase.js?v=0.52.4';
+import { getLocalCollection, saveLocalItem, putLocalMedia, getLocalMedia } from '../services/local-store.js?v=0.52.4';
+import { isTicTacToeWin, getConnectFourWin, getConnectFourDropIndex, nextMemoryTurn, isExactAnswerGuess, findForbiddenWord, hasMatchingImageDeck } from './logic.js?v=0.52.4';
 
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = (v='') => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,7 +217,7 @@ export function mountGame(root, context){
   }
   function playerName(uid){return Object.values(players).find(p=>p?.uid===uid)?.name||'Pemain';}
   function playerPill(uid){return `<span class="player-pill">${esc(playerName(uid))}</span>`;}
-  function topBar(sub='Permainan kecil untuk berdua'){const gameLabels={tictactoe:'TIGA SERANGKAI',lovequiz:'KUIS CINTA',thisorthat:'PILIH SALAH SATU',truthordare:'JUJUR ATAU TANTANGAN',memorycard:'KARTU MEMORI',connectfour:'EMPAT BERDERET',drawguess:'GAMBAR DAN TEBAK',tebakkata:'TEBAK KATA'};return `<div class="game-topbar"><div><span class="eyebrow">Diri. · ${gameLabels[gameId]||'PERMAINAN'}</span><h1>${esc(({tictactoe:'Tiga Serangkai',lovequiz:'Kuis Cinta',thisorthat:'Pilih Salah Satu',truthordare:'Jujur atau Tantangan',memorycard:'Kartu Memori',connectfour:'Empat Berderet',drawguess:'Gambar dan Tebak',tebakkata:'Tebak Kata'})[gameId])}</h1><p>${esc(sub)}</p></div><div class="game-top-actions"><span class="room-code-mini">${esc(code)}</span>${role==='host'?'<button class="button button-quiet" data-action="back-room">Kembali ke lobi</button>':'<span class="ready-chip">Menunggu pembuat ruang</span>'}</div></div>`;}
+  function topBar(sub='Permainan kecil untuk berdua'){const gameLabels={tictactoe:'TIGA SERANGKAI',lovequiz:'KUIS CINTA',thisorthat:'PILIH SALAH SATU',truthordare:'JUJUR ATAU TANTANGAN',memorycard:'KARTU MEMORI',connectfour:'EMPAT BERDERET',drawguess:'GAMBAR DAN TEBAK',tebakkata:'TEBAK KATA'};return `<div class="game-topbar"><div><span class="eyebrow">Diri. · ${gameLabels[gameId]||'PERMAINAN'}</span><h1>${esc(({tictactoe:'Tiga Serangkai',lovequiz:'Kuis Cinta',thisorthat:'Pilih Salah Satu',truthordare:'Jujur atau Tantangan',memorycard:'Kartu Memori',connectfour:'Empat Berderet',drawguess:'Gambar dan Tebak',tebakkata:'Tebak Kata'})[gameId])}</h1><p>${esc(sub)}</p></div><div class="game-top-actions"><span class="room-code-mini">${esc(code)}</span><button class="button button-quiet" data-action="back-room">Kembali ke lobi</button></div></div>`;}
   function renderSetup(){
     const s=state.settings||DEFAULTS[gameId], approved=state.approvals||{};
     let controls='';
@@ -248,7 +248,7 @@ export function mountGame(root, context){
     const status=finished?(state.winnerUid?`${esc(playerName(state.winnerUid))} menang!`:'Permainan berakhir seri'):`Giliran ${esc(playerName(state.turnUid))}`;
     return `${topBar('Susun empat keping secara berurutan, mendatar, tegak, atau diagonal.')}<section class="panel game-panel"><div class="game-status-line">${status}</div><div class="cf-board">${columns}</div><div class="score-line">${Object.entries(state.scores||{}).filter(([uid])=>uid!=='draw').map(([uid,n])=>`<span>${esc(playerName(uid))}: <b>${n}</b></span>`).join('')}<span>Seri: <b>${state.scores?.draw||0}</b></span></div><button class="button button-small button-quiet" data-action="toggle-cf-theme">${state.theme==='heart'?'Gunakan keping pastel':'Gunakan tema hati'}</button>${finished?renderRematch():''}</section>`;
   }
-  function renderRematch(){return `<div class="rematch-box"><p>Permainan ulang hanya dimulai setelah kalian berdua menyetujuinya.</p><div class="approval-grid"><span>Pembuat ${state.rematch?.host?'✓':'menunggu'}</span><span>Tamu ${state.rematch?.guest?'✓':'menunggu'}</span></div><button class="button button-primary" data-action="request-rematch">${state.rematch?.[role]?'Batalkan permainan ulang':'Setujui permainan ulang'}</button></div>`;}
+  function renderRematch(){return `<div class="rematch-box"><p>Permainan selesai. Kalian bisa kembali ke lobi untuk bermain lagi atau membubarkan room.</p><button class="button button-primary" data-action="finish-room">Kembali ke lobi</button></div>`;}
   function renderLove(){
     if(state.phase==='result') return `${topBar('Lihat seberapa baik kalian saling mengenal.')}<section class="panel game-panel"><h2>Kuis Cinta selesai ♡</h2>${state.settings.mode==='compat'?`<div class="big-score">${Math.round((state.matchPoints||0)/(state.results?.length||1)*100)}%</div><p>Persentase kecocokan: ${state.matchPoints||0} jawaban sama dari ${state.results?.length||0} pertanyaan.</p>`:`<p>Tebakan yang benar: ${state.matchPoints||0}</p><p>${state.results?.length||0} jawaban telah dibuka dalam dua giliran.</p>`}${(state.results||[]).map((result,index)=>`<div class="result-row"><strong>${index+1}. ${esc(result.question)}</strong><span>${esc(result.label||'Jawaban dibuka')}</span></div>`).join('')}${renderRematch()}</section>`;
     const question=state.questions?.[state.questionIndex]; if(!question)return `<section class="panel game-panel"><p>Menyiapkan pertanyaan…</p></section>`;
@@ -575,7 +575,8 @@ export function mountGame(root, context){
   async function handleAction(action,el){
     if(busy)return; busy=true;
     try{
-      if(action==='back-room'){if(role==='host'){await onBack();}else toast('Pembuat ruang akan mengembalikan sesi ke lobi.');return;}
+      if(action==='back-room'){await onBack?.();return;}
+      if(action==='finish-room'){await onBack?.({finished:true});return;}
       if(action==='approve-setup'){await updateState(s=>{s.approvals[role]=!s.approvals[role];});return;}
       if(action==='start-session'){await begin();return;}
       if(action==='share-custom'){await shareCustom();return;}
@@ -583,7 +584,7 @@ export function mountGame(root, context){
       if(action==='ttt-move')return await tttMove(Number(el.dataset.index));
       if(action==='cf-drop')return await cfDrop(Number(el.dataset.col));
       if(action==='toggle-cf-theme'){await updateState(s=>{s.theme=s.theme==='heart'?'pastel':'heart';});return;}
-      if(action==='request-rematch')return await rematch();
+      if(action==='request-rematch')return await onBack?.({finished:true});
       if(action==='quiz-answer')return await quizAnswer(Number(el.dataset.answer));
       if(action==='this-answer')return await thisAnswer(Number(el.dataset.answer));
       if(action==='next-question')return await nextQuestion();

@@ -1,12 +1,12 @@
-import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js';
-import { createAvatarCamera } from '../services/avatar-camera.js';
-import { createArcadeFeedback } from '../services/arcade-feedback.js';
+import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createAvatarCamera } from '../services/avatar-camera.js?v=0.52.4';
+import { createArcadeFeedback } from '../services/arcade-feedback.js?v=0.52.4';
 import {
   BOMB_STORM_DURATION_SECONDS, BOMB_STORM_FALL_GRACE_MS,
   createBombStormObject, getBombStormObjectY, processLandedObjects,
   getBombStormRemaining, determineBombStormWinner, nextBombStormSeed, clampPlayerX,
   smoothPlayerX, getBombStormEffectFrame
-} from './bomb-storm-logic.js';
+} from './bomb-storm-logic.js?v=0.52.4';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const DEFAULT_CHARACTERS = [
@@ -197,11 +197,9 @@ export function mountBombStorm(root, context) {
             <article><div class="bs-result-avatar" data-bs-result-avatar="host">👾</div><strong>${esc(names.host)}</strong><b data-bs-result-score="host">0</b><small>poin</small><span data-bs-result-lives="host">3 nyawa tersisa</span></article>
             <article><div class="bs-result-avatar" data-bs-result-avatar="guest">🧸</div><strong>${esc(names.guest)}</strong><b data-bs-result-score="guest">0</b><small>poin</small><span data-bs-result-lives="guest">3 nyawa tersisa</span></article>
           </div>
-          <div class="bs-rematch-status"><span data-bs-rematch="host">Belum memilih main lagi</span><span data-bs-rematch="guest">Belum memilih main lagi</span></div>
-          <div class="bs-result-actions"><button class="button button-primary" data-bs-action="rematch">Main lagi</button><button class="button button-secondary" data-bs-action="back">Kembali</button></div>
-          <p class="bs-note" data-bs-rematch-note>Kalian berdua perlu memilih Main lagi untuk memulai ronde baru.</p>
+          <div class="bs-result-actions"><button class="button button-primary" data-bs-action="finish">Kembali ke lobi</button></div>
         </section>
-        <section class="bs-error" data-bs-panel="error" hidden><h2>Bomb Storm belum bisa dibuka</h2><p data-bs-error></p><button class="button button-secondary" data-bs-action="back">Kembali</button></section>
+        <section class="bs-error" data-bs-panel="error" hidden><h2>Bomb Storm belum bisa dibuka</h2><p data-bs-error></p></section>
       </section>`;
     root.addEventListener('click', clickHandler);
     root.addEventListener('change', changeHandler);
@@ -720,7 +718,7 @@ export function mountBombStorm(root, context) {
     const action=event.target.closest('[data-bs-action]')?.dataset.bsAction;
     if(action==='back'){onBack?.();return;}
     if(action==='ready')void markReady();
-    if(action==='rematch')void requestRematch();
+    if(action==='finish'){onBack?.({finished:true});return;}
     if(action==='camera')void avatarCamera?.open();
     if(action==='gallery')root.querySelector('#bs-avatar-gallery')?.click();
     const character = event.target.closest('[data-bs-character]')?.dataset.bsCharacter;

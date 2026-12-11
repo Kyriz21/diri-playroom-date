@@ -9,11 +9,11 @@ test('One Tap tercantum aktif di katalog dan masuk ke alur lobby eksplisit', () 
   const app = read('../js/app.js');
   const roomService = read('../js/services/room-service.js');
   assert.match(constants, /id: 'arcade',[\s\S]{0,240}state: 'active'/);
-  assert.match(app, /EXPLICIT_LOBBY_GAMES = new Set\(\[[^\]]*'arcade'/);
-  assert.match(roomService, /EXPLICIT_LOBBY_GAMES = new Set\(\[[^\]]*'arcade'/);
+  assert.match(app, /needsExplicitLobby/);
+  assert.match(roomService, /needsExplicitLobby/);
   assert.match(app, /data-action="open-arcade-create"/);
   assert.match(app, /data-action="open-arcade-join"/);
-  assert.match(app, /import\('\.\/games\/arcade\.js\?v=0\.51\.9'\)/);
+  assert.match(app, /import\('\.\/games\/arcade\.js\?v=0\.52\.4'\)/);
   assert.match(app, /One Tap/);
   const landingStart = app.indexOf('data-game-card="arcade"');
   const landingCard = app.slice(landingStart, app.indexOf('</article>', landingStart));
@@ -35,7 +35,9 @@ test('One Tap memakai room dua pemain, presence, ready, dan mulai oleh host', ()
   assert.match(game, /data-ar-action="insert-coin"/);
   assert.match(game, /bothReady/);
   assert.match(roomRules.lobby.ready.$role['.write'], /presence/);
-  assert.match(roomRules.lobby.activeSession['.write'], /arcade/);
+  assert.match(roomRules.lobby.activeSession['.write'], /selections.*host/);
+  assert.match(roomRules.lobby.activeSession['.write'], /presence/);
+  assert.match(roomRules.lobby.activeSession['.validate'], /arcade/);
   assert.ok(rules.rules.roomGames.$roomCode.$sessionId.arcade);
 });
 

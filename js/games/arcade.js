@@ -1,6 +1,6 @@
-import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js';
-import { createAvatarCamera } from '../services/avatar-camera.js';
-import { createArcadeFeedback } from '../services/arcade-feedback.js';
+import { db, ref, get, set, update, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createAvatarCamera } from '../services/avatar-camera.js?v=0.52.4';
+import { createArcadeFeedback } from '../services/arcade-feedback.js?v=0.52.4';
 import {
   ARCADE_STAGES, ARCADE_AVATARS, ARCADE_STAGE_DURATION_MS,
   createArcadePlayer, createArcadeEntities, getArcadeEntityPosition,
@@ -205,7 +205,7 @@ export function mountArcade(root, context) {
     screen.innerHTML = `
       <section class="arcade-result-card"><div class="arcade-result-top"><span class="arcade-eyebrow">ONE TAP · HASIL AKHIR</span><div class="arcade-result-trophy">${winner.winner === 'draw' ? '🤝' : '🏆'}</div><h2>${winnerLabel}</h2><p>${resultDescription}</p></div>
         <div class="arcade-result-score-pair">${playerCard('host')}${playerCard('guest')}</div>
-        <div class="arcade-result-actions"><button class="button button-primary" data-ar-action="back-to-lobby" ${role === 'host' ? '' : 'disabled'}>Kembali ke lobi</button><span>${role === 'host' ? 'Kamu bisa memilih tantangan lagi atau permainan lain.' : 'Menunggu pembuat sesi kembali ke lobi…'}</span></div>
+        <div class="arcade-result-actions"><button class="button button-primary" data-ar-action="back-to-lobby">Kembali ke lobi</button><span>Kalian bisa memainkan One Tap lagi atau membubarkan room.</span></div>
       </section>`;
   }
 
@@ -613,7 +613,7 @@ export function mountArcade(root, context) {
     if (action === 'gallery') { if (!ownPlayer().ready) root.querySelector('[data-ar-gallery]')?.click(); return; }
     if (action === 'ready') { void setReady(); return; }
     if (action === 'insert-coin') { void startArcade(); return; }
-    if (action === 'back-to-lobby') { if (role === 'host') onBack?.(); return; }
+    if (action === 'back-to-lobby') { onBack?.({ finished: true }); return; }
   }
 
   function pointerDown(event) {

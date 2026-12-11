@@ -6,7 +6,7 @@ export const ROOM_STORAGE_KEY = 'diri-ldr-playroom-room-code';
 export const DISPLAY_NAME_STORAGE_KEY = 'diri-ldr-playroom-display-name';
 
 export const GAME_CATALOG = [
-  { id: 'drawtogether', number: '01', title: 'Gambar Bareng', subtitle: 'Satu instruksi, dua gambar', description: 'Gambar secara bersamaan dan lihat coretan pasangan secara langsung.', icon: '✎', state: 'active' },
+  { id: 'drawtogether', number: '01', title: 'Tebak Gambar', subtitle: 'Gambar dan tebak bergiliran', description: 'Gambar kata rahasia untuk pasanganmu, lalu tukar peran dan coba menebak gambar berikutnya.', icon: '✎', state: 'active' },
   { id: 'guesspartner', number: '02', title: 'Tebak Pasangan', subtitle: 'Seberapa kenal kalian?', description: 'Jawab pertanyaan tentang dirimu dan tebak jawaban pasangan.', icon: '♡', state: 'active' },
   { id: 'bombstorm', number: '03', title: 'Bomb Storm', subtitle: 'Hindari bom, kumpulkan hati', description: 'Gerakkan karakter dari selfie, hindari bom, dan kumpulkan hati bersama.', icon: '☄', state: 'active' },
   { id: 'balloonpop', number: '04', title: 'Balloon Pop', subtitle: 'Pecahkan balon, hindari bom', description: 'Ketuk balon warna-warni, incar balon bonus, dan hindari bom.', icon: '🎈', state: 'active' },
@@ -20,11 +20,12 @@ export const GAME_CATALOG = [
   { id: 'drawguess', number: '07', title: 'Gambar dan Tebak', subtitle: 'Gambar lalu tebak', description: 'Satu pemain menggambar, yang lain menebak kata.', icon: '✎', state: 'active' },
   { id: 'tebakkata', number: '08', title: 'Tebak Kata', subtitle: 'Berikan petunjuk', description: 'Bantu pasangan menemukan kata tanpa menyebut kata terlarang.', icon: 'Aa', state: 'active' },
   { id: 'photobooth', number: 'PB', title: 'Photobooth', subtitle: 'Simpan momen bersama', description: 'Buat strip foto sendiri atau bersama dengan bingkai dan filter.', icon: '▧', state: 'active' },
-  { id: 'lovematch', number: '09', title: 'Love Match', subtitle: 'Seberapa selaras kalian?', description: 'Jawab tes kepribadian singkat secara privat, lalu buka kecocokan bersama.', icon: '♡', state: 'active' },
-  { id: 'colormatch', number: '10', title: 'Color Match', subtitle: 'Uji ingatan warna', description: 'Ingat warna dan bangun kembali dengan slider RGB dalam mode Versus atau Duet.', icon: '◉', state: 'active' },
-  { id: 'iqduel', number: '11', title: 'IQ Duel', subtitle: 'Adu cepat berpikir', description: 'Pola, logika, deret, analogi, dan hitung cepat. Skor dibuka di akhir.', icon: '✦', state: 'active' },
-  { id: 'arcade', number: '12', title: 'One Tap', subtitle: 'Satu jalur · dua pemain', description: 'Terbang bersama pada satu jalur. Ketuk untuk melewati pipa dan kumpulkan skor masing-masing.', icon: '🪽', state: 'active' },
-  { id: 'typingrace', number: '14', title: 'Type Rush', subtitle: 'Balapan mengetik berdua', description: 'Ketik teks yang sama, kejar WPM tertinggi, dan jaga akurasi.', icon: '⌨', state: 'active' },
+  { id: 'lovematch', number: '07', title: 'Love Match', subtitle: 'Seberapa selaras kalian?', description: 'Jawab tes kepribadian singkat secara privat, lalu buka kecocokan bersama.', icon: '♡', state: 'active' },
+  { id: 'colormatch', number: '08', title: 'Color Match', subtitle: 'Uji ingatan warna', description: 'Ingat warna target yang sama, susun kembali dengan slider RGB, dan adu akurasi selama lima ronde.', icon: '◉', state: 'active' },
+  { id: 'iqduel', number: '09', title: 'IQ Duel', subtitle: 'Adu cepat berpikir', description: 'Pola, logika, deret, analogi, dan hitung cepat. Skor dibuka di akhir.', icon: '✦', state: 'active' },
+  { id: 'arcade', number: '05', title: 'One Tap', subtitle: 'Satu jalur · dua pemain', description: 'Terbang bersama pada satu jalur. Ketuk untuk melewati pipa dan kumpulkan skor masing-masing.', icon: '🪽', state: 'active' },
+  { id: 'snakesladders', number: '06', title: 'Ular Tangga', subtitle: 'Lempar dadu · capai 50', description: 'Bergiliran menuju kotak 50, naik tangga, hindari ular, dan selesaikan tantangan pasangan acak di setiap pendaratan.', icon: '🎲', state: 'active' },
+  { id: 'typingrace', number: '10', title: 'Type Rush', subtitle: 'Balapan mengetik berdua', description: 'Ketik teks yang sama, kejar WPM tertinggi, dan jaga akurasi.', icon: '⌨', state: 'active' },
   { id: 'bomberarena', number: '15', title: 'Bomber Arena', subtitle: 'Dinonaktifkan sementara', description: 'Mode ini diarsipkan sementara. Implementasi tetap disimpan untuk pengembangan berikutnya.', icon: '💣', state: 'archived' }
 ];
 

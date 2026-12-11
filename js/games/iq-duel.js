@@ -1,6 +1,6 @@
-import { db, ref, get, set, onValue, runTransaction } from '../firebase.js';
-import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js';
-import { IQ_QUESTIONS, selectIQQuestions, createRandomSeed, scoreIqAnswers } from './brain-game-logic.js';
+import { db, ref, get, set, onValue, runTransaction } from '../firebase.js?v=0.52.4';
+import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.4';
+import { IQ_QUESTIONS, selectIQQuestions, createRandomSeed, scoreIqAnswers } from './brain-game-logic.js?v=0.52.4';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 const ROUND_SECONDS = 30;
@@ -67,7 +67,7 @@ export function mountIQDuel(root, context) {
     const localResult = standalone;
     const rows = localResult ? ['host'] : ['host', 'guest'];
     const winner = localResult ? 'Latihan selesai!' : result.scores.host.correct === result.scores.guest.correct ? 'Hasil seri!' : result.scores.host.correct > result.scores.guest.correct ? `${names.host} menang!` : `${names.guest} menang!`;
-    return `<section class="bm-panel iq-result-panel"><span class="bm-tag">REKAPAN IQ DUEL</span><h2>${winner}</h2><p>${localResult ? 'Berikut ringkasan performa latihanmu.' : 'Semua jawaban sudah dibuka. Bandingkan pilihan, skor, dan pembahasan kalian.'} Hasil ini adalah permainan penalaran untuk hiburan, bukan pengukuran IQ klinis.</p><div class="iq-score-grid">${rows.map(r => `<article class="${r === 'host' ? 'is-pink' : 'is-blue'}"><small>${esc(names[r])}</small><strong>${result.scores[r].correct}/${result.scores[r].total}</strong><span>${result.scores[r].percentage}% benar</span></article>`).join('')}</div><section class="iq-category-review"><h3>Ringkasan per kategori</h3><div class="iq-category-player-grid">${rows.map(r => `<article><h4>${esc(names[r])}</h4>${categoryBreakdown(result.scores[r])}</article>`).join('')}</div></section><section class="iq-question-review"><h3>Ulasan setiap soal</h3><div class="iq-review-list">${result.questions.map((item, i) => `<article><header><strong>${i + 1}. ${esc(item.prompt)}</strong><span class="iq-category-tag">${esc(item.category)}</span></header>${item.visualGrid?.length ? `<div class="iq-review-matrix">${item.visualGrid.map(cell => `<span>${esc(cell)}</span>`).join('')}</div>` : item.visual?.length ? `<div class="iq-review-visual">${item.visual.map(cell => `<span>${esc(cell)}</span>`).join('')}</div>` : ''}<div class="iq-answer-comparison">${rows.map(r => { const correct = r === 'host' ? item.hostCorrect : item.guestCorrect; const chosen = r === 'host' ? item.hostAnswer : item.guestAnswer; return `<div><small>${esc(names[r])} · ${correct ? 'Benar' : 'Belum tepat'}</small><b class="${correct ? 'is-correct' : 'is-wrong'}">${esc(answerLabel(item, r === 'host' ? 'hostAnswer' : 'guestAnswer'))}</b></div>`; }).join('')}</div><p class="iq-correct-answer">Jawaban benar: <b>${esc(item.options[item.answer])}</b></p><small class="iq-explanation">${esc(item.explanation)}</small></article>`).join('')}</div></section><div class="bm-result-actions"><button class="button button-primary" data-iq-action="replay">${localResult ? 'Latihan lagi' : 'Kembali ke lobi'}</button><button class="button button-quiet" data-iq-action="back">Kembali</button></div></section>`;
+    return `<section class="bm-panel iq-result-panel"><span class="bm-tag">REKAPAN IQ DUEL</span><h2>${winner}</h2><p>${localResult ? 'Berikut ringkasan performa latihanmu.' : 'Semua jawaban sudah dibuka. Bandingkan pilihan, skor, dan pembahasan kalian.'} Hasil ini adalah permainan penalaran untuk hiburan, bukan pengukuran IQ klinis.</p><div class="iq-score-grid">${rows.map(r => `<article class="${r === 'host' ? 'is-pink' : 'is-blue'}"><small>${esc(names[r])}</small><strong>${result.scores[r].correct}/${result.scores[r].total}</strong><span>${result.scores[r].percentage}% benar</span></article>`).join('')}</div><section class="iq-category-review"><h3>Ringkasan per kategori</h3><div class="iq-category-player-grid">${rows.map(r => `<article><h4>${esc(names[r])}</h4>${categoryBreakdown(result.scores[r])}</article>`).join('')}</div></section><section class="iq-question-review"><h3>Ulasan setiap soal</h3><div class="iq-review-list">${result.questions.map((item, i) => `<article><header><strong>${i + 1}. ${esc(item.prompt)}</strong><span class="iq-category-tag">${esc(item.category)}</span></header>${item.visualGrid?.length ? `<div class="iq-review-matrix">${item.visualGrid.map(cell => `<span>${esc(cell)}</span>`).join('')}</div>` : item.visual?.length ? `<div class="iq-review-visual">${item.visual.map(cell => `<span>${esc(cell)}</span>`).join('')}</div>` : ''}<div class="iq-answer-comparison">${rows.map(r => { const correct = r === 'host' ? item.hostCorrect : item.guestCorrect; const chosen = r === 'host' ? item.hostAnswer : item.guestAnswer; return `<div><small>${esc(names[r])} · ${correct ? 'Benar' : 'Belum tepat'}</small><b class="${correct ? 'is-correct' : 'is-wrong'}">${esc(answerLabel(item, r === 'host' ? 'hostAnswer' : 'guestAnswer'))}</b></div>`; }).join('')}</div><p class="iq-correct-answer">Jawaban benar: <b>${esc(item.options[item.answer])}</b></p><small class="iq-explanation">${esc(item.explanation)}</small></article>`).join('')}</div></section><div class="bm-result-actions"><button class="button button-primary" data-iq-action="${localResult ? 'replay' : 'finish'}">${localResult ? 'Latihan lagi' : 'Kembali ke lobi'}</button></div></section>`;
   }
 
   function render() {
@@ -231,11 +231,12 @@ export function mountIQDuel(root, context) {
     }
     const action = button.dataset.iqAction;
     if (action === 'back') onBack?.();
+    if (action === 'finish') onBack?.({ finished: true });
     if (action === 'local-start') localStart();
     if (action === 'local-submit') localSubmit(false);
     if (action === 'start') void startRemote().catch(error => toast(`IQ Duel belum bisa dimulai: ${error.message}`, 'error'));
     if (action === 'submit') void submitRemote();
-    if (action === 'replay') { if (standalone) { local.phase = 'setup'; render(); } else onBack?.(); }
+    if (action === 'replay') { if (standalone) { local.phase = 'setup'; render(); } }
   }
 
   function changeHandler(event) {

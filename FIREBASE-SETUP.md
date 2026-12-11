@@ -1,4 +1,4 @@
-# Firebase setup — Diri. Playroom Date v0.14
+# Firebase setup — Diri. Playroom Date v0.52.7
 
 Project Firebase `diri-playroom-date` dan Web App sudah dibuat oleh pemilik project. Konfigurasi lengkap sudah disimpan di `js/firebase.js`; jangan menggantinya dengan konfigurasi project lama.
 
@@ -162,3 +162,25 @@ Bomber Arena tidak lagi tersedia untuk room baru. Rules khusus Bomber Arena teta
 
 ## One Tap v0.51.9 — elimination result rule
 The current `firebase-database.rules.json` allows only the room host to change the One Tap metadata to `result` when the timer expires or either player's lives reaches zero. Publish this updated Rules file before deploying/testing v0.51.9. This condition remains scoped to the active Arcade session and does not grant broad database writes.
+
+
+## 11. Firebase Rules v0.52.1 — Tebak Gambar bergiliran
+
+Build v0.52.1 mengubah Game 01 menjadi dua giliran menggambar dan menebak. Karena kata rahasia kini disimpan per UID di `privateRooms/{roomCode}/drawtogether/{sessionId}/{uid}/rounds/{turnKey}`, publikasikan ulang **seluruh** `firebase-database.rules.json` dari ZIP v0.52.1. Jangan menggabungkan hanya potongan `drawTogether` karena Rules lama dan node Photobooth/relay lainnya tetap dibutuhkan.
+
+Rules khusus Tebak Gambar: hanya pemilik UID yang dapat membaca kata rahasia; Host menyiapkan kata giliran pertama dan Guest menyiapkan kata giliran kedua; pemain yang menebak hanya dapat menyimpan tebakan yang cocok dengan kata privat yang dinormalisasi; hanya drawer pada giliran berjalan yang dapat mempublikasikan kata pada fase hasil; goresan hanya dapat ditulis oleh drawer aktif. Game ID internal tetap `drawtogether`, sedangkan nama tampilan menjadi `Tebak Gambar`.
+
+Setelah Publish, uji dengan dua Anonymous UID berbeda. Pastikan Guest tidak dapat membaca kata Host sebelum reveal, Host tidak dapat membaca kata Guest sebelum giliran kedua selesai, tebakan salah ditolak tanpa menyimpan data, dan jawaban benar dapat mengakhiri giliran. Rules v0.52.1 sudah diparsing sebagai JSON dan diuji statis, tetapi belum diuji menggunakan Firebase Emulator atau Firebase project produksi dari lingkungan build ini.
+
+## Rules v0.52.4 — post-game room lobby
+
+Build v0.52.4 menambahkan jalur `lobby/returnRequest` untuk permintaan Guest kembali ke lobi, `lobby/lastResult` untuk ringkasan sesi, dan izin reset Ready satu arah agar kedua pemain dapat kembali ke lobby dengan status siap yang bersih. Aturan juga mengizinkan Host menghapus payload `roomGames/{roomCode}` dan `privateRooms/{roomCode}` ketika memulai rematch atau membersihkan room setelah Guest keluar. Guest tidak dapat menghapus room atau menutup `activeSession`.
+
+Publikasikan seluruh file `firebase-database.rules.json` dari ZIP v0.52.4 sebelum menggunakan tombol Kembali ke lobi, Main ulang, atau Bubarkan room. Backup Rules aktif terlebih dahulu. Jangan menempelkan potongan saja. Rules telah diperiksa sebagai JSON dan diuji secara statis, tetapi belum diuji melalui Firebase Emulator maupun Firebase project produksi. Untuk verifikasi, gunakan dua Anonymous UID berbeda dan uji Host return, Guest return request, rematch, Host dissolve, serta Guest leave.
+
+Catatan versi: v0.52.4 dibuat dari source line v0.52.3. Rilis ini tidak mengintegrasikan hardening role-scoped dari eksperimen v0.53.0 sebelumnya; perubahan Rules pada rilis ini hanya yang diperlukan untuk lifecycle lobby pascapertandingan.
+
+## Ular Tangga (v0.52.7)
+Rules Ular Tangga memvalidasi papan 50 kotak, fase `playing|challenge|result`, dan pemenang yang harus berada di kotak 50. `snakeLadders/diceAnimation` hanya dapat dibuat Host untuk roll request aktif dan dihapus Host setelah hasil tersimpan. `snakeLadders/challengeAcks/{host|guest}` hanya dapat dibuat UID pemilik role untuk tantangan aktif; Host dapat menghapus ack ketika tantangan selesai atau dibersihkan. Semua timestamp memakai `serverTimestamp()`.
+
+Publikasikan seluruh `firebase-database.rules.json` v0.52.7 sebelum menguji Ular Tangga. Jangan hanya menambahkan potongan Rules. Baseline ini belum mengintegrasikan penuh hardening role-scoped Fase 2 v0.53.0 ke seluruh game; jangan menganggap update ini menyelesaikan migrasi keamanan seluruh game.

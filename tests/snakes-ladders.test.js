@@ -1,0 +1,237 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+  CLASSIC_BOARD, COUPLE_CHALLENGES, SNAKES_LADDERS_MODE,
+  SNAKES_LADDERS_BOARD_SIZE, buildDicePath, buildSnakesLaddersBoardCells,
+  createVariedBoard, getSnakesLaddersBoard, getSquareCoordinates,
+  hashBoardSeed, resolveSnakesLaddersMove, selectCoupleChallenge,
+  getSharedDiceFaceIndex
+} from '../js/games/snakes-ladders-logic.js';
+import { GAME_CATALOG } from '../js/constants.js';
+import { isSelectableGameId, needsExplicitLobby } from '../js/room-utils.js';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua aksi home', async () => {
+  const game = GAME_CATALOG.find(item => item.id === 'snakesladders');
+  assert.ok(game);
+  assert.equal(game.title, 'Ular Tangga');
+  assert.equal(isSelectableGameId('snakesladders'), true);
+  assert.equal(needsExplicitLobby('snakesladders'), true);
+  const app = await read('../js/app.js');
+  assert.match(app, /data-action="open-snake-create"/);
+  assert.match(app, /data-action="open-snake-join"/);
+  assert.match(app, /data-lobby-setting="snakesladders-mode"/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.7/);
+  assert.match(app, /CAPAI 50!/);
+});
+
+test('papan 50 kotak berzigzag 10x5 dari 1 kiri bawah sampai 50 kanan atas', () => {
+  assert.equal(SNAKES_LADDERS_BOARD_SIZE, 50);
+  const cells = buildSnakesLaddersBoardCells();
+  assert.equal(cells.length, 50);
+  assert.deepEqual(cells[0], { square: 41, row: 0, col: 0 });
+  assert.deepEqual(cells[9], { square: 50, row: 0, col: 9 });
+  assert.deepEqual(cells[40], { square: 1, row: 4, col: 0 });
+  assert.deepEqual(cells[49], { square: 10, row: 4, col: 9 });
+  assert.deepEqual(getSquareCoordinates(1), { row: 4, col: 0, x: 5, y: 45 });
+  assert.deepEqual(getSquareCoordinates(50), { row: 0, col: 9, x: 95, y: 5 });
+});
+
+test('mode Klasik menggunakan enam tangga dan enam ular pada papan 50 kotak', () => {
+  assert.equal(getSnakesLaddersBoard(SNAKES_LADDERS_MODE.CLASSIC, 1234), CLASSIC_BOARD);
+  assert.deepEqual(CLASSIC_BOARD.ladders.find(item => item.from === 31), { from: 31, to: 45 });
+  assert.deepEqual(CLASSIC_BOARD.snakes.find(item => item.from === 48), { from: 48, to: 38 });
+  assert.equal(CLASSIC_BOARD.ladders.length, 6);
+  assert.equal(CLASSIC_BOARD.snakes.length, 6);
+  assert.ok([...CLASSIC_BOARD.ladders, ...CLASSIC_BOARD.snakes].every(item => item.from <= 50 && item.to <= 50));
+});
+
+test('mode Variatif menghasilkan enam ular dan enam tangga deterministik per seed', () => {
+  const first = createVariedBoard(987654);
+  const second = createVariedBoard(987654);
+  assert.deepEqual(first, second);
+  assert.equal(first.ladders.length, 6);
+  assert.equal(first.snakes.length, 6);
+  const endpoints = [...first.ladders, ...first.snakes].flatMap(item => [item.from, item.to]);
+  assert.equal(new Set(endpoints).size, endpoints.length);
+  assert.ok(first.ladders.every(item => item.from >= 2 && item.to > item.from && item.to <= 49));
+  assert.ok(first.snakes.every(item => item.from > item.to && item.to >= 2 && item.from <= 49));
+  assert.notDeepEqual(first, getSnakesLaddersBoard(SNAKES_LADDERS_MODE.CLASSIC));
+});
+
+test('mode Variatif berubah untuk session seed baru dan memiliki board seed stabil', () => {
+  assert.notDeepEqual(createVariedBoard(100), createVariedBoard(101));
+  assert.equal(hashBoardSeed('session-alpha'), hashBoardSeed('session-alpha'));
+  assert.notEqual(hashBoardSeed('session-alpha'), hashBoardSeed('session-beta'));
+});
+
+test('dadu yang melebihi kotak 50 memantul kembali sebanyak kelebihan langkah', () => {
+  const move = resolveSnakesLaddersMove(48, 5, { ladders: [], snakes: [] });
+  assert.equal(move.rawDestination, 53);
+  assert.equal(move.bounced, true);
+  assert.equal(move.landedOn, 47);
+  assert.equal(move.destination, 47);
+  assert.deepEqual(move.path, [49, 50, 49, 48, 47]);
+  assert.equal(move.effect, 'bounce');
+  assert.equal(move.winner, false);
+});
+
+test('mencapai tepat kotak 50 menang, sementara melewati 50 tidak menang', () => {
+  assert.equal(resolveSnakesLaddersMove(44, 6, { ladders: [], snakes: [] }).winner, true);
+  assert.equal(resolveSnakesLaddersMove(45, 6, { ladders: [], snakes: [] }).destination, 49);
+  assert.equal(resolveSnakesLaddersMove(45, 6, { ladders: [], snakes: [] }).winner, false);
+});
+
+test('landing pada tangga atau ular menerapkan perpindahan khusus pada papan 50 kotak', () => {
+  const board = { ladders: [{ from: 8, to: 31 }], snakes: [{ from: 16, to: 6 }] };
+  const ladder = resolveSnakesLaddersMove(5, 3, board);
+  assert.equal(ladder.landedOn, 8);
+  assert.equal(ladder.destination, 31);
+  assert.equal(ladder.effect, 'ladder');
+  const snake = resolveSnakesLaddersMove(13, 3, board);
+  assert.equal(snake.landedOn, 16);
+  assert.equal(snake.destination, 6);
+  assert.equal(snake.effect, 'snake');
+});
+
+test('lemparan enam memberi giliran tambahan kecuali saat menang', () => {
+  assert.equal(resolveSnakesLaddersMove(10, 6, { ladders: [], snakes: [] }).bonusTurn, true);
+  assert.equal(resolveSnakesLaddersMove(44, 6, { ladders: [], snakes: [] }).bonusTurn, false);
+});
+
+test('bank tantangan pasangan memiliki prompt unik dan variasi kategori', () => {
+  assert.ok(COUPLE_CHALLENGES.length >= 40);
+  assert.equal(new Set(COUPLE_CHALLENGES.map(item => item.id)).size, COUPLE_CHALLENGES.length);
+  assert.equal(new Set(COUPLE_CHALLENGES.map(item => item.prompt)).size, COUPLE_CHALLENGES.length);
+  assert.ok(new Set(COUPLE_CHALLENGES.map(item => item.category)).size >= 7);
+  assert.ok(COUPLE_CHALLENGES.every(item => item.id && item.category && item.prompt.length > 10));
+});
+
+test('tantangan dipilih acak dan tidak mengulang tantangan yang baru saja muncul', () => {
+  const first = selectCoupleChallenge('', () => 0.1);
+  const next = selectCoupleChallenge(first.id, () => 0.1);
+  assert.ok(first.id);
+  assert.notEqual(first.id, next.id);
+  assert.equal(selectCoupleChallenge('', () => 0).id, COUPLE_CHALLENGES[0].id);
+  assert.equal(selectCoupleChallenge('', () => 0.999999).id, COUPLE_CHALLENGES.at(-1).id);
+});
+
+test('animasi dadu memakai frame deterministik yang sama untuk request dan waktu server yang sama', () => {
+  const frameA = getSharedDiceFaceIndex('roll-session-123', 340, 85);
+  const frameB = getSharedDiceFaceIndex('roll-session-123', 340, 85);
+  const otherRequest = getSharedDiceFaceIndex('roll-session-456', 340, 85);
+  assert.equal(frameA, frameB);
+  assert.ok(frameA >= 0 && frameA <= 5);
+  assert.ok(otherRequest >= 0 && otherRequest <= 5);
+});
+
+test('room menyimpan mode pilihan Host dan mengirimkannya pada activeSession', async () => {
+  const service = await read('../js/services/room-service.js');
+  assert.match(service, /gameSettings: \{ snakesLadders: \{ mode: 'classic' \} \}/);
+  assert.match(service, /export async function setSnakesLaddersMode/);
+  assert.match(service, /lobby\/gameSettings\/snakesLadders\/mode/);
+  assert.match(service, /settings: \{ mode: room\.lobby\?\.gameSettings\?\.snakesLadders\?\.mode/);
+  const app = await read('../js/app.js');
+  assert.match(app, /Klasik · susunan tetap/);
+  assert.match(app, /Variatif · susunan acak/);
+});
+
+test('Firebase Rules mengikat mode, metadata 50 kotak, animasi dadu bersama, dan tantangan per pemain', async () => {
+  const rules = JSON.parse(await read('../firebase-database.rules.json'));
+  const modeRule = rules.rules.rooms.$roomCode.lobby.gameSettings.snakesLadders.mode;
+  assert.match(modeRule['.write'], /host.*auth\.uid/);
+  assert.match(modeRule['.validate'], /classic\|varied/);
+  const snakeRules = rules.rules.roomGames.$roomCode.$sessionId.snakeLadders;
+  assert.match(snakeRules.meta['.write'], /host.*auth\.uid/);
+  assert.match(snakeRules.meta['.validate'], /phase.*playing.*challenge.*result/);
+  assert.match(snakeRules.meta['.validate'], /positions.*val\(\) <= 50/);
+  assert.match(snakeRules.meta['.validate'], /activeChallenge/);
+  assert.match(snakeRules.diceAnimation['.write'], /currentTurn/);
+  assert.match(snakeRules.diceAnimation['.write'], /rollRequests/);
+  assert.match(snakeRules.challengeAcks.$role['.write'], /activeChallenge/);
+  assert.match(snakeRules.challengeAcks.$role['.write'], /host.*auth\.uid/);
+  assert.match(snakeRules.challengeAcks.$role['.validate'], /challengeId/);
+  const rollWrite = snakeRules.rollRequests.$role['.write'];
+  assert.match(rollWrite, /currentTurn/);
+  assert.match(rollWrite, /!data\.exists\(\)/);
+  assert.match(rollWrite, /!newData\.exists\(\)/);
+  assert.match(snakeRules.rollRequests.$role['.validate'], /requestId/);
+});
+
+test('Ular Tangga memiliki hasil, tantangan setiap pendaratan, animasi dadu bersama, dan kembali ke lobby', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  assert.match(game, /meta\.phase === 'result'/);
+  assert.match(game, /data-sl-action="finish"/);
+  assert.match(game, /onBack\?\.\(\{ finished: true \}\)/);
+  assert.match(game, /selectCoupleChallenge\(refreshed\.lastChallengeId/);
+  assert.match(game, /phase: winner \? 'result' : 'challenge'/);
+  assert.match(game, /next\.activeChallenge = \{/);
+  assert.match(game, /data-sl-action="ack-challenge"/);
+  assert.match(game, /challengeAckRef\('host'\)/);
+  assert.match(game, /challengeAckRef\('guest'\)/);
+  assert.match(game, /onValue\(diceAnimationRef, handleDiceAnimation/);
+  assert.match(game, /getSharedDiceFaceIndex/);
+  assert.match(game, /roomGames\/\$\{code\}\/\$\{session\.sessionId\}\/snakeLadders/);
+});
+
+test('Variatif menghasilkan papan valid pada sepuluh ribu seed tanpa endpoint duplikat', () => {
+  for (let seed = 1; seed <= 10_000; seed += 1) {
+    const generated = createVariedBoard(seed);
+    assert.equal(generated.ladders.length, 6, `jumlah tangga seed ${seed}`);
+    assert.equal(generated.snakes.length, 6, `jumlah ular seed ${seed}`);
+    const endpoints = [...generated.ladders, ...generated.snakes].flatMap(item => [item.from, item.to]);
+    assert.equal(new Set(endpoints).size, endpoints.length, `endpoint duplikat seed ${seed}`);
+    assert.ok(generated.ladders.every(item => item.from >= 2 && item.from < item.to && item.to <= 49));
+    assert.ok(generated.snakes.every(item => item.to >= 2 && item.to < item.from && item.from <= 49));
+  }
+});
+
+test('Ular Tangga menggunakan server timestamps pada meta, animasi dadu, dan permintaan', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  assert.match(game, /onValue, serverTimestamp/);
+  assert.match(game, /startedAt: serverTimestamp\(\)/);
+  assert.match(game, /updatedAt: serverTimestamp\(\)/);
+  assert.match(game, /at: serverTimestamp\(\)/);
+  assert.match(game, /requestedAt: serverTimestamp\(\)/);
+  assert.match(game, /acknowledgedAt: serverTimestamp\(\)/);
+});
+
+test('Firebase Rules hanya mengizinkan result jika pemenang mencapai kotak 50', async () => {
+  const rules = JSON.parse(await read('../firebase-database.rules.json'));
+  const validate = rules.rules.roomGames.$roomCode.$sessionId.snakeLadders.meta['.validate'];
+  assert.match(validate, /phase.*result.*winner/);
+  assert.match(validate, /winner.*host.*positions.*host.*50/);
+  assert.match(validate, /winner.*guest.*positions.*guest.*50/);
+});
+
+test('Host membersihkan roll request lama setelah meta berhasil tersimpan agar giliran tidak terkunci', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  assert.match(game, /latest\.lastRoll\?\.requestId === request\.requestId[\s\S]*?await remove\(requestRef\(requestRole\)\)/);
+  assert.match(game, /function handleRequest\(requestRole, snapshot\)[\s\S]*?void processRollRequest\(requestRole, snapshot\.val\(\)\)/);
+  assert.match(game, /try \{ await remove\(requestRef\(requestRole\)\); \} catch/);
+});
+
+
+test('animasi dadu dibagikan ke Host dan Guest melalui snapshot yang sama dan jam server', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  assert.match(game, /onValue\(diceAnimationRef, handleDiceAnimation/);
+  assert.match(game, /function handleDiceAnimation\(snapshot\)/);
+  assert.match(game, /function startDiceFaceAnimation\(\)/);
+  assert.match(game, /diceFaceFor\(diceAnimation\)/);
+  assert.match(game, /getSharedDiceFaceIndex\(animation\.requestId, elapsed, DICE_FRAME_MS\)/);
+  assert.match(game, /Kedua pemain melihat kocokan yang sama/);
+  assert.match(game, /await wait\(Math\.max\(0, DICE_ANIMATION_MS - elapsed\)\)/);
+});
+
+test('setiap pendaratan non-final menerbitkan tantangan untuk pemain yang bergerak dan mengunci giliran', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  assert.match(game, /const challenge = winner \? null : selectCoupleChallenge\(refreshed\.lastChallengeId, secureRandomUnit\)/);
+  assert.match(game, /phase: winner \? 'result' : 'challenge'/);
+  assert.match(game, /role: requestRole,\s*square: move\.destination/);
+  assert.match(game, /category: challenge\.category, prompt: challenge\.prompt/);
+  assert.match(game, /const canAcknowledge = role === challenge\.role \|\| assignedAck/);
+  assert.match(game, /hostAck\?\.challengeId !== challenge\.id \|\| guestAck\?\.challengeId !== challenge\.id/);
+  assert.match(game, /phase: 'playing', currentTurn: latest\.nextTurn/);
+});

@@ -77,24 +77,24 @@ test('Love Match, Color Match, IQ Duel, and Arcade use an explicit player lobby;
   const app = await readFile(new URL('js/app.js', root), 'utf8');
   const rooms = await readFile(new URL('js/services/room-service.js', root), 'utf8');
   const utils = await readFile(new URL('js/room-utils.js', root), 'utf8');
-  assert.match(app, /EXPLICIT_LOBBY_GAMES = new Set\(\['lovematch', 'colormatch', 'iqduel', 'arcade', 'typingrace'\]\)/);
+  assert.match(app, /needsExplicitLobby/);
   assert.match(app, /data-action="toggle-room-ready"/);
   assert.match(app, /data-action="start-room-game"/);
   assert.match(app, /room\.presence\?\.host\?\.connected === true/);
   assert.match(app, /room\.presence\?\.guest\?\.connected === true/);
   assert.match(app, /!needsExplicitLobby\(room\.lobby\?\.selections\?\.host\)/);
-  assert.match(rooms, /ready: \{ host: !needsExplicitLobby\(gameId\), guest: false \}/);
-  assert.match(rooms, /'lobby\/ready\/guest': !needsExplicitLobby/);
+  assert.match(rooms, /ready: \{ host: false, guest: false \}/);
+  assert.match(rooms, /'lobby\/ready\/guest': false/);
   assert.match(rooms, /Kedua perangkat harus online di lobi/);
   assert.match(rooms, /Kedua perangkat harus tetap online/);
-  assert.match(rooms, /const explicitLobby = needsExplicitLobby/);
+  assert.match(rooms, /needsExplicitLobby\(hostSelection\)/);
   assert.match(utils, /export function isSelectableGameId/);
   assert.match(utils, /isSelectableGameId\(selected\)/);
 });
 
 test('home menyediakan preview visual untuk seluruh mini-game unggulan yang sebelumnya hanya berupa copy', async () => {
   const app = await readFile(new URL('js/app.js', root), 'utf8');
-  for (const preview of ['draw-home-preview', 'guess-home-preview', 'bomb-home-preview', 'balloon-home-preview']) {
+  for (const preview of ['draw-guess-home-preview', 'guess-home-preview', 'bomb-home-preview', 'balloon-home-preview']) {
     assert.ok(app.includes(preview), `preview ${preview} harus tersedia di home`);
   }
   assert.match(app, /arcade-preview-screen/);

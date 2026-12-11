@@ -346,7 +346,7 @@ test('Elemental Duo diarsipkan dari menu tetapi konsep dan implementasinya tetap
   assert.doesNotMatch(app, /data-action=\"open-elemental-create\"/);
   assert.doesNotMatch(app, /data-action=\"open-elemental-join\"/);
   assert.match(app, /mountElementalDuo/);
-  assert.match(app, /elementalduo: 'Elemental Duo'/);
+  assert.match(app, /GAME_LABELS\[session\.gameId\] \|\| 'Photobooth'/);
   assert.match(index, /elemental-duo\.css/);
 });
 
@@ -491,8 +491,8 @@ test('Elemental Duo memiliki mode potret dan layar penuh yang meminta orientasi 
   assert.match(css, /ed-touch-controls\{position:absolute/);
   assert.match(css, /ed-game-panel\.ed-fullpage-fallback\{position:fixed;inset:0\}/);
   assert.match(index, /elemental-duo\.css\?v=0\.44\.0/);
-  assert.match(app, /elemental-duo\.js\?v=0\.44\.0/);
-  assert.match(index, /app\.js\?v=0\.52\.0/);
+  assert.match(app, /elemental-duo\.js\?v=0\.52\.4/);
+  assert.match(index, /app\.js\?v=0\.52\.7/);
 });
 
 

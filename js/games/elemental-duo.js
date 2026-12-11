@@ -262,7 +262,7 @@ export function mountElementalDuo(root, context) {
           <div class="ed-bottom-tip"><b>Petunjuk level</b><span data-ed-mechanic>Perhatikan kemampuan masing-masing karakter.</span></div>
         </section>
         <section class="ed-panel ed-finish-panel" data-ed-view="finish" hidden>
-          <div class="ed-finish-emblem">✧</div><span class="ed-section-kicker">PETUALANGAN SELESAI</span><h2>Kalian menyatukan<br><em>lima dunia.</em></h2><p>50 level telah ditaklukkan. Jantung Lima Dunia kembali bercahaya berkat kerja sama Bara dan Nira.</p><p class="ed-finish-final-line" data-ed-finish-final-line></p><div class="ed-finish-stats"><div><strong data-ed-finish-stars>0</strong><small>BINTANG · MAKS. 150</small></div><div><strong data-ed-finish-shards>0</strong><small>PERMATA · MAKS. 100</small></div><div><strong>50</strong><small>LEVEL SELESAI</small></div></div><button class="ed-primary-button" type="button" data-ed-action="back">Kembali ke ruang <span>♡</span></button></section>
+          <div class="ed-finish-emblem">✧</div><span class="ed-section-kicker">PETUALANGAN SELESAI</span><h2>Kalian menyatukan<br><em>lima dunia.</em></h2><p>50 level telah ditaklukkan. Jantung Lima Dunia kembali bercahaya berkat kerja sama Bara dan Nira.</p><p class="ed-finish-final-line" data-ed-finish-final-line></p><div class="ed-finish-stats"><div><strong data-ed-finish-stars>0</strong><small>BINTANG · MAKS. 150</small></div><div><strong data-ed-finish-shards>0</strong><small>PERMATA · MAKS. 100</small></div><div><strong>50</strong><small>LEVEL SELESAI</small></div></div><button class="ed-primary-button" type="button" data-ed-action="finish">Kembali ke lobi <span>♡</span></button></section>
         <footer class="ed-footer"><span>ELEMENTAL DUO · PETUALANGAN ORISINAL DIRI</span><span>50 LEVEL · 5 DUNIA · 2 PEMAIN</span></footer>
       </section>`;
     gamePanel = root.querySelector('.ed-game-panel');
@@ -498,6 +498,7 @@ export function mountElementalDuo(root, context) {
       }
     }
     if (action === 'back') { await enterPortraitMode(); onBack?.(); }
+    if (action === 'finish') { await enterPortraitMode(); onBack?.({ finished: true }); }
   }
 
   function updateInteractControl(level) {

@@ -11,9 +11,10 @@ import {
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 
  test('bank contains varied and unique Indonesian prompts', () => {
-  assert.ok(GUESS_PARTNER_PROMPTS.length >= 30);
+  assert.equal(GUESS_PARTNER_PROMPTS.length, 120);
   assert.equal(new Set(GUESS_PARTNER_PROMPTS.map(item => item.prompt)).size, GUESS_PARTNER_PROMPTS.length);
-  assert.ok(GUESS_PARTNER_PROMPTS.every(item => item.category && item.prompt.length > 10));
+  assert.ok(GUESS_PARTNER_PROMPTS.every(item => item.category && item.prompt.length > 10 && item.prompt.length <= 140));
+  assert.equal(new Set(GUESS_PARTNER_PROMPTS.map(item => item.category)).size, 12);
 });
 
 test('answerer role alternates for all six rounds', () => {
@@ -26,6 +27,34 @@ test('prompt selection avoids repeating the previous prompt when possible', () =
   const first = GUESS_PARTNER_PROMPTS[0];
   const next = choosePrompt(first.prompt, () => 0);
   assert.notEqual(next.prompt, first.prompt);
+});
+
+test('each six-round match uses six different prompts and prefers different categories', () => {
+  const usedPrompts = [];
+  const matchHistory = [];
+  const selected = [];
+  for (let round = 0; round < TOTAL_ROUNDS; round += 1) {
+    const prompt = choosePrompt({ usedPrompts, matchHistory }, () => 0);
+    selected.push(prompt);
+    usedPrompts.push(prompt.prompt);
+    matchHistory.push(prompt);
+  }
+  assert.equal(new Set(selected.map(item => item.prompt)).size, TOTAL_ROUNDS);
+  assert.equal(new Set(selected.map(item => item.category)).size, TOTAL_ROUNDS);
+});
+
+test('rematch avoids all prompts previously used in the same room session', () => {
+  const usedPrompts = GUESS_PARTNER_PROMPTS.slice(0, TOTAL_ROUNDS).map(item => item.prompt);
+  const next = choosePrompt({ usedPrompts, matchHistory: [] }, () => 0);
+  assert.equal(usedPrompts.includes(next.prompt), false);
+});
+
+test('prompt bank recycles only after exhaustion and avoids immediate duplicate', () => {
+  const usedPrompts = GUESS_PARTNER_PROMPTS.map(item => item.prompt);
+  const lastPrompt = usedPrompts.at(-1);
+  const next = choosePrompt({ usedPrompts, matchHistory: [] }, () => 0);
+  assert.notEqual(next.prompt, lastPrompt);
+  assert.ok(GUESS_PARTNER_PROMPTS.some(item => item.prompt === next.prompt));
 });
 
 test('player text is trimmed, whitespace-normalized and length-limited', () => {
@@ -132,7 +161,18 @@ test('game is registered, exposed on the landing page and routed to its module',
   assert.match(constants, /id: 'guesspartner'.*Tebak Pasangan/);
   assert.match(app, /data-action="open-guess-create"/);
   assert.match(app, /data-action="open-guess-join"/);
-  assert.match(app, /guess-partner\.js\?v=0\.23\.0/);
+  assert.match(app, /guess-partner\.js\?v=0\.52\.4/);
+});
+
+test('game selection avoids prompts used across the current room session and rotates categories per match', () => {
+  const game = read('../js/games/guess-partner.js');
+  const logic = read('../js/games/guess-partner-logic.js');
+  assert.match(game, /function promptSelectionHistory\(matchKey = null, lastPrompt = ''\)/);
+  assert.match(game, /usedPrompts: rounds\.map\(item => item\.prompt\)/);
+  assert.match(game, /choosePrompt\(promptSelectionHistory\(meta\.matchKey, meta\.prompt\)\)/);
+  assert.match(game, /choosePrompt\(promptSelectionHistory\(null, meta\.prompt\)\)/);
+  assert.match(logic, /categoriesUsedThisMatch/);
+  assert.match(logic, /If every prompt has been used in this room/);
 });
 
 test('guess partner answers are written to privateRooms, not public game data', () => {

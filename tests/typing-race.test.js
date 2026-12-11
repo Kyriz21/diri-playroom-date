@@ -100,16 +100,18 @@ test('Type Rush is registered as an active two-player game and has only create/j
   const rules = JSON.parse(rulesText);
   const cards = app.slice(app.indexOf('data-game-card="typingrace"'));
   assert.match(constants, /id: 'typingrace',[\s\S]{0,220}state: 'active'/);
-  assert.match(app, /EXPLICIT_LOBBY_GAMES = new Set\([^\]]*'typingrace'/);
-  assert.match(roomService, /EXPLICIT_LOBBY_GAMES = new Set\([^\]]*'typingrace'/);
+  assert.match(app, /needsExplicitLobby/);
+  assert.match(roomService, /needsExplicitLobby/);
   assert.match(app, /open-type-create/);
   assert.match(app, /open-type-join/);
-  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.52\.0'/);
+  assert.match(app, /import\('\.\/games\/typing-race\.js\?v=0\.52\.4'/);
   assert.equal((cards.match(/data-action="open-type-(?:create|join)"/g) || []).length, 2);
   assert.match(rules.rules.rooms.$roomCode.lobby.selections.$role['.validate'], /typingrace/);
-  assert.match(rules.rules.rooms.$roomCode.lobby.ready.$role['.write'], /typingrace/);
+  assert.match(rules.rules.rooms.$roomCode.lobby.ready.$role['.write'], /presence/);
+  assert.match(rules.rules.rooms.$roomCode.lobby.ready.$role['.write'], /newData\.val\(\) === false/);
   assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.validate'], /typingrace/);
-  assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.write'], /typingrace/);
+  assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.write'], /selections.*host/);
+  assert.match(rules.rules.rooms.$roomCode.lobby.activeSession['.write'], /presence/);
   assert.match(html, /typing-race\.css\?v=0\.52\.0/);
 });
 
