@@ -17,8 +17,9 @@ Tebak Pasangan adalah permainan dua orang selama enam ronde. Pada setiap ronde, 
 
 - 6 ronde per pertandingan.
 - 60 detik per ronde.
-- 40 pertanyaan bawaan berbahasa Indonesia.
-- Pertanyaan yang sama tidak dipilih dua kali berturut-turut bila tersedia pertanyaan lain.
+- 120 pertanyaan bawaan berbahasa Indonesia dalam 12 kategori: Kebiasaan, Favorit, Romantis, Tentang Kita, Kepribadian, Komunikasi, Impian & Masa Depan, Kenangan, Hiburan, Perjalanan, Keseharian, dan Random & Seru.
+- Dalam satu pertandingan enam ronde, sistem menghindari pertanyaan berulang dan mengutamakan kategori yang belum dipakai pada pertandingan tersebut.
+- Prompt yang pernah dipakai pada pertandingan sebelumnya dalam room yang sama juga dihindari saat rematch. Bank akan dipakai ulang setelah seluruh prompt tersedia habis; sistem tetap menghindari pengulangan langsung jika ada alternatif.
 - Peran menjawab/menebak bergantian setiap ronde.
 - Jawaban dan tebakan maksimal 140 karakter.
 - Penilaian berjalan otomatis berdasarkan kecocokan kata kunci setelah jawaban dibuka. Kata pengisi umum seperti aku, yang, dan, mau, serta ingin diabaikan agar tidak menghasilkan kecocokan palsu.
@@ -37,9 +38,13 @@ Jawaban privat berada di:
 
 Isi privat berupa teks jawaban/tebakan, waktu kirim, dan jenis (`answer` atau `guess`). Aturan Realtime Database hanya memperbolehkan pemilik UID membaca datanya sebelum reveal. Kedua peserta dapat membacanya setelah fase `reveal`, `round-result`, atau `result-game`.
 
+## Variasi pertanyaan
+
+Bank berisi 120 prompt orisinal yang dibagi ke dalam 12 kategori. Setiap pertandingan tetap terdiri dari enam ronde agar durasi permainan tidak terlalu panjang. Pemilihan kategori diprioritaskan agar enam ronde dalam satu pertandingan tidak terkumpul pada satu tema. Riwayat prompt disimpan melalui node `rounds` pada sesi room, sehingga rematch memilih prompt yang belum dipakai selama bank masih memiliki pilihan. Tidak ada perubahan struktur Firebase Rules untuk ekspansi bank ini.
+
 ## Firebase Rules
 
-Rules versi v0.14 pada `firebase-database.rules.json` wajib dipublikasikan ke Firebase Console → Realtime Database → Rules sebelum permainan digunakan. Rules ini menambahkan ID game `guesspartner`, validasi jawaban privat, validasi status, rating, lanjut ronde, dan rematch. Jangan mengganti Rules dengan akses publik.
+Tidak ada perubahan Firebase Rules pada ekspansi bank pertanyaan ini. Gunakan Rules yang sudah aktif pada build yang menjadi baseline. Jangan mengganti Rules dengan akses publik.
 
 ## Pengujian dua perangkat
 

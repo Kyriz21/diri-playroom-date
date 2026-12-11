@@ -1,4 +1,68 @@
+## v0.52.7 — Ular Tangga 50 Kotak, Tantangan Pasangan & Dadu Bersama
+- Mengubah papan Ular Tangga dari 100 kotak menjadi 50 kotak dengan grid zig-zag 10×5 dan pantulan tepat setelah kotak 50.
+- Mengubah papan Klasik menjadi 6 tangga/6 ular dan papan Variatif menjadi 6 tangga/6 ular deterministik per session seed.
+- Menambahkan bank 40 tantangan pasangan dalam 9 kategori; setiap pendaratan memilih tantangan acak dan menghindari pengulangan langsung.
+- Tantangan diberikan kepada pemain yang mendarat; pemain tersebut menyelesaikan tantangan dan pasangannya mengonfirmasi. Kedua konfirmasi membuka giliran berikutnya.
+- Menambahkan `diceAnimation` bersama: kedua perangkat menampilkan urutan muka dadu deterministik berdasarkan request ID dan server time sebelum Host menyimpan hasil lemparan.
+- Memperbarui Firebase Rules untuk posisi/hasil maksimum 50, fase `challenge`, `diceAnimation` Host-only, serta `challengeAcks` per UID.
+- Automated regression suite: 336/336 lulus; generator Variatif diuji pada 10.000 seed.
+- Firebase Rules Emulator dan dua perangkat fisik belum diuji.
+
 # Changelog
+
+## v0.52.6 — Ular Tangga (Klasik & Variatif)
+- Menambahkan game Ular Tangga dua pemain ke homepage dan alur room eksplisit.
+- Menambahkan papan 10×10 dan dua mode: Klasik (11 tangga/10 ular tetap) serta Variatif (8 tangga/8 ular deterministik berdasarkan session seed).
+- Aturan overshoot: jika dadu melewati 100, bidak memantul kembali sebanyak kelebihan langkah; harus tepat mendarat di 100 untuk menang.
+- Lemparan 6 memberi giliran tambahan. Host memproses permintaan dadu dan memperbarui state papan; pemain hanya dapat meminta dadu pada gilirannya.
+- Menambahkan riwayat langkah, jalur animasi, hasil pertandingan, dan transisi kembali ke post-game room lobby.
+- Memakai `serverTimestamp()` untuk metadata dan permintaan dadu agar validasi waktu Rules tidak bergantung pada offset klien yang sedikit berbeda.
+- Memperketat validasi meta: fase `playing` tidak boleh memiliki pemenang atau posisi 100; fase `result` harus mencantumkan pemenang yang berada di kotak 100.
+- Firebase Rules berubah. Publish seluruh Rules v0.52.6 sebelum menguji Ular Tangga; gunakan room baru.
+- `npm test`: 333/333 lulus; 40 file JavaScript lolos pemeriksaan sintaks; generator Variatif stress-tested pada 10.000 seed.
+- Firebase Emulator, Firebase project produksi, dan dua perangkat fisik belum diuji.
+
+## v0.52.5 — Color Match Versus-only
+- Menghapus pilihan mode Duet dari pengaturan multiplayer Color Match. Sesi baru selalu menggunakan Versus: kedua pemain melihat target RGB yang sama dan menebak secara mandiri.
+- Setup Color Match kini hanya menampilkan ringkasan aturan Versus dan pilihan kesulitan.
+- Room lama yang masih berada pada fase setup dengan `mode: duet` dimigrasikan ke Versus oleh Host. Sesi Duet yang sudah berjalan tetap dapat diselesaikan sebagai kompatibilitas sementara.
+- Latihan mandiri tetap tersedia.
+- Firebase Rules dan struktur database tidak berubah; Publish ulang Rules tidak diperlukan jika v0.52.4 sudah aktif.
+- `npm test`: 317/317 lulus; seluruh JavaScript lolos `node --check`.
+
+## v0.52.4 — Post-game room lobby untuk seluruh game
+
+- Menyatukan alur akhir game: layar hasil menyediakan **Kembali ke lobi**, lalu kedua pemain kembali ke lobby room yang sama.
+- Lobby pascapertandingan menampilkan ringkasan sesi, kesiapan main ulang, tombol **Main ulang** (Host setelah kedua pemain Ready), serta **Bubarkan room** untuk Host atau **Keluar room** untuk Guest.
+- Guest tidak menghapus room bersama. Guest mengirim `lobby/returnRequest`; Host yang memproses dan mengosongkan `lobby/activeSession`.
+- `returnToLobby()` mengubah room ke keadaan lobby dan mempertahankan payload hasil. Host membersihkan payload lama sebelum rematch, ketika Guest meninggalkan lobby, atau saat room dibubarkan; ini mencegah race yang dapat menghapus data sesi baru.
+- Menambahkan izin Rules khusus untuk return request Guest, ringkasan hasil Host, reset Ready lawan hanya ke `false`, dan penghapusan `roomGames/{roomCode}`/`privateRooms/{roomCode}` hanya oleh Host.
+- Semua game selectable diwajibkan melewati lobby eksplisit; sesi baru hanya dimulai setelah kedua pemain online dan Ready.
+- Menambahkan 11 regression tests untuk lobby pascapertandingan, akses Host/Guest, cleanup, dan tombol hasil. Test suite: 314/314 lulus.
+- Firebase Rules berubah. Publikasikan seluruh `firebase-database.rules.json` v0.52.4 sebelum deployment; jangan hanya menempelkan potongan Rules.
+- Pengujian Firebase Emulator, project produksi, serta dua perangkat fisik masih diperlukan.
+
+## v0.52.3 — Love Match modes, expanded bank, responsive results & PDF report
+
+- Expanded the Love Match bank to 240 unique prompts: 60 per axis (I/E, S/N, T/F, J/P).
+- Added three balanced modes: Short (16; 4 per axis), Standard (32; 8 per axis), and Full (80; 20 per axis).
+- Remote Host chooses the mode before start; the mode ID and selected question IDs are persisted in public session metadata so both players use the same question set.
+- Refactored the results review into dimension accordions and compact per-question answer cards for narrow screens.
+- Removed JSON/CSV exports. The result report is a standalone visual HTML print view with A4 print styling; browser users can save it as PDF. If popups are blocked, a standalone HTML report is downloaded as a fallback.
+- Added regression coverage for unique prompt IDs/text, per-axis balance, mode selection, synchronized question IDs, responsive review, and print-report export.
+- Firebase Rules and database schema are unchanged for this release. No Rules publish is required for the Love Match changes.
+- `npm test`: 303/303 passed. All JavaScript files pass `node --check`. Live Firebase and two-device browser verification remain outstanding.
+
+## v0.52.1 — Game 01 menjadi Tebak Gambar bergiliran
+
+- Mengubah Game 01 dari dua kanvas kolaboratif menjadi dua giliran gambar-dan-tebak: Host menggambar/Guest menebak, lalu Guest menggambar/Host menebak.
+- Menambahkan bank kata rahasia Bahasa Indonesia, normalisasi tebakan, batas 90 detik per giliran, validasi tebakan di Firebase Rules, skor dua giliran, hasil, dan rematch.
+- Menyimpan kata di `privateRooms` milik drawer; kata tidak berada di metadata publik dan baru dibuka setelah giliran berakhir.
+- Memperbaiki Rules pengungkapan kata yang sebelumnya merujuk `$role` pada path tanpa wildcard tersebut. Hanya UID drawer pada giliran aktif yang dapat mempublikasikan jawaban.
+- Memperbaiki race saat private prompt tiba setelah metadata siap, sehingga Host tetap mencoba memulai giliran setelah snapshot kata privat tersedia.
+- Mengubah nama homepage, katalog, dialog room, dan judul game menjadi **Tebak Gambar** sambil mempertahankan game ID internal `drawtogether`.
+- Firebase Rules berubah untuk struktur data baru; publish Rules v0.52.1 sebelum menguji game. Gunakan room baru karena schema room lama berbeda.
+- `npm test`: 297/297 tes lulus; file JavaScript lolos pemeriksaan sintaks. Pengujian Firebase Emulator dan dua perangkat produksi masih diperlukan.
 
 ## v0.51.8 — Mobile Game Descriptions
 - Made each mini-game title and description explicitly visible in the mobile catalog.
@@ -420,3 +484,12 @@
 - Multiplayer start actions wait for the initial server offset; active views refresh when a clock sync arrives after reconnect.
 - Firebase Realtime Database Rules are unchanged; no Rules republish is required.
 - Automated tests: 287 passed, 0 failed. Live Firebase two-device and browser testing remains required.
+
+
+## v0.52.2 — Tebak Pasangan · Expanded Question Bank
+- Expand the Indonesian prompt bank from 40 to 120 unique questions across 12 categories.
+- Choose prompts without repeats across matches in the same room until the bank is exhausted.
+- Prefer categories not yet used in the current six-round match to improve topic variety.
+- Preserve the six-round match length, alternating answerer roles, private answers, scoring, and rematch flow.
+- No Firebase Rules or data-structure changes.
+- Regression tests cover unique prompts, category variety, rematch history, and bank recycling after exhaustion.
