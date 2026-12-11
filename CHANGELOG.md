@@ -493,3 +493,11 @@
 - Preserve the six-round match length, alternating answerer roles, private answers, scoring, and rematch flow.
 - No Firebase Rules or data-structure changes.
 - Regression tests cover unique prompts, category variety, rematch history, and bank recycling after exhaustion.
+
+
+## v0.52.8 — Ular Tangga Cinta · Date Night Theme
+- Rebrand visible game presentation to Ular Tangga Cinta / Date Night Edition without changing the internal `snakesladders` game ID.
+- Apply blush pink, rose, lavender, cream, and gold visual styling to the game shell, board cells, players, dice, challenge card, history, results, lobby mode selector, and homepage preview.
+- Add start/finish romantic markers and subtle heart accents; ladder and snake positions and game logic remain unchanged.
+- Rename visible concepts to tangga kenangan and ular drama; clarify Klasik and Variatif modes as jalur kenangan and kejutan baru.
+- No Firebase Rules or database schema changes.

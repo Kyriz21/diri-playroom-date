@@ -1,4 +1,4 @@
-# Ular Tangga — v0.52.7
+# Ular Tangga Cinta — v0.52.8
 
 ## Ringkasan
 Ular Tangga adalah game dua pemain pada papan zig-zag 10×5 berisi 50 kotak. Player 1 (Host) dan Player 2 (Guest) bergiliran melempar dadu, bergerak mengikuti angka dadu, naik melalui tangga, dan turun melalui ular. Pemain pertama yang mendarat tepat di kotak 50 menang.
@@ -54,3 +54,13 @@ Rilis v0.52.7 memperbarui validasi `snakeLadders/meta` untuk papan 50 kotak dan 
 
 ## Batasan verifikasi
 Automated test, stress test generator papan pada 10.000 seed, serta pemeriksaan sintaks lokal telah lulus. Firebase Emulator dan dua perangkat fisik belum diuji; Rules perlu diverifikasi di Firebase Emulator sebelum dianggap tervalidasi runtime.
+
+
+## Tema Date Night — v0.52.8
+- Nama tampilan game menjadi **Ular Tangga Cinta** dengan identitas visual Date Night Edition. Game ID internal `snakesladders` tidak berubah.
+- Palet utama memakai blush pink, rose, lavender, cream, dan aksen gold.
+- Papan memakai ubin bernuansa pastel; kotak 1 ditandai amplop awal kisah dan kotak 50 ditandai simbol dua hati. Beberapa kotak menampilkan ornamen hati tipis.
+- Tangga divisualkan dengan aksen emas sebagai **tangga kenangan**, sedangkan ular memakai warna rose sebagai **ular drama**. Posisi dan fungsi logika ular/tangga tidak berubah.
+- Kartu pemain, dadu, tombol, kartu tantangan, riwayat, hasil, kartu homepage, dan pilihan mode lobby mengikuti tema Date Night.
+- Mode Klasik tetap dipaparkan sebagai jalur kenangan; mode Variatif sebagai kejutan baru.
+- Tidak ada perubahan pada mekanik 50 kotak, bounce, bank tantangan, roll request, animasi dadu bersama, struktur Firebase, atau Firebase Rules.
