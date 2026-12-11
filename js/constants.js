@@ -24,7 +24,7 @@ export const GAME_CATALOG = [
   { id: 'colormatch', number: '08', title: 'Color Match', subtitle: 'Uji ingatan warna', description: 'Ingat warna target yang sama, susun kembali dengan slider RGB, dan adu akurasi selama lima ronde.', icon: '◉', state: 'active' },
   { id: 'iqduel', number: '09', title: 'IQ Duel', subtitle: 'Adu cepat berpikir', description: 'Pola, logika, deret, analogi, dan hitung cepat. Skor dibuka di akhir.', icon: '✦', state: 'active' },
   { id: 'arcade', number: '05', title: 'One Tap', subtitle: 'Satu jalur · dua pemain', description: 'Terbang bersama pada satu jalur. Ketuk untuk melewati pipa dan kumpulkan skor masing-masing.', icon: '🪽', state: 'active' },
-  { id: 'snakesladders', number: '06', title: 'Ular Tangga', subtitle: 'Lempar dadu · capai 50', description: 'Bergiliran menuju kotak 50, naik tangga, hindari ular, dan selesaikan tantangan pasangan acak di setiap pendaratan.', icon: '🎲', state: 'active' },
+  { id: 'snakesladders', number: '06', title: 'Ular Tangga Cinta', subtitle: 'Satu papan · dua hati', description: 'Jalani petualangan berdua di 50 kotak. Naiki tangga kenangan, hadapi ular drama, dan selesaikan misi romantis di setiap pendaratan.', icon: '💗', state: 'active' },
   { id: 'typingrace', number: '10', title: 'Type Rush', subtitle: 'Balapan mengetik berdua', description: 'Ketik teks yang sama, kejar WPM tertinggi, dan jaga akurasi.', icon: '⌨', state: 'active' },
   { id: 'bomberarena', number: '15', title: 'Bomber Arena', subtitle: 'Dinonaktifkan sementara', description: 'Mode ini diarsipkan sementara. Implementasi tetap disimpan untuk pengembangan berikutnya.', icon: '💣', state: 'archived' }
 ];

@@ -128,8 +128,10 @@ export function mountSnakesLadders(root, context) {
     const snake = snakesFrom.has(square);
     const tokens = ['host', 'guest'].filter(playerRole => displayPositions[playerRole] === square).map(playerRole => `<span class="sl-token sl-token-${playerRole}" title="${esc(names[playerRole])}">${playerRole === 'host' ? '1' : '2'}</span>`).join('');
     const classes = ['sl-cell', (Math.floor((square - 1) / 10) + square) % 2 ? 'is-even' : 'is-odd', square === 1 ? 'is-start' : '', square === 50 ? 'is-finish' : '', ladder ? 'has-ladder' : '', snake ? 'has-snake' : ''].filter(Boolean).join(' ');
-    const marker = ladder ? '<span class="sl-cell-marker is-ladder">↗</span>' : snake ? '<span class="sl-cell-marker is-snake">⌁</span>' : '';
-    return `<div class="${classes}" data-square="${square}"><small>${square}</small>${marker}<div class="sl-cell-tokens">${tokens}</div></div>`;
+    const marker = ladder ? '<span class="sl-cell-marker is-ladder" title="Tangga kenangan">♡</span>' : snake ? '<span class="sl-cell-marker is-snake" title="Ular drama">〰</span>' : '';
+    const special = square === 1 ? '<span class="sl-cell-special is-start" aria-label="Mulai kisah">💌</span>' : square === 50 ? '<span class="sl-cell-special is-finish" aria-label="Tujuan bersama">💞</span>' : '';
+    const romanticMark = [6, 12, 18, 24, 30, 36, 42, 48].includes(square) ? '<span class="sl-cell-heart" aria-hidden="true">♡</span>' : '';
+    return `<div class="${classes}" data-square="${square}"><small>${square}</small>${marker}${special}${romanticMark}<div class="sl-cell-tokens">${tokens}</div></div>`;
   }
 
   function challengePanel() {
@@ -142,13 +144,13 @@ export function mountSnakesLadders(root, context) {
     const canAcknowledge = role === challenge.role || assignedAck;
     const buttonLabel = ownAck ? 'Konfirmasi terkirim ✓' : role === challenge.role ? 'Tantangan selesai' : assignedAck ? 'Konfirmasi pasangan' : 'Menunggu tantangan dilakukan';
     return `<section class="sl-challenge-card" aria-live="polite">
-      <div class="sl-challenge-heading"><span>♡ TANTANGAN PASANGAN</span><b>KOTAK ${Number(challenge.square) || 0}</b></div>
+      <div class="sl-challenge-heading"><span>💌 MISI KENCAN</span><b>KOTAK ${Number(challenge.square) || 0}</b></div>
       <span class="sl-challenge-category">${esc(challenge.category || 'Tantangan')}</span>
       <h2>${esc(challenge.prompt || 'Lakukan tantangan kecil bersama pasangan.')}</h2>
-      <p>${isOwnChallenge() ? 'Ini tantanganmu. Lakukan bersama pasangan, lalu tandai selesai.' : `${esc(names[challenge.role] || roleName(challenge.role))} mendapat tantangan. Konfirmasi setelah pasangan menyelesaikannya.`}</p>
+      <p>${isOwnChallenge() ? 'Momen kecil untuk kalian berdua. Selesaikan misinya, lalu tandai sudah dilakukan.' : `${esc(names[challenge.role] || roleName(challenge.role))} mendapat misi kali ini. Beri dukungan dan konfirmasi setelah selesai.`}</p>
       <div class="sl-challenge-status"><span class="${assignedAck ? 'is-done' : ''}">${assignedAck ? '✓' : '○'} ${esc(roleName(challenge.role))}</span><span class="${partnerAck ? 'is-done' : ''}">${partnerAck ? '✓' : '○'} ${esc(roleName(partnerRole))}</span></div>
       <button class="button button-primary sl-challenge-ack" data-sl-action="ack-challenge" ${ownAck || !canAcknowledge ? 'disabled' : ''}>${buttonLabel}</button>
-      <small>Kalian berdua perlu mengonfirmasi agar permainan berlanjut.</small>
+      <small>Dua hati, dua konfirmasi. Setelah itu petualangan berlanjut.</small>
     </section>`;
   }
 
@@ -164,15 +166,15 @@ export function mountSnakesLadders(root, context) {
         <article class="sl-player-card is-host ${meta?.phase === 'playing' && turn === 'host' ? 'is-active' : ''}"><span class="sl-player-token sl-token-host">1</span><div><small>PLAYER 1</small><strong>${esc(names.host)}</strong><span>Kotak ${positions.host}</span></div><b>${positions.host === 50 ? 'FINISH' : ''}</b></article>
         <article class="sl-player-card is-guest ${meta?.phase === 'playing' && turn === 'guest' ? 'is-active' : ''}"><span class="sl-player-token sl-token-guest">2</span><div><small>PLAYER 2</small><strong>${esc(names.guest)}</strong><span>Kotak ${positions.guest}</span></div><b>${positions.guest === 50 ? 'FINISH' : ''}</b></article>
       </div>
-      <div class="sl-board-head"><div><span class="sl-kicker">PAPAN 10 × 5</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga · ${board.snakes.length} ular</strong></div><span class="sl-turn-pill">${challengeActive ? 'TANTANGAN' : rolling ? 'MENGOCOK DADU' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
-      <div class="sl-board-wrap"><div class="sl-board-grid">${cells.map(boardCell).join('')}</div>${buildBoardSvg(board)}</div>
+      <div class="sl-board-head"><div><span class="sl-kicker">PETA KENCAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga kenangan · ${board.snakes.length} ular drama</strong></div><span class="sl-turn-pill">${challengeActive ? 'TANTANGAN' : rolling ? 'MENGOCOK DADU' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
+      <div class="sl-board-wrap" data-theme="date-night"><div class="sl-board-grid">${cells.map(boardCell).join('')}</div>${buildBoardSvg(board)}</div>
       ${challengeActive ? challengePanel() : ''}
       <div class="sl-game-controls ${challengeActive ? 'is-challenge-wait' : ''}">
-        <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU SEDANG DIKOCOK' : 'HASIL DADU TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Belum dilempar'}</strong><span>${rolling ? 'Kedua pemain melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu saat giliranmu.'}</span></div></div>
+        <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU CINTA SEDANG DIKOCOK' : 'LEMPARAN TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Siap menentukan langkah?'}</strong><span>${rolling ? 'Kalian melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu dan lanjutkan cerita kalian.'}</span></div></div>
         <button class="button button-primary sl-roll-button" data-sl-action="roll" ${!ownTurn() || localPending || busy || animating || rolling || challengeActive ? 'disabled' : ''}>${rolling || busy || localPending ? 'Dadu bergulir…' : ownTurn() ? 'Lempar dadu' : 'Menunggu giliran'}</button>
       </div>
       ${meta?.phase === 'playing' ? `<p class="sl-turn-note">${ownTurn() ? 'Giliranmu. Lempar dadu untuk melangkah.' : `Menunggu ${esc(names[turn])} melempar dadu.`}${meta?.lastRoll?.bonusTurn ? ' Lemparan 6 memberi giliran tambahan.' : ''}</p>` : challengeActive ? `<p class="sl-turn-note">Pemain berikutnya menunggu sampai kedua pemain menyelesaikan tantangan.</p>` : ''}
-      ${history.length ? `<section class="sl-history"><h3>Riwayat langkah</h3><div>${history.map(item => `<p><b>${esc(names[item.role] || roleName(item.role))}</b> melempar ${item.dice} · ${item.from} → ${item.destination} <span>${esc(effectLabel(item.effect))}</span></p>`).join('')}</div></section>` : ''}
+      ${history.length ? `<section class="sl-history"><h3>♡ Jejak langkah kalian</h3><div>${history.map(item => `<p><b>${esc(names[item.role] || roleName(item.role))}</b> melempar ${item.dice} · ${item.from} → ${item.destination} <span>${esc(effectLabel(item.effect))}</span></p>`).join('')}</div></section>` : ''}
     </section>`;
   }
 
@@ -187,17 +189,17 @@ export function mountSnakesLadders(root, context) {
   function resultPanel() {
     const winner = meta?.winner || 'draw';
     const winnerName = winner === 'draw' ? 'Seri!' : `${esc(names[winner])} menang!`;
-    return `<section class="sl-result-panel"><div class="sl-result-icon">${winner === 'draw' ? '🤝' : '🏆'}</div><span class="sl-kicker">ULAR TANGGA · ${MODE_LABEL[mode].toUpperCase()}</span><h2>${winnerName}</h2><p>${winner === 'draw' ? 'Kedua pemain mencapai kotak 50 pada giliran yang sama.' : `${esc(names[winner])} berhasil mencapai kotak 50 lebih dahulu.`}</p><div class="sl-final-scores"><div><small>PLAYER 1</small><strong>${meta?.positions?.host || 1}</strong><span>${esc(names.host)}</span></div><div><small>PLAYER 2</small><strong>${meta?.positions?.guest || 1}</strong><span>${esc(names.guest)}</span></div></div><button class="button button-primary" data-sl-action="finish">Kembali ke lobi</button></section>`;
+    return `<section class="sl-result-panel sl-romance-result"><div class="sl-result-icon">${winner === 'draw' ? '💞' : '💖'}</div><span class="sl-kicker">DATE NIGHT EDITION · ${MODE_LABEL[mode].toUpperCase()}</span><h2>${winnerName}</h2><p>${winner === 'draw' ? 'Kalian tiba di tujuan bersama. Tidak ada yang kalah dalam perjalanan ini.' : `${esc(names[winner])} lebih dulu sampai di tujuan. Terima kasih sudah berbagi perjalanan manis ini.`}</p><div class="sl-final-scores"><div><small>PLAYER 1</small><strong>${meta?.positions?.host || 1}</strong><span>${esc(names.host)}</span></div><div><small>PLAYER 2</small><strong>${meta?.positions?.guest || 1}</strong><span>${esc(names.guest)}</span></div></div><button class="button button-primary" data-sl-action="finish">Kembali ke lobi</button></section>`;
   }
 
   function render() {
     if (destroyed) return;
     if (!meta) {
-      root.innerHTML = `<section class="sl-shell"><header class="sl-header"><div><span class="sl-kicker">DIRI. · MINI GAME</span><h1>Ular Tangga <span>🎲</span></h1><p>${MODE_LABEL[mode]} · Lempar dadu dan capai kotak 50.</p></div><span class="sl-room-code">${esc(code)}</span></header><section class="sl-loading"><span class="sl-loader-die">⚄</span><p>Menyiapkan papan dan menghubungkan pemain…</p></section></section>`;
+      root.innerHTML = `<section class="sl-shell sl-date-night"><header class="sl-header"><div class="sl-title-block"><span class="sl-kicker">♡ DATE NIGHT EDITION · MAIN BARENG</span><h1>Ular Tangga Cinta <span>💗</span></h1><p>Naiki tangga kenangan, hadapi ular drama, dan kumpulkan momen manis bersama.</p></div><span class="sl-room-code">${esc(code)}</span></header><section class="sl-loading"><span class="sl-loader-die">🎲</span><p>Menyiapkan perjalanan kalian…</p></section></section>`;
       return;
     }
     const status = meta.phase === 'result' ? resultPanel() : boardPanel();
-    root.innerHTML = `<section class="sl-shell"><header class="sl-header"><div><span class="sl-kicker">DIRI. · MINI GAME 06</span><h1>Ular Tangga <span>🎲</span></h1><p>${MODE_LABEL[mode]} · Papan 50 kotak, tantangan pasangan di setiap pendaratan.</p></div><div class="sl-header-actions"><span class="sl-room-code">${esc(code)}</span><button class="button button-quiet button-small" data-sl-action="back">Kembali</button></div></header>${status}<footer class="sl-footer">Jika dadu melewati 50, bidak memantul kembali sesuai jumlah langkah yang berlebih. Setiap pendaratan memunculkan tantangan acak; kedua pemain mengonfirmasi sebelum giliran berikutnya.</footer></section>`;
+    root.innerHTML = `<section class="sl-shell sl-date-night"><header class="sl-header"><div class="sl-title-block"><span class="sl-kicker">♡ DATE NIGHT EDITION · MINI GAME 06</span><h1>Ular Tangga Cinta <span>💗</span></h1><p>Setiap kotak punya cerita. Setiap tantangan jadi momen kecil untuk lebih dekat.</p><div class="sl-theme-chips"><span>♡ Couple challenge</span><span>✦ 50 langkah cerita</span><span>🎲 Dadu bersama</span></div></div><div class="sl-header-actions"><span class="sl-room-code">${esc(code)}</span><button class="button button-quiet button-small" data-sl-action="back">Kembali</button></div></header>${status}<footer class="sl-footer"><span>♡ Satu papan, dua hati, banyak cerita.</span><br>Jika dadu melewati 50, bidak memantul kembali sesuai kelebihan langkah. Tantangan di setiap pendaratan membantu kalian menciptakan momen bersama.</footer></section>`;
   }
 
   function animateRoll(lastRoll) {

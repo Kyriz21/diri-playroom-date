@@ -16,15 +16,16 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua aksi home', async () => {
   const game = GAME_CATALOG.find(item => item.id === 'snakesladders');
   assert.ok(game);
-  assert.equal(game.title, 'Ular Tangga');
+  assert.equal(game.title, 'Ular Tangga Cinta');
   assert.equal(isSelectableGameId('snakesladders'), true);
   assert.equal(needsExplicitLobby('snakesladders'), true);
   const app = await read('../js/app.js');
   assert.match(app, /data-action="open-snake-create"/);
   assert.match(app, /data-action="open-snake-join"/);
   assert.match(app, /data-lobby-setting="snakesladders-mode"/);
-  assert.match(app, /snakes-ladders\.js\?v=0\.52\.7/);
-  assert.match(app, /CAPAI 50!/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.8/);
+  assert.match(app, /DUA HATI · SATU TUJUAN/);
+  assert.match(app, /Ular Tangga Cinta/);
 });
 
 test('papan 50 kotak berzigzag 10x5 dari 1 kiri bawah sampai 50 kanan atas', () => {
@@ -134,8 +135,8 @@ test('room menyimpan mode pilihan Host dan mengirimkannya pada activeSession', a
   assert.match(service, /lobby\/gameSettings\/snakesLadders\/mode/);
   assert.match(service, /settings: \{ mode: room\.lobby\?\.gameSettings\?\.snakesLadders\?\.mode/);
   const app = await read('../js/app.js');
-  assert.match(app, /Klasik · susunan tetap/);
-  assert.match(app, /Variatif · susunan acak/);
+  assert.match(app, /Klasik · jalur kenangan/);
+  assert.match(app, /Variatif · kejutan baru/);
 });
 
 test('Firebase Rules mengikat mode, metadata 50 kotak, animasi dadu bersama, dan tantangan per pemain', async () => {
@@ -221,7 +222,7 @@ test('animasi dadu dibagikan ke Host dan Guest melalui snapshot yang sama dan ja
   assert.match(game, /function startDiceFaceAnimation\(\)/);
   assert.match(game, /diceFaceFor\(diceAnimation\)/);
   assert.match(game, /getSharedDiceFaceIndex\(animation\.requestId, elapsed, DICE_FRAME_MS\)/);
-  assert.match(game, /Kedua pemain melihat kocokan yang sama/);
+  assert.match(game, /Kalian melihat kocokan yang sama/);
   assert.match(game, /await wait\(Math\.max\(0, DICE_ANIMATION_MS - elapsed\)\)/);
 });
 
@@ -234,4 +235,23 @@ test('setiap pendaratan non-final menerbitkan tantangan untuk pemain yang berger
   assert.match(game, /const canAcknowledge = role === challenge\.role \|\| assignedAck/);
   assert.match(game, /hostAck\?\.challengeId !== challenge\.id \|\| guestAck\?\.challengeId !== challenge\.id/);
   assert.match(game, /phase: 'playing', currentTurn: latest\.nextTurn/);
+});
+
+
+test('Ular Tangga memakai tema Date Night pada game, papan, tantangan, hasil, dan kartu homepage', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  const css = await read('../css/snakes-ladders.css');
+  const app = await read('../js/app.js');
+  const constants = await read('../js/constants.js');
+  assert.match(game, /DATE NIGHT EDITION/);
+  assert.match(game, /Ular Tangga Cinta/);
+  assert.match(game, /MISI KENCAN/);
+  assert.match(game, /Jejak langkah kalian/);
+  assert.match(game, /sl-romance-result/);
+  assert.match(game, /sl-cell-special/);
+  assert.match(css, /\.sl-date-night/);
+  assert.match(css, /\.sl-cell-heart/);
+  assert.match(css, /\.sl-ladder-line/);
+  assert.match(app, /Ular Tangga Cinta/);
+  assert.match(constants, /Satu papan · dua hati/);
 });
