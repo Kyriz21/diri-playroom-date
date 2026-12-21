@@ -1,6 +1,11 @@
-# Diri. Playroom Date — v0.52.10
+# Diri. Playroom Date — v0.52.11
 
-## Fokus rilis — Ular Tangga LDR · Truth or Dare · 50 Langkah Menuju Temu
+## Fokus rilis — Ular Tangga LDR · papan lebih lapang dan petak jeda
+- Menambahkan 14 petak jeda tanpa teks maupun tantangan; pemain langsung meneruskan giliran normal saat mendarat di sana. Pada mode Variatif, petak jeda tetap dapat menjadi titik rute ular/tangga bila dipilih oleh seed papan; bila demikian, penanda rute tetap ditampilkan.
+- Menghilangkan garis SVG ular/tangga yang saling melintang di atas petak; tujuan tetap ditunjukkan oleh badge pada petak asal dan legenda.
+- Menambahkan ruang bawah aman pada tampilan mobile agar bagian kontrol, kartu misi, dan footer dapat digulir melewati navigasi perangkat. Papan mobile tetap membutuhkan scroll vertikal karena format 5×10.
+
+## Riwayat rilis v0.52.10 — Ular Tangga LDR · Truth or Dare · 50 Langkah Menuju Temu
 - Menggunakan header ilustrasi LDR dari referensi pengguna (pasangan video call hingga bertemu di bandara).
 - Memperbarui papan sebagai scrapbook LDR: 50 kotak berisi aktivitas, Truth, Dare, dan momen perjalanan menuju pertemuan.
 - Menambahkan ilustrasi SVG ular/tangga yang mengikuti grid desktop 10×5 dan mobile 5×10.

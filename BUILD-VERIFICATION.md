@@ -1,20 +1,13 @@
-# Build Verification — v0.52.10
+# Build Verification — v0.52.11
 
-## Automated tests
-- Command: `npm test`
-- Result: **348 passed, 0 failed, 0 skipped**.
-- Coverage includes 50-square zig-zag board, Classic/Variatif board generation, 10,000-seed stress checks, bounce movement, 113 unique challenges, square-specific challenge pools, challenge acknowledgement roles, shared dice animation, and post-game lobby.
-- New reference-board coverage: LDR header asset is used by game and homepage; SVG route renderer creates six ladders and six snakes for desktop 10×5 and mobile 5×10 layouts; all 50 story tiles have content and prompt pools.
-
-## Static checks
-- All **63 JavaScript files** pass `node --check`.
-- `firebase-database.rules.json` parses as JSON.
-- Firebase Rules change relative to v0.52.9 is limited to `snakeLadders/challengeAcks/$role/.validate`, adding an `outcome` field and role-specific `done`/`declined`/`confirmed` values.
-- `assets/ldr-date-night-header.webp` exists and is 832×181 px.
-- App, game module, logic module, stylesheet, and asset cache references use v0.52.10.
-- ZIP integrity verified after creation and extraction.
-
-## Not performed
-- Firebase Realtime Database Emulator authorization tests.
-- Live Firebase project test.
-- Browser visual regression on multiple physical devices.
+- Source baseline: v0.52.10 Ular Tangga LDR Truth or Dare.
+- 50 board cells retained; 14 rest tiles (6, 8, 13, 18, 20, 24, 26, 29, 32, 36, 41, 43, 46, 49) contain no story text/category/prompt.
+- Empty landing returns to `playing` and advances/retains turn according to the dice bonus rule; no challenge acknowledgement is required.
+- In Variatif mode, a rest tile can still be a route endpoint/source if selected by the deterministic board seed; it stays story-free, while route badge indicates the snake/ladder.
+- SVG route overlay is not rendered over board content; source/destination badges and legend remain visible.
+- Desktop board remains 10×5; mobile board remains 5×10 with portrait 1:2 ratio and bottom safe-area spacing.
+- Firebase Rules are byte-for-byte unchanged from v0.52.10.
+- `npm test`: 349 passed, 0 failed, 0 skipped.
+- All 40 JavaScript source files pass `node --check`.
+- ZIP integrity checked; extracted package test rerun recorded after packaging.
+- Firebase Emulator, production Firebase authorization, and physical mobile browser verification were not performed.

@@ -1,17 +1,18 @@
-# Ular Tangga LDR — v0.52.10
+# Ular Tangga LDR — v0.52.11
 
 ## Konsep dan identitas visual
 Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare · 50 Langkah Menuju Temu**. Arah visual mengikuti referensi scrapbook/ilustrasi yang diberikan: header memperlihatkan pasangan menjalani video call dari kamar masing-masing dan akhirnya bertemu di bandara; papan memakai warna kertas hangat, aksen floral, ikon aktivitas, serta penanda Truth, Dare, dan momen LDR.
 
 - Asset header: `assets/ldr-date-night-header.webp` (832 × 181 px), hasil crop dari referensi pengguna.
 - Desktop/tablet: papan 10 kolom × 5 baris.
-- HP portrait: papan 5 kolom × 10 baris.
+- HP portrait: papan 5 kolom × 10 baris dengan rasio portrait 1:2; papan memang digulir secara vertikal pada layar pendek.
 - Papan tetap zig-zag dari kotak 1 sampai 50.
-- Ular dan tangga digambar sebagai ilustrasi SVG yang mengikuti posisi kotak pada layout desktop maupun mobile, bukan sekadar garis silang dekoratif.
+- Empat belas petak jeda tidak memuat judul, ikon cerita, kategori, atau tantangan.
+- Garis rute SVG yang melintang di atas isi petak disembunyikan agar papan tidak padat. Kotak asal ular/tangga tetap menampilkan badge tujuan, dan legenda di bawah papan menjelaskan simbolnya.
 - Kotak 1 bertema **Start / Mulai — Jadian LDR**; kotak 50 bertema **Finish — Akhirnya Ketemu!**.
 
 ## Isi 50 kotak
-Setiap kotak memiliki ikon, judul momen, dan kategori. Bank tantangan dipilih sesuai tema/pool kotak yang didatangi.
+Sebagian besar kotak memiliki ikon, judul momen, dan kategori. Empat belas kotak sengaja menjadi petak jeda tanpa cerita/tantangan: 6, 8, 13, 18, 20, 24, 26, 29, 32, 36, 41, 43, 46, dan 49. Jika mendarat di petak jeda, permainan langsung melanjutkan giliran sesuai aturan dadu (termasuk bonus angka 6), tanpa masuk ke fase tantangan. Bank tantangan pada petak berisi cerita dipilih sesuai tema/pool kotak yang didatangi.
 
 | Kotak | Momen pada papan | Jenis |
 |---:|---|---|
@@ -113,5 +114,19 @@ Rilis v0.52.10 memperbarui validasi `challengeAcks` agar menyimpan `outcome` dan
 
 **Penting:** rilis ini dibangun dari baseline v0.52.9 dan belum menggabungkan penuh hardening role-scoped Fase 2 v0.53.0. Jika Rules v0.53.0 sudah aktif di project produksi, jangan menimpanya dengan Rules v0.52.10; gabungkan hanya validasi `snakeLadders/challengeAcks` yang baru ke Rules yang sedang aktif.
 
+## v0.52.11 — Papan lebih lapang dan petak jeda
+- Menambahkan 14 petak jeda tanpa teks cerita maupun tantangan. Pendaratan di petak jeda tidak mengunci permainan pada fase tantangan.
+- Menghilangkan overlay jalur SVG yang melintang di atas papan; badge tujuan pada petak asal dan legenda tetap memberi petunjuk ular/tangga.
+- Mempertahankan papan desktop 10×5 dan papan mobile 5×10 dengan rasio portrait serta safe-area spacing di bawah agar kartu misi/kontrol/footer dapat digulir.
+- Firebase Rules tidak berubah dari baseline v0.52.10. Tidak perlu Publish ulang Rules untuk perubahan ini.
+- `npm test`: 349/349 lulus; seluruh file JavaScript lolos `node --check`.
+
 ## Batasan verifikasi
 Automated test dan pemeriksaan sintaks lokal telah lulus. Firebase Emulator, deployment ke project produksi, serta pengujian visual pada beragam perangkat fisik belum dilakukan. JSON Rules yang valid dan test statis tidak menggantikan pengujian authorization runtime.
+
+
+## v0.52.11 — papan lebih lapang
+- 14 petak jeda tampil hanya dengan nomor dan dekorasi lembut; tidak memunculkan tantangan.
+- Jika bidak mendarat di petak jeda, giliran langsung berpindah sesuai aturan dadu (termasuk bonus enam) tanpa mengunci fase challenge.
+- Garis SVG ular/tangga yang melintang di atas papan disembunyikan; badge tujuan pada petak asal dan legenda tetap tersedia.
+- Area bawah mobile diberi safe spacing agar kartu tantangan, kontrol, dan footer tidak tertutup navigasi sistem.

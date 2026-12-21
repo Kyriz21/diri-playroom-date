@@ -1,5 +1,12 @@
 # Changelog — Diri. Playroom Date
 
+## v0.52.11 — Papan LDR lebih lapang dan petak jeda
+- Menambahkan 14 petak jeda tanpa judul cerita, ikon kategori, atau tantangan; pendaratan di petak ini melewati fase challenge dan langsung melanjutkan giliran sesuai aturan dadu.
+- Menghilangkan overlay rute SVG ular/tangga yang melintang di atas banyak petak; penanda tujuan pada kotak asal dan legenda tetap menjelaskan rute.
+- Mempertahankan layout desktop 10×5 dan mobile 5×10 dengan rasio portrait, serta menambahkan safe-area spacing di bawah halaman mobile agar kartu misi/kontrol/footer dapat digulir di atas navigasi sistem.
+- Firebase Rules tidak berubah dari v0.52.10; tidak perlu Publish ulang Rules.
+- `npm test`: 349/349 lulus; seluruh JavaScript lolos `node --check`. Browser/device visual regression dan Firebase Emulator belum dijalankan.
+
 ## v0.52.10 — Ular Tangga LDR: Truth or Dare Reference Board
 - Menambahkan header scrapbook LDR berdasarkan referensi pengguna: suasana video call dan pertemuan di bandara.
 - Mengganti tampilan Ular Tangga Cinta dengan tema “50 Langkah Menuju Temu” dan isi 50 kotak aktivitas/Truth/Dare.
@@ -520,3 +527,11 @@
 - Perubahan mode mengatur ulang Ready kedua pemain agar pilihan baru disetujui bersama.
 - Memperbaiki label konfirmasi tantangan agar nama Player 1 dan Player 2 selalu benar dan tidak bergantung pada sisi perangkat yang sedang melihat.
 - Mempertahankan papan 50 kotak, pantulan dadu, tantangan pasangan, animasi dadu bersama, dan alur kembali ke lobi.
+
+
+## v0.52.11 — Ular Tangga LDR board spacing
+- 14 petak jeda untuk mengurangi kepadatan konten.
+- Petak jeda melewati challenge phase dan meneruskan giliran sesuai hasil dadu.
+- Garis ular/tangga overlay disembunyikan; badge tujuan dan legenda tetap ditampilkan.
+- Menambah bottom safe-area spacing pada mobile.
+- Firebase Rules tidak berubah.
