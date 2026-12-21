@@ -1,42 +1,101 @@
-# Ular Tangga Cinta — v0.52.8
+# Ular Tangga LDR — v0.52.10
 
-## Ringkasan
-Ular Tangga adalah game dua pemain pada papan zig-zag 10×5 berisi 50 kotak. Player 1 (Host) dan Player 2 (Guest) bergiliran melempar dadu, bergerak mengikuti angka dadu, naik melalui tangga, dan turun melalui ular. Pemain pertama yang mendarat tepat di kotak 50 menang.
+## Konsep dan identitas visual
+Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare · 50 Langkah Menuju Temu**. Arah visual mengikuti referensi scrapbook/ilustrasi yang diberikan: header memperlihatkan pasangan menjalani video call dari kamar masing-masing dan akhirnya bertemu di bandara; papan memakai warna kertas hangat, aksen floral, ikon aktivitas, serta penanda Truth, Dare, dan momen LDR.
+
+- Asset header: `assets/ldr-date-night-header.webp` (832 × 181 px), hasil crop dari referensi pengguna.
+- Desktop/tablet: papan 10 kolom × 5 baris.
+- HP portrait: papan 5 kolom × 10 baris.
+- Papan tetap zig-zag dari kotak 1 sampai 50.
+- Ular dan tangga digambar sebagai ilustrasi SVG yang mengikuti posisi kotak pada layout desktop maupun mobile, bukan sekadar garis silang dekoratif.
+- Kotak 1 bertema **Start / Mulai — Jadian LDR**; kotak 50 bertema **Finish — Akhirnya Ketemu!**.
+
+## Isi 50 kotak
+Setiap kotak memiliki ikon, judul momen, dan kategori. Bank tantangan dipilih sesuai tema/pool kotak yang didatangi.
+
+| Kotak | Momen pada papan | Jenis |
+|---:|---|---|
+| 1 | Start / Mulai — Jadian LDR | Mulai |
+| 2 | Makan Online Bareng | Momen |
+| 3 | Kapan saat paling kangen? | Truth |
+| 4 | Video Call Sampai Ketiduran | Momen |
+| 5 | Kirim selfie muka paling konyol! | Dare |
+| 6 | Saling Kirim Meme | Momen |
+| 7 | Apa hal pertama yang bikin jatuh cinta? | Truth |
+| 8 | Sinyal Putus Pas Kangen | Momen |
+| 9 | Kirim Paket Surprise! | Momen |
+| 10 | Nyanyikan lagu kesukaannya via VC! | Dare |
+| 11 | Kirim Voice Note | Momen |
+| 12 | Kebiasaan dia yang paling bikin gemas? | Truth |
+| 13 | Deep Talk Tengah Malam | Momen |
+| 14 | Salah Paham & Overthinking | Momen |
+| 15 | Pesan Tiket Ketemu! | Momen |
+| 16 | Kirim VN gombalan 10 detik! | Dare |
+| 17 | Beli Barang Couple | Momen |
+| 18 | Seberapa sering kamu memikirkannya? | Truth |
+| 19 | Tidur Peluk HP | Momen |
+| 20 | Ganti foto profil berdua sekarang! | Dare |
+| 21 | Countdown Hari H | Momen |
+| 22 | Virtual Date Nonton Bareng | Momen |
+| 23 | Pernah cemburu diam-diam? Ceritakan! | Truth |
+| 24 | Cemburu / Lupa Kabar | Momen |
+| 25 | Beda Timezone | Momen |
+| 26 | Puji dia 3 hal dalam 10 detik! | Dare |
+| 27 | Kangen Berat Tengah Malam | Momen |
+| 28 | Apa ketakutan terbesarmu saat LDR? | Truth |
+| 29 | Kirim Makanan Kejutan | Momen |
+| 30 | Tunjukkan barang yang mengingatkanmu padanya! | Dare |
+| 31 | Terakhir kali menangis karena rindu? | Truth |
+| 32 | Nabung Bareng | Momen |
+| 33 | Tatap layar 15 detik sambil senyum! | Dare |
+| 34 | Curhat Hari Ini | Momen |
+| 35 | Impian kencan pertama saat bertemu? | Truth |
+| 36 | Foto Bareng Pas VC | Momen |
+| 37 | Tiket Delay / Reschedule | Momen |
+| 38 | Bikin pose hati paling imut di kamera! | Dare |
+| 39 | Hari H Ketemuan di Airport! | Momen |
+| 40 | Hal tergila apa yang rela kamu lakukan? | Truth |
+| 41 | Packing Koper! | Momen |
+| 42 | Spill chat paling romantis lewat screenshot! | Dare |
+| 43 | Menghitung Hari | Momen |
+| 44 | Lagu apa yang menggambarkan hubungan kita? | Truth |
+| 45 | Kirim Playlist Lagu | Momen |
+| 46 | Ucapkan Aku Sayang Kamu dengan nada manja! | Dare |
+| 47 | Cek ulang rencana perjalanan | Momen |
+| 48 | Deg-degan Mau Ketemu | Momen |
+| 49 | Kata pertama saat akhirnya bertemu? | Truth |
+| 50 | Finish — Akhirnya Ketemu! | Finish |
+
+## Bank tantangan
+- **113 prompt unik** dengan ID dan teks yang tidak duplikat.
+- Jenis prompt: Truth, Dare, dan Momen/aktivitas.
+- Kategori mencakup rindu, perasaan, keseharian, komunikasi, kenangan, masa depan, komitmen, kamera, voice note, kejutan, perjalanan, barang couple, countdown, timezone, foto bersama, reuni, dan musik.
+- Setiap kotak mengarah ke pool tantangan yang sesuai dengan isi kotak. Contoh: kotak bertema voice note memilih prompt dari pool voice note; kotak bertema perjalanan memilih prompt dari pool travel.
+- Prompt dipilih acak dan tidak mengulang ID tantangan terakhir selama masih tersedia alternatif.
+- Tantangan dipicu berdasarkan kotak tempat dadu mendarat (`landedOn`), sehingga cerita/tantangan merepresentasikan kotak yang benar-benar disinggahi sebelum efek ular atau tangga diterapkan.
+- Tantangan ditampilkan kepada kedua pemain. Pemain yang mendapat giliran menyelesaikan atau menolak; pasangan memberikan konfirmasi.
+- Kedua konfirmasi diperlukan untuk membuka giliran selanjutnya. Penolakan/kegagalan mengikuti penalti mundur dua kotak yang sudah menjadi aturan game.
 
 ## Mode papan
-- **Klasik:** enam tangga dan enam ular dengan konfigurasi tetap yang sama untuk semua room.
-- **Variatif:** enam tangga dan enam ular yang dibuat dari seed session. Host dan Guest menghitung papan yang sama dari session ID, sehingga konfigurasi tidak perlu dikirim sebagai data terpisah.
+- **Klasik:** enam tangga dan enam ular dengan konfigurasi tetap.
+- **Variatif:** enam tangga dan enam ular dibuat deterministik dari session seed; Host dan Guest mendapat papan yang sama.
+- Host memilih mode melalui kartu pilihan di lobby. Host masih dapat mengganti mode sebelum permainan aktif, termasuk setelah salah satu pemain menekan Ready; perubahan mode mereset Ready kedua pemain. Guest melihat mode aktif secara read-only.
 
 ## Aturan gerakan
 - Posisi awal kedua pemain adalah kotak 1.
 - Dadu menghasilkan angka 1–6.
 - Lemparan 6 memberi giliran tambahan setelah tantangan pendaratan diselesaikan.
-- Jika posisi + angka dadu melebihi 50, bidak bergerak sampai 50 lalu memantul kembali sebanyak jumlah langkah yang berlebih. Contoh: dari kotak 48 dengan dadu 5, bidak melewati 50 dan berakhir di 47.
+- Jika posisi + angka dadu melebihi 50, bidak bergerak sampai 50 lalu memantul kembali sebanyak jumlah langkah berlebih. Contoh: dari kotak 48 dengan dadu 5, bidak berakhir di kotak 47.
 - Pemain harus mendarat tepat di kotak 50 untuk menang.
-- Jika berhenti di pangkal tangga, bidak naik ke ujung tangga. Jika berhenti di kepala ular, bidak turun ke ujung ular.
+- Jika berhenti di pangkal tangga, bidak naik; jika berhenti di kepala ular, bidak turun.
 
-## Tantangan pasangan
-- Setiap lemparan yang tidak langsung mengakhiri permainan memunculkan satu tantangan acak pada kotak akhir setelah efek ular/tangga diterapkan.
-- Bank tantangan berisi 40 prompt dalam kategori Romantis, Kenangan, Saling Mengenal, Aksi Manis, Seru & Lucu, Masa Depan, Apresiasi, Komunikasi, dan Spontan.
-- Tantangan diberikan kepada pemain yang sedang mendapat giliran. Pasangannya dapat melihat prompt yang sama.
-- Pemain yang mendapat tantangan menekan **Tantangan selesai**. Pasangannya kemudian menekan **Konfirmasi pasangan**.
-- Kedua konfirmasi diperlukan sebelum giliran berikutnya dibuka. Tantangan terakhir tidak muncul jika pemain sudah memenangkan pertandingan.
-- Tantangan yang baru saja muncul tidak dipilih kembali pada pendaratan berikutnya bila masih ada alternatif.
-
-## Animasi dadu bersama
-- Host membuat satu catatan `diceAnimation` untuk setiap permintaan dadu yang sah.
-- Host dan Guest membaca request ID serta waktu mulai server yang sama.
-- Kedua perangkat menampilkan urutan muka dadu deterministik berdasarkan request ID dan jam server; hasil final baru ditulis Host setelah animasi selesai.
-- Host memproses permintaan dadu dan menghapus animasi serta request setelah metadata gerakan tersimpan.
-
-## Multiplayer dan otoritas
-- Host menginisialisasi metadata papan setelah jam Firebase tersinkronisasi.
+## Dadu bersama dan multiplayer
+- Host membuat satu catatan `diceAnimation` untuk permintaan dadu yang sah.
+- Host dan Guest membaca request ID serta waktu mulai server yang sama dan menampilkan animasi deterministik yang sama.
+- Hasil final diproses oleh Host setelah animasi selesai.
 - Kedua pemain hanya dapat membuat satu `rollRequest` ketika giliran mereka.
-- Host memproses request, menghasilkan dadu menggunakan `crypto.getRandomValues()` bila tersedia, menghitung gerakan, memilih tantangan, dan menulis metadata hasil.
-- Metadata `snakeLadders/meta` hanya dapat ditulis Host.
-- Request dadu terikat pada UID sesuai role, session aktif, fase `playing`, dan `currentTurn`.
-- `diceAnimation` hanya dapat dibuat Host dengan request aktif yang cocok; Host juga dapat menghapusnya.
-- `challengeAcks/{host|guest}` hanya dapat dibuat UID pemilik role untuk tantangan aktif. Host dapat menghapus ack setelah transisi fase.
+- Metadata `snakeLadders/meta` hanya dapat ditulis Host; request dadu terikat pada UID sesuai role, session aktif, fase `playing`, dan `currentTurn`.
+- `challengeAcks/{host|guest}` mencakup `challengeId`, `outcome`, dan `acknowledgedAt`; Rules membatasi `done`/`declined` pada pemain yang mendapat tantangan dan `confirmed` pada pasangannya.
 - Timestamp penting memakai Firebase `serverTimestamp()`.
 
 ## Struktur data
@@ -47,20 +106,12 @@ Ular Tangga adalah game dua pemain pada papan zig-zag 10×5 berisi 50 kotak. Pla
 - `challengeAcks/host` dan `challengeAcks/guest`: konfirmasi tantangan dari masing-masing pemain.
 
 ## Kembali ke lobby
-Setelah hasil tampil, tombol Kembali ke lobi memakai lifecycle post-game room yang sama dengan game lain. Host dapat memulai rematch setelah kedua pemain siap; Guest dapat keluar room; Host dapat membubarkan room.
+Setelah hasil tampil, tombol Kembali ke lobi memakai lifecycle post-game room. Host dapat memulai rematch setelah kedua pemain siap; Guest dapat keluar room; Host dapat membubarkan room.
 
-## Firebase Rules
-Rilis v0.52.7 memperbarui validasi `snakeLadders/meta` untuk papan 50 kotak dan fase `challenge`, serta menambahkan Rules untuk `diceAnimation` dan `challengeAcks`. Publikasikan seluruh `firebase-database.rules.json` v0.52.7 sebelum menguji game. Jangan hanya menambahkan potongan Rules.
+## Firebase Rules dan deployment
+Rilis v0.52.10 memperbarui validasi `challengeAcks` agar menyimpan `outcome` dan memverifikasi bahwa `done`/`declined` berasal dari pemain yang mendapat tantangan, sedangkan `confirmed` berasal dari pasangannya. Karena itu, Firebase Rules perlu diperbarui untuk baseline v0.52.9.
+
+**Penting:** rilis ini dibangun dari baseline v0.52.9 dan belum menggabungkan penuh hardening role-scoped Fase 2 v0.53.0. Jika Rules v0.53.0 sudah aktif di project produksi, jangan menimpanya dengan Rules v0.52.10; gabungkan hanya validasi `snakeLadders/challengeAcks` yang baru ke Rules yang sedang aktif.
 
 ## Batasan verifikasi
-Automated test, stress test generator papan pada 10.000 seed, serta pemeriksaan sintaks lokal telah lulus. Firebase Emulator dan dua perangkat fisik belum diuji; Rules perlu diverifikasi di Firebase Emulator sebelum dianggap tervalidasi runtime.
-
-
-## Tema Date Night — v0.52.8
-- Nama tampilan game menjadi **Ular Tangga Cinta** dengan identitas visual Date Night Edition. Game ID internal `snakesladders` tidak berubah.
-- Palet utama memakai blush pink, rose, lavender, cream, dan aksen gold.
-- Papan memakai ubin bernuansa pastel; kotak 1 ditandai amplop awal kisah dan kotak 50 ditandai simbol dua hati. Beberapa kotak menampilkan ornamen hati tipis.
-- Tangga divisualkan dengan aksen emas sebagai **tangga kenangan**, sedangkan ular memakai warna rose sebagai **ular drama**. Posisi dan fungsi logika ular/tangga tidak berubah.
-- Kartu pemain, dadu, tombol, kartu tantangan, riwayat, hasil, kartu homepage, dan pilihan mode lobby mengikuti tema Date Night.
-- Mode Klasik tetap dipaparkan sebagai jalur kenangan; mode Variatif sebagai kejutan baru.
-- Tidak ada perubahan pada mekanik 50 kotak, bounce, bank tantangan, roll request, animasi dadu bersama, struktur Firebase, atau Firebase Rules.
+Automated test dan pemeriksaan sintaks lokal telah lulus. Firebase Emulator, deployment ke project produksi, serta pengujian visual pada beragam perangkat fisik belum dilakukan. JSON Rules yang valid dan test statis tidak menggantikan pengujian authorization runtime.

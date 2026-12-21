@@ -1,3 +1,14 @@
+# Changelog — Diri. Playroom Date
+
+## v0.52.10 — Ular Tangga LDR: Truth or Dare Reference Board
+- Menambahkan header scrapbook LDR berdasarkan referensi pengguna: suasana video call dan pertemuan di bandara.
+- Mengganti tampilan Ular Tangga Cinta dengan tema “50 Langkah Menuju Temu” dan isi 50 kotak aktivitas/Truth/Dare.
+- Menggambar ular serta tangga sebagai rute SVG yang mengikuti grid desktop dan mobile.
+- Memperluas bank tantangan menjadi 113 prompt unik dengan pool khusus sesuai tema kotak.
+- Memilih tantangan berdasarkan kotak pendaratan sebelum efek ular/tangga.
+- Memperketat Firebase Rules untuk outcome tantangan sesuai role.
+- Mempertahankan mode Klasik/Variatif, 50 kotak, pantulan, animasi dadu bersama, multiplayer, dan post-game lobby.
+
 ## v0.52.7 — Ular Tangga 50 Kotak, Tantangan Pasangan & Dadu Bersama
 - Mengubah papan Ular Tangga dari 100 kotak menjadi 50 kotak dengan grid zig-zag 10×5 dan pantulan tepat setelah kotak 50.
 - Mengubah papan Klasik menjadi 6 tangga/6 ular dan papan Variatif menjadi 6 tangga/6 ular deterministik per session seed.
@@ -495,9 +506,17 @@
 - Regression tests cover unique prompts, category variety, rematch history, and bank recycling after exhaustion.
 
 
-## v0.52.8 — Ular Tangga Cinta · Date Night Theme
+## v0.52.9 — Ular Tangga Cinta · Date Night Theme
 - Rebrand visible game presentation to Ular Tangga Cinta / Date Night Edition without changing the internal `snakesladders` game ID.
 - Apply blush pink, rose, lavender, cream, and gold visual styling to the game shell, board cells, players, dice, challenge card, history, results, lobby mode selector, and homepage preview.
 - Add start/finish romantic markers and subtle heart accents; ladder and snake positions and game logic remain unchanged.
 - Rename visible concepts to tangga kenangan and ular drama; clarify Klasik and Variatif modes as jalur kenangan and kejutan baru.
 - No Firebase Rules or database schema changes.
+
+
+## v0.52.9 — Ular Tangga Cinta: Clear Board & Mode Picker
+- Mengganti garis ular/tangga yang saling bertumpuk dengan label tujuan pada petak asal serta legenda pasangan jalur yang jelas.
+- Mengganti pemilih mode di lobi menjadi dua kartu pilihan Klasik dan Variatif yang selalu dapat diubah Host sebelum sesi dimulai.
+- Perubahan mode mengatur ulang Ready kedua pemain agar pilihan baru disetujui bersama.
+- Memperbaiki label konfirmasi tantangan agar nama Player 1 dan Player 2 selalu benar dan tidak bergantung pada sisi perangkat yang sedang melihat.
+- Mempertahankan papan 50 kotak, pantulan dadu, tantangan pasangan, animasi dadu bersama, dan alur kembali ke lobi.
