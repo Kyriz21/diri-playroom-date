@@ -14,6 +14,9 @@ export const CLASSIC_BOARD = Object.freeze({
   ])
 });
 
+export const SNAKES_LADDERS_EMPTY_SQUARES = Object.freeze([6, 8, 13, 18, 20, 24, 26, 29, 32, 36, 41, 43, 46, 49]);
+const EMPTY_STORY_SQUARES = new Set(SNAKES_LADDERS_EMPTY_SQUARES);
+
 export const SQUARE_STORIES = Object.freeze([
   { square: 1, icon: '💌', title: 'START · Jadian LDR', kind: 'start', pool: '' },
   { square: 2, icon: '🍱', title: 'Makan Online Bareng', kind: 'activity', pool: 'date' },
@@ -65,7 +68,9 @@ export const SQUARE_STORIES = Object.freeze([
   { square: 48, icon: '💓', title: 'Deg-degan Mau Ketemu', kind: 'activity', pool: 'reunion' },
   { square: 49, icon: '💬', title: 'Kata pertama saat akhirnya bertemu?', kind: 'truth', pool: 'truth-future' },
   { square: 50, icon: '💑', title: 'FINISH · AKHIRNYA KETEMU!', kind: 'finish', pool: '' }
-]);
+].map(story => EMPTY_STORY_SQUARES.has(story.square)
+  ? Object.freeze({ square: story.square, icon: '', title: '', kind: 'empty', pool: '' })
+  : Object.freeze(story)));
 
 export const COUPLE_CHALLENGES = Object.freeze([
   // Truth — rindu, perasaan, dan keseharian

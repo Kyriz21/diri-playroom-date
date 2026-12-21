@@ -1,10 +1,10 @@
-import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.10';
+import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.11';
 import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.6';
 import {
-  SNAKES_LADDERS_MODE, buildSnakesLaddersBoardCells,
+  SNAKES_LADDERS_MODE, SNAKES_LADDERS_EMPTY_SQUARES, buildSnakesLaddersBoardCells,
   getSnakesLaddersBoard, resolveSnakesLaddersMove,
-  hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge, buildSnakesLaddersRouteSvg
-} from './snakes-ladders-logic.js?v=0.52.10';
+  hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge
+} from './snakes-ladders-logic.js?v=0.52.11';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const otherRole = role => role === 'host' ? 'guest' : 'host';
@@ -35,13 +35,14 @@ function buildBoardRouteLegend(board) {
     <span><i class="sl-legend-icon is-snake">🐍</i><b>Ular</b><small>Rintangan LDR</small></span>
     <span><i class="sl-legend-icon is-truth">♡</i><b>TRUTH</b><small>Jawab jujur</small></span>
     <span><i class="sl-legend-icon is-dare">★</i><b>DARE</b><small>Lakukan tantangan</small></span>
-    <small class="sl-board-count">${board.ladders.length} tangga · ${board.snakes.length} ular</small>
+    <span><i class="sl-legend-icon is-empty">· ·</i><b>PETAK JEDA</b><small>Tanpa tantangan</small></span>
+    <small class="sl-board-count">${board.ladders.length} tangga · ${board.snakes.length} ular · ${SNAKES_LADDERS_EMPTY_SQUARES.length} petak jeda</small>
   </section>`;
 }
 
 function ldrHero(code) {
   return `<section class="sl-ldr-hero" aria-label="Ular Tangga Cinta — edisi LDR Truth or Dare, 50 langkah menuju temu">
-    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.10" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
+    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.11" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
     <span class="sl-hero-caption">DATE NIGHT EDITION · ROOM ${esc(code)} · 50 LANGKAH MENUJU TEMU</span>
   </section>`;
 }
@@ -119,7 +120,8 @@ export function mountSnakesLadders(root, context) {
 
   function boardCell(cell) {
     const square = cell.square;
-    const story = getSquareStory(square) || { icon: '♡', title: 'Momen bersama', kind: 'activity' };
+    const story = getSquareStory(square) || { icon: '', title: '', kind: 'empty', pool: '' };
+    const isEmpty = story.kind === 'empty';
     const ladderDestination = laddersFrom.get(square);
     const snakeDestination = snakesFrom.get(square);
     const ladder = Number.isFinite(ladderDestination);
@@ -128,20 +130,21 @@ export function mountSnakesLadders(root, context) {
     const classes = [
       'sl-cell', `is-${story.kind}`, (square % 2 ? 'is-odd' : 'is-even'),
       square === 1 ? 'is-start' : '', square === 50 ? 'is-finish' : '',
-      ladder ? 'has-ladder' : '', snake ? 'has-snake' : ''
+      isEmpty ? 'is-empty' : '', ladder ? 'has-ladder' : '', snake ? 'has-snake' : ''
     ].filter(Boolean).join(' ');
     const marker = ladder
       ? `<span class="sl-cell-route is-ladder" title="Tangga dari ${square} ke ${ladderDestination}">🪜 ${ladderDestination}</span>`
       : snake
         ? `<span class="sl-cell-route is-snake" title="Ular dari ${square} ke ${snakeDestination}">🐍 ${snakeDestination}</span>`
         : '';
-    const kindLabel = story.kind === 'truth' ? 'TRUTH' : story.kind === 'dare' ? 'DARE' : story.kind === 'start' ? 'MULAI' : story.kind === 'finish' ? 'FINISH' : 'MOMEN';
+    const kindLabel = story.kind === 'truth' ? 'TRUTH' : story.kind === 'dare' ? 'DARE' : story.kind === 'start' ? 'MULAI' : story.kind === 'finish' ? 'FINISH' : story.kind === 'empty' ? '' : 'MOMEN';
     const kindIcon = story.kind === 'truth' ? '♡' : story.kind === 'dare' ? '★' : '';
-    return `<div class="sl-cell ${classes}" data-square="${square}" aria-label="Kotak ${square}: ${esc(story.title)}">
+    const content = isEmpty
+      ? '<span class="sl-cell-empty-doodle" aria-hidden="true">✧</span>'
+      : `<span class="sl-cell-kind">${kindIcon ? `<i>${kindIcon}</i>` : ''}${kindLabel}</span><span class="sl-cell-art" aria-hidden="true">${story.icon}</span><strong class="sl-cell-title">${esc(story.title)}</strong>`;
+    return `<div class="sl-cell ${classes}" data-square="${square}" aria-label="Kotak ${square}${isEmpty ? ': petak jeda tanpa tantangan' : `: ${esc(story.title)}`}" ${isEmpty ? 'title="Petak jeda · lanjutkan perjalanan"' : ''}>
       <small class="sl-cell-number">${square}</small>
-      <span class="sl-cell-kind">${kindIcon ? `<i>${kindIcon}</i>` : ''}${kindLabel}</span>
-      <span class="sl-cell-art" aria-hidden="true">${story.icon}</span>
-      <strong class="sl-cell-title">${esc(story.title)}</strong>
+      ${content}
       ${marker}
       <div class="sl-cell-tokens">${tokens}</div>
     </div>`;
@@ -195,15 +198,13 @@ export function mountSnakesLadders(root, context) {
     const history = Array.isArray(meta?.history) ? meta.history.slice(-5).reverse() : [];
     const challengeActive = meta?.phase === 'challenge';
     const visibleCells = getVisibleBoardCells();
-    const boardColumns = Math.max(...visibleCells.map(cell => cell.col)) + 1;
-    const boardRows = Math.max(...visibleCells.map(cell => cell.row)) + 1;
     return `<section class="sl-game-panel">
       <div class="sl-player-strip">
         <article class="sl-player-card is-host ${meta?.phase === 'playing' && turn === 'host' ? 'is-active' : ''}"><span class="sl-player-token sl-token-host">1</span><div><small>PLAYER 1</small><strong>${esc(names.host)}</strong><span>Kotak ${positions.host}</span></div><b>${positions.host === 50 ? 'FINISH' : ''}</b></article>
         <article class="sl-player-card is-guest ${meta?.phase === 'playing' && turn === 'guest' ? 'is-active' : ''}"><span class="sl-player-token sl-token-guest">2</span><div><small>PLAYER 2</small><strong>${esc(names.guest)}</strong><span>Kotak ${positions.guest}</span></div><b>${positions.guest === 50 ? 'FINISH' : ''}</b></article>
       </div>
-      <div class="sl-board-head"><div><span class="sl-kicker">PETA PERJALANAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga kemajuan · ${board.snakes.length} rintangan LDR</strong></div><span class="sl-turn-pill">${challengeActive ? 'MISI BERJALAN' : rolling ? 'DADU DIKOCOK' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
-      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}${buildSnakesLaddersRouteSvg(board, boardColumns, boardRows)}</div></div>${buildBoardRouteLegend(board)}
+      <div class="sl-board-head"><div><span class="sl-kicker">PETA PERJALANAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga · ${board.snakes.length} ular · ${SNAKES_LADDERS_EMPTY_SQUARES.length} petak jeda</strong></div><span class="sl-turn-pill">${challengeActive ? 'MISI BERJALAN' : rolling ? 'DADU DIKOCOK' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
+      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}</div></div>${buildBoardRouteLegend(board)}
       ${challengeActive ? challengePanel() : ''}
       <div class="sl-game-controls ${challengeActive ? 'is-challenge-wait' : ''}">
         <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU CINTA SEDANG DIKOCOK' : 'LEMPARAN TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Siap menentukan langkah?'}</strong><span>${rolling ? 'Kalian melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu dan lanjutkan cerita kalian.'}</span></div></div>
@@ -214,9 +215,10 @@ export function mountSnakesLadders(root, context) {
     </section>`;
   }
 
-  function effectLabel(effect) {
+  function effectLabel(effect, tileKind = '') {
+    if (tileKind === 'empty' && (!effect || effect === 'none')) return 'Petak jeda · tanpa tantangan';
     const labels = {
-      none: 'Langkah biasa', ladder: 'Naik tangga', snake: 'Turun ular', bounce: 'Melewati 50, memantul kembali',
+      none: 'Langkah biasa', empty: 'Petak jeda · tanpa tantangan', ladder: 'Naik tangga', snake: 'Turun ular', bounce: 'Melewati 50, memantul kembali',
       'bounce-ladder': 'Memantul, lalu naik tangga', 'bounce-snake': 'Memantul, lalu turun ular'
     };
     return labels[effect] || 'Langkah selesai';
@@ -342,7 +344,7 @@ export function mountSnakesLadders(root, context) {
       const lastRoll = {
         requestId: request.requestId, role: requestRole, dice, from,
         landedOn: move.landedOn, destination: move.destination,
-        effect: move.effect, at: serverTimestamp(), bonusTurn: move.bonusTurn,
+        effect: move.effect, tileKind: getSquareStory(move.landedOn)?.kind || 'empty', at: serverTimestamp(), bonusTurn: move.bonusTurn,
         path: move.path
       };
       const history = [...(Array.isArray(refreshed.history) ? refreshed.history : []), {
@@ -354,8 +356,8 @@ export function mountSnakesLadders(root, context) {
       const challenge = winner ? null : selectSquareChallenge(move.landedOn, refreshed.lastChallengeId, secureRandomUnit);
       const next = {
         ...refreshed,
-        phase: winner ? 'result' : 'challenge',
-        positions, currentTurn: requestRole,
+        phase: winner ? 'result' : challenge ? 'challenge' : 'playing',
+        positions, currentTurn: challenge ? requestRole : nextTurn,
         turnCount: Number(refreshed.turnCount || 0) + 1,
         winner, lastRoll, history, updatedAt: serverTimestamp(),
         lastChallengeId: challenge?.id || refreshed.lastChallengeId || ''

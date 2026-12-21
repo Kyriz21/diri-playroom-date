@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   CLASSIC_BOARD, COUPLE_CHALLENGES, SQUARE_STORIES, SNAKES_LADDERS_MODE,
-  SNAKES_LADDERS_BOARD_SIZE, buildDicePath, buildSnakesLaddersBoardCells,
+  SNAKES_LADDERS_BOARD_SIZE, SNAKES_LADDERS_EMPTY_SQUARES, buildDicePath, buildSnakesLaddersBoardCells,
   createVariedBoard, getSnakesLaddersBoard, getSquareCoordinates,
   hashBoardSeed, resolveSnakesLaddersMove, selectCoupleChallenge, getSquareStory, selectSquareChallenge, buildSnakesLaddersRouteSvg,
   getSharedDiceFaceIndex
@@ -23,7 +23,7 @@ test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua ak
   assert.match(app, /data-action="open-snake-create"/);
   assert.match(app, /data-action="open-snake-join"/);
   assert.match(app, /data-lobby-setting="snakesladders-mode"/);
-  assert.match(app, /snakes-ladders\.js\?v=0\.52\.10/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.11/);
   assert.match(app, /50 LANGKAH MENUJU TEMU/);
   assert.match(app, /Ular Tangga Cinta/);
 });
@@ -171,7 +171,7 @@ test('Ular Tangga memiliki hasil, tantangan setiap pendaratan, animasi dadu bers
   assert.match(game, /data-sl-action="finish"/);
   assert.match(game, /onBack\?\.\(\{ finished: true \}\)/);
   assert.match(game, /selectSquareChallenge\(move\.landedOn, refreshed\.lastChallengeId/);
-  assert.match(game, /phase: winner \? 'result' : 'challenge'/);
+  assert.match(game, /phase: winner \? 'result' : challenge \? 'challenge' : 'playing'/);
   assert.match(game, /next\.activeChallenge = \{/);
   assert.match(game, /data-sl-action="ack-challenge"/);
   assert.match(game, /challengeAckRef\('host'\)/);
@@ -233,7 +233,7 @@ test('animasi dadu dibagikan ke Host dan Guest melalui snapshot yang sama dan ja
 test('setiap pendaratan non-final menerbitkan tantangan untuk pemain yang bergerak dan mengunci giliran', async () => {
   const game = await read('../js/games/snakes-ladders.js');
   assert.match(game, /const challenge = winner \? null : selectSquareChallenge\(move\.landedOn, refreshed\.lastChallengeId, secureRandomUnit\)/);
-  assert.match(game, /phase: winner \? 'result' : 'challenge'/);
+  assert.match(game, /phase: winner \? 'result' : challenge \? 'challenge' : 'playing'/);
   assert.match(game, /role: requestRole,\s*square: move\.landedOn/);
   assert.match(game, /category: challenge\.category, kind: challenge\.kind, prompt: challenge\.prompt/);
   assert.match(game, /if \(assigned\)/);
@@ -276,17 +276,16 @@ test('mode papan dapat dipilih Host meski salah satu pemain sudah Ready dan peru
   assert.match(service, /lobby\/gameSettings\/snakesLadders\/mode/);
 });
 
-test('papan menggambar ular dan tangga secara dekoratif di belakang isi kotak', async () => {
+test('papan tetap menunjukkan tujuan ular/tangga dengan badge, tanpa garis overlay yang menumpuk', async () => {
   const game = await read('../js/games/snakes-ladders.js');
   const css = await read('../css/snakes-ladders.css');
   assert.match(game, /function buildBoardRouteLegend\(board\)/);
   assert.match(game, /sl-cell-route is-ladder/);
   assert.match(game, /sl-cell-route is-snake/);
-  assert.match(game, /buildSnakesLaddersRouteSvg\(board, boardColumns, boardRows\)/);
-  assert.match(css, /\.sl-board-routes/);
-  assert.match(css, /\.sl-ladder-rail/);
-  assert.match(css, /\.sl-snake-body/);
+  assert.doesNotMatch(game, /buildSnakesLaddersRouteSvg\(board, boardColumns, boardRows\)/);
+  assert.match(css, /\.sl-board-routes\{display:none!important\}/);
   assert.match(css, /\.sl-cell-art,\s*\.sl-ldr-edition \.sl-cell-title/);
+  assert.match(css, /env\(safe-area-inset-bottom/);
 });
 
 test('panel tantangan menampilkan Player 1 dan Player 2 dengan nama aktual dan ACK pasangan yang benar', async () => {
@@ -330,7 +329,10 @@ test('50 petak LDR memiliki cerita dan kategori yang sesuai dengan edisi Truth o
   assert.equal(getSquareStory(50).kind, 'finish');
   assert.equal(getSquareStory(3).kind, 'truth');
   assert.equal(getSquareStory(5).kind, 'dare');
-  assert.ok(SQUARE_STORIES.slice(1, -1).every(item => item.pool && ['truth', 'dare', 'activity'].includes(item.kind)));
+  assert.equal(SNAKES_LADDERS_EMPTY_SQUARES.length, 14);
+  assert.equal(SQUARE_STORIES.filter(item => item.kind === 'empty').length, 14);
+  assert.ok(SQUARE_STORIES.filter(item => item.square > 1 && item.square < 50 && item.kind !== 'empty').every(item => item.pool && ['truth', 'dare', 'activity'].includes(item.kind)));
+  assert.ok(SQUARE_STORIES.filter(item => item.kind === 'empty').every(item => !item.title && !item.icon && !item.pool));
   assert.ok(SQUARE_STORIES.some(item => item.title.includes('Video Call')));
   assert.ok(SQUARE_STORIES.some(item => item.title.includes('Bandara') || item.title.includes('airport') || item.title.includes('Airport')));
 });
@@ -338,6 +340,7 @@ test('50 petak LDR memiliki cerita dan kategori yang sesuai dengan edisi Truth o
 test('setiap petak cerita memiliki bank tantangan acak khusus dan tidak mengulang ID yang sama berturut-turut', () => {
   for (let square = 2; square <= 49; square += 1) {
     const story = getSquareStory(square);
+    if (story.kind === 'empty') { assert.equal(selectSquareChallenge(square), null, `petak jeda ${square} tanpa tantangan`); continue; }
     const selected = selectSquareChallenge(square, '', () => 0.1);
     assert.ok(selected, `tantangan petak ${square}`);
     assert.equal(selected.square, square);
@@ -350,6 +353,22 @@ test('setiap petak cerita memiliki bank tantangan acak khusus dan tidak mengulan
   }
   assert.equal(selectSquareChallenge(1), null);
   assert.equal(selectSquareChallenge(50), null);
+});
+
+
+test('petak jeda tidak mengunci fase challenge dan giliran otomatis diteruskan', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  const logic = await read('../js/games/snakes-ladders-logic.js');
+  const css = await read('../css/snakes-ladders.css');
+  assert.match(logic, /SNAKES_LADDERS_EMPTY_SQUARES = Object\.freeze\(\[6, 8, 13, 18, 20, 24, 26, 29, 32, 36, 41, 43, 46, 49\]\)/);
+  assert.match(logic, /kind: 'empty', pool: ''/);
+  assert.match(logic, /if \(!story \|\| !story\.pool\) return null/);
+  assert.match(game, /phase: winner \? 'result' : challenge \? 'challenge' : 'playing'/);
+  assert.match(game, /positions, currentTurn: challenge \? requestRole : nextTurn/);
+  assert.match(game, /tileKind: getSquareStory\(move\.landedOn\)\?\.kind/);
+  assert.match(game, /Petak jeda · tanpa tantangan/);
+  assert.match(css, /\.sl-cell\.is-empty/);
+  assert.match(css, /margin-bottom:calc\(72px \+ env\(safe-area-inset-bottom/);
 });
 
 test('SVG rute papan menggambar enam tangga dan enam ular pada layout desktop serta mobile', () => {
