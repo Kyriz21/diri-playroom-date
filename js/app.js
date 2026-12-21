@@ -1,5 +1,5 @@
-import { canStartGame, getPlayerRole, isRoomExpired, normalizeRoomCode, roleLabel, isSelectableGameId, needsExplicitLobby } from './room-utils.js?v=0.52.8';
-import { GAME_LABELS } from './constants.js?v=0.52.8';
+import { canStartGame, getPlayerRole, isRoomExpired, normalizeRoomCode, roleLabel, isSelectableGameId, needsExplicitLobby } from './room-utils.js?v=0.52.10';
+import { GAME_LABELS } from './constants.js?v=0.52.10';
 import { saveRoomCode, loadRoomCode, clearRoomCode, saveDisplayName, loadDisplayName } from './services/room-session.js';
 
 const appRoot = document.querySelector('#app');
@@ -325,7 +325,7 @@ function renderLanding() {
         <article class="game-catalog-card" data-game-card="snakesladders">
           <div class="game-catalog-index"><span>MINI GAME 06 · DATE NIGHT EDITION</span></div>
           <div class="game-catalog-info"><h2>Ular Tangga Cinta <i>💗</i></h2><p>Jalani 50 langkah cerita bersama. Naiki tangga kenangan, hadapi ular drama, dan temukan misi romantis di setiap pendaratan.</p></div>
-          <div class="game-catalog-preview"><div class="sl-home-preview" aria-hidden="true"><div class="sl-home-top"><span>♡ DATE NIGHT SNAKES & LADDERS</span><span>1—50</span></div><div class="sl-home-board"><i class="sl-home-ladder l1">↗</i><i class="sl-home-ladder l2">↗</i><i class="sl-home-snake s1">〰</i><i class="sl-home-snake s2">〰</i><b>41</b><b>42</b><b>43</b><b>44</b><b>45</b><b>46</b><b>47</b><b>48</b><b>49</b><b>50</b><b>40</b><b>39</b><b>38</b><b>37</b><b>36</b><b>35</b><b>34</b><b>33</b><b>32</b><b>31</b><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b><b>28</b><b>29</b><b>30</b><b>20</b><b>19</b><b>18</b><b>17</b><b>16</b><b>15</b><b>14</b><b>13</b><b>12</b><b>11</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><span class="sl-home-token one">1</span><span class="sl-home-token two">2</span></div><div class="sl-home-bottom"><span>💌 TANTANGAN PASANGAN</span><strong>DUA HATI · SATU TUJUAN</strong></div></div></div>
+          <div class="game-catalog-preview"><div class="sl-home-preview" aria-hidden="true"><img class="sl-home-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.10" alt=""><div class="sl-home-top"><span>♡ LDR · TRUTH OR DARE</span><span>1—50</span></div><div class="sl-home-board"><i class="sl-home-ladder l1">↗</i><i class="sl-home-ladder l2">↗</i><i class="sl-home-snake s1">〰</i><i class="sl-home-snake s2">〰</i><b>41</b><b>42</b><b>43</b><b>44</b><b>45</b><b>46</b><b>47</b><b>48</b><b>49</b><b>50</b><b>40</b><b>39</b><b>38</b><b>37</b><b>36</b><b>35</b><b>34</b><b>33</b><b>32</b><b>31</b><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b><b>28</b><b>29</b><b>30</b><b>20</b><b>19</b><b>18</b><b>17</b><b>16</b><b>15</b><b>14</b><b>13</b><b>12</b><b>11</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><span class="sl-home-token one">1</span><span class="sl-home-token two">2</span></div><div class="sl-home-bottom"><span>💌 TRUTH · DARE · MOMEN LDR</span><strong>50 LANGKAH MENUJU TEMU</strong></div></div></div>
           <div class="game-catalog-actions"><button class="button button-primary button-small" data-action="open-snake-create">Buat sesi</button><button class="button button-secondary button-small" data-action="open-snake-join">Gabung sesi</button></div>
         </article>
         <article class="game-catalog-card" data-game-card="lovematch">
@@ -387,7 +387,7 @@ function renderWaitingRoom(room, current) {
         <div class="brain-lobby-code"><small>KODE UNDANGAN</small><strong>${escapeHtml(current.code)}</strong><button class="button button-secondary button-small" data-action="copy-code">Salin kode</button></div>
         ${room.lobby?.lastResult ? `<section class="brain-lobby-postgame"><span class="date-kicker">SESI SEBELUMNYA</span><h2>${escapeHtml(GAME_LABELS[room.lobby.lastResult.gameId] || activityName)} ${room.lobby.lastResult.status === 'stopped' ? 'dihentikan' : 'selesai'}</h2><p>Ingin mengulang permainan ini bersama pasangan?</p><div class="brain-lobby-postgame-actions"><button class="button button-secondary" data-action="leave-room">${current.role === 'host' ? 'Bubarkan room' : 'Keluar room'}</button><span>${current.role === 'host' ? 'Room akan ditutup untuk kedua pemain.' : 'Kamu keluar, room tetap tersedia untuk Host.'}</span></div></section>` : ''}
         <div class="brain-lobby-players">${playerCard('host', room.host, 'is-pink')}<div class="brain-lobby-versus">${gameId === 'arcade' ? '＋' : 'VS'}</div>${playerCard('guest', room.guest, 'is-blue')}</div>
-        ${gameId === 'snakesladders' ? `<section class="sl-lobby-mode"><div><small>ATUR PETUALANGAN</small><strong>Pilih suasana papan</strong><p>${current.role === 'host' ? 'Pilih jalur kenangan atau kejutan sebelum kalian siap bermain.' : 'Host memilih suasana papan untuk petualangan kalian.'}</p></div>${current.role === 'host' ? `<select data-lobby-setting="snakesladders-mode" ${ready.host || ready.guest ? 'disabled' : ''}><option value="classic" ${(room.lobby?.gameSettings?.snakesLadders?.mode || 'classic') === 'classic' ? 'selected' : ''}>Klasik · jalur kenangan</option><option value="varied" ${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'selected' : ''}>Variatif · kejutan baru</option></select>` : `<span class="sl-mode-readonly">${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'Variatif · kejutan baru' : 'Klasik · jalur kenangan'}</span>`}</section>` : ''}
+        ${gameId === 'snakesladders' ? `<section class="sl-lobby-mode"><div class="sl-lobby-mode-copy"><small>ATUR PETUALANGAN</small><strong>Pilih suasana papan</strong><p>${current.role === 'host' ? 'Pilih mode sebelum memulai. Mode tetap bisa diganti meski kamu atau pasangan sudah menekan Siap.' : 'Mode papan dipilih oleh Host. Pilihan yang aktif akan digunakan oleh kedua pemain.'}</p></div>${current.role === 'host' ? `<fieldset class="sl-mode-picker" aria-label="Pilih mode Ular Tangga"><label class="sl-mode-choice ${(room.lobby?.gameSettings?.snakesLadders?.mode || 'classic') === 'classic' ? 'is-selected' : ''}"><input type="radio" name="snakesladders-mode" data-lobby-setting="snakesladders-mode" value="classic" ${(room.lobby?.gameSettings?.snakesLadders?.mode || 'classic') === 'classic' ? 'checked' : ''}><span class="sl-mode-choice-icon">♡</span><span class="sl-mode-choice-text"><b>Klasik</b><small>Ular dan tangga selalu di posisi yang sama.</small></span></label><label class="sl-mode-choice ${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'is-selected' : ''}"><input type="radio" name="snakesladders-mode" data-lobby-setting="snakesladders-mode" value="varied" ${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'checked' : ''}><span class="sl-mode-choice-icon">✦</span><span class="sl-mode-choice-text"><b>Variatif</b><small>Susunan baru di setiap room.</small></span></label><small class="sl-mode-picker-note">Mengganti mode akan mengatur ulang status Siap kedua pemain.</small></fieldset>` : `<div class="sl-mode-readonly"><b>${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? '✦ Variatif' : '♡ Klasik'}</b><small>${room.lobby?.gameSettings?.snakesLadders?.mode === 'varied' ? 'Susunan baru di setiap room.' : 'Ular dan tangga selalu di posisi yang sama.'}</small></div>`}</section>` : ''}
         <div class="brain-lobby-controls">
           ${!bothOnline ? `<div class="brain-lobby-wait-note"><span class="brain-lobby-pulse"></span> ${membersJoined ? 'Menunggu koneksi kedua perangkat…' : 'Menunggu pemain kedua…'}</div>` : `<button class="button ${ready[current.role] ? 'button-secondary' : 'button-primary'}" data-action="toggle-room-ready">${ready[current.role] ? 'Batalkan kesiapan' : room.lobby?.lastResult ? 'Saya siap main ulang ✓' : 'Saya siap bermain ✓'}</button>`}
           ${current.role === 'host' ? `<button class="button button-primary brain-lobby-start" data-action="start-room-game" ${bothReady ? '' : 'disabled'}>${room.lobby?.lastResult ? 'Main ulang' : 'Mulai'} ${escapeHtml(activityName)} →</button>` : `<p class="brain-lobby-wait-note">${bothReady ? 'Kalian berdua siap. Menunggu pembuat sesi memulai…' : 'Tunggu sampai kedua pemain online dan siap.'}</p>`}
@@ -437,7 +437,7 @@ function renderActiveSession(room, current) {
   const modulePromise = ENGINE_GAME_IDS.has(session.gameId)
     ? import('./games/engine.js?v=0.52.6').then(module => ({ mount: module.mountGame }))
     : isSnakesLadders
-      ? import('./games/snakes-ladders.js?v=0.52.8').then(module => ({ mount: module.mountSnakesLadders }))
+      ? import('./games/snakes-ladders.js?v=0.52.10').then(module => ({ mount: module.mountSnakesLadders }))
     : isTypingRace
     ? import('./games/typing-race.js?v=0.52.4').then(module => ({ mount: module.mountTypingRace }))
     : isBomberArena
@@ -694,18 +694,22 @@ document.addEventListener('click', async (event) => {
 });
 
 document.addEventListener('change', async (event) => {
-  const select = event.target.closest('[data-lobby-setting="snakesladders-mode"]');
-  if (!select) return;
+  const choice = event.target.closest('input[data-lobby-setting="snakesladders-mode"]');
+  if (!choice || !choice.checked) return;
   const current = state.currentRoom;
   if (!current || current.role !== 'host') return;
-  select.disabled = true;
+  const picker = choice.closest('.sl-mode-picker');
+  const inputs = picker ? [...picker.querySelectorAll('input[data-lobby-setting="snakesladders-mode"]')] : [choice];
+  inputs.forEach(input => { input.disabled = true; });
   try {
-    await backend.rooms.setSnakesLaddersMode({ code: current.code, uid: state.player.uid, mode: select.value });
-    showToast(`Mode Ular Tangga diubah ke ${select.value === 'varied' ? 'Variatif' : 'Klasik'}.` , 'success');
+    await backend.rooms.setSnakesLaddersMode({ code: current.code, uid: state.player.uid, mode: choice.value });
+    showToast(`Mode Ular Tangga diubah ke ${choice.value === 'varied' ? 'Variatif' : 'Klasik'}. Status Siap kedua pemain diatur ulang.`, 'success');
   } catch (error) {
     showToast(friendlyError(error), 'error');
   } finally {
-    if (select.isConnected) select.disabled = Boolean(current.room?.lobby?.ready?.host || current.room?.lobby?.ready?.guest);
+    // Only unlock this DOM instance. A room subscription may already have
+    // replaced it with the authoritative selected mode from Firebase.
+    inputs.forEach(input => { if (input.isConnected) input.disabled = false; });
   }
 });
 

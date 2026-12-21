@@ -1,10 +1,10 @@
-import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.7';
+import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.10';
 import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.6';
 import {
   SNAKES_LADDERS_MODE, buildSnakesLaddersBoardCells,
-  getSnakesLaddersBoard, getSquareCoordinates, resolveSnakesLaddersMove,
-  hashBoardSeed, selectCoupleChallenge, getSharedDiceFaceIndex
-} from './snakes-ladders-logic.js?v=0.52.7';
+  getSnakesLaddersBoard, resolveSnakesLaddersMove,
+  hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge, buildSnakesLaddersRouteSvg
+} from './snakes-ladders-logic.js?v=0.52.10';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const otherRole = role => role === 'host' ? 'guest' : 'host';
@@ -29,29 +29,21 @@ function secureDiceRoll() {
 
 const wait = milliseconds => new Promise(resolve => window.setTimeout(resolve, Math.max(0, milliseconds)));
 
-function buildBoardSvg(board) {
-  const ladders = (board.ladders || []).map(({ from, to }) => {
-    const a = getSquareCoordinates(from), b = getSquareCoordinates(to);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const px = (-dy / length) * 0.75, py = (dx / length) * 0.75;
-    const x1 = a.x + px, y1 = a.y + py, x2 = b.x + px, y2 = b.y + py;
-    const x3 = a.x - px, y3 = a.y - py, x4 = b.x - px, y4 = b.y - py;
-    const rungs = [0.18, 0.38, 0.58, 0.78].map(t => {
-      const lx = a.x + dx * t, ly = a.y + dy * t;
-      return `<line x1="${lx + px}" y1="${ly + py}" x2="${lx - px}" y2="${ly - py}"/>`;
-    }).join('');
-    return `<g class="sl-ladder-line"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x3}" y1="${y3}" x2="${x4}" y2="${y4}"/>${rungs}</g>`;
-  }).join('');
-  const snakes = (board.snakes || []).map(({ from, to }, index) => {
-    const a = getSquareCoordinates(from), b = getSquareCoordinates(to);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const offset = index % 2 ? 7 : -7;
-    const c1x = a.x + dx * 0.34 + offset, c1y = a.y + dy * 0.34 - offset;
-    const c2x = a.x + dx * 0.68 - offset, c2y = a.y + dy * 0.68 + offset;
-    return `<g class="sl-snake-line"><path d="M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}"/><circle cx="${a.x}" cy="${a.y}" r="1.2"/><circle class="sl-snake-tail" cx="${b.x}" cy="${b.y}" r=".8"/></g>`;
-  }).join('');
-  return `<svg class="sl-board-links" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${ladders}${snakes}</svg>`;
+function buildBoardRouteLegend(board) {
+  return `<section class="sl-board-legend" aria-label="Legenda papan Ular Tangga LDR">
+    <span><i class="sl-legend-icon is-ladder">🪜</i><b>Tangga</b><small>Kemajuan LDR</small></span>
+    <span><i class="sl-legend-icon is-snake">🐍</i><b>Ular</b><small>Rintangan LDR</small></span>
+    <span><i class="sl-legend-icon is-truth">♡</i><b>TRUTH</b><small>Jawab jujur</small></span>
+    <span><i class="sl-legend-icon is-dare">★</i><b>DARE</b><small>Lakukan tantangan</small></span>
+    <small class="sl-board-count">${board.ladders.length} tangga · ${board.snakes.length} ular</small>
+  </section>`;
+}
+
+function ldrHero(code) {
+  return `<section class="sl-ldr-hero" aria-label="Ular Tangga Cinta — edisi LDR Truth or Dare, 50 langkah menuju temu">
+    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.10" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
+    <span class="sl-hero-caption">DATE NIGHT EDITION · ROOM ${esc(code)} · 50 LANGKAH MENUJU TEMU</span>
+  </section>`;
 }
 
 export function mountSnakesLadders(root, context) {
@@ -89,7 +81,10 @@ export function mountSnakesLadders(root, context) {
   let unsubscribeClock = null;
   let lastSeenRollId = '';
 
-  const cells = buildSnakesLaddersBoardCells();
+  const getVisibleBoardCells = () => {
+    const narrow = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 620px)').matches : window.innerWidth <= 620;
+    return narrow ? buildSnakesLaddersBoardCells(5, 10) : buildSnakesLaddersBoardCells();
+  };
   const laddersFrom = new Map(board.ladders.map(item => [item.from, item.to]));
   const snakesFrom = new Map(board.snakes.map(item => [item.from, item.to]));
   const currentTurn = () => meta?.currentTurn || 'host';
@@ -124,33 +119,71 @@ export function mountSnakesLadders(root, context) {
 
   function boardCell(cell) {
     const square = cell.square;
-    const ladder = laddersFrom.has(square);
-    const snake = snakesFrom.has(square);
+    const story = getSquareStory(square) || { icon: '♡', title: 'Momen bersama', kind: 'activity' };
+    const ladderDestination = laddersFrom.get(square);
+    const snakeDestination = snakesFrom.get(square);
+    const ladder = Number.isFinite(ladderDestination);
+    const snake = Number.isFinite(snakeDestination);
     const tokens = ['host', 'guest'].filter(playerRole => displayPositions[playerRole] === square).map(playerRole => `<span class="sl-token sl-token-${playerRole}" title="${esc(names[playerRole])}">${playerRole === 'host' ? '1' : '2'}</span>`).join('');
-    const classes = ['sl-cell', (Math.floor((square - 1) / 10) + square) % 2 ? 'is-even' : 'is-odd', square === 1 ? 'is-start' : '', square === 50 ? 'is-finish' : '', ladder ? 'has-ladder' : '', snake ? 'has-snake' : ''].filter(Boolean).join(' ');
-    const marker = ladder ? '<span class="sl-cell-marker is-ladder" title="Tangga kenangan">♡</span>' : snake ? '<span class="sl-cell-marker is-snake" title="Ular drama">〰</span>' : '';
-    const special = square === 1 ? '<span class="sl-cell-special is-start" aria-label="Mulai kisah">💌</span>' : square === 50 ? '<span class="sl-cell-special is-finish" aria-label="Tujuan bersama">💞</span>' : '';
-    const romanticMark = [6, 12, 18, 24, 30, 36, 42, 48].includes(square) ? '<span class="sl-cell-heart" aria-hidden="true">♡</span>' : '';
-    return `<div class="${classes}" data-square="${square}"><small>${square}</small>${marker}${special}${romanticMark}<div class="sl-cell-tokens">${tokens}</div></div>`;
+    const classes = [
+      'sl-cell', `is-${story.kind}`, (square % 2 ? 'is-odd' : 'is-even'),
+      square === 1 ? 'is-start' : '', square === 50 ? 'is-finish' : '',
+      ladder ? 'has-ladder' : '', snake ? 'has-snake' : ''
+    ].filter(Boolean).join(' ');
+    const marker = ladder
+      ? `<span class="sl-cell-route is-ladder" title="Tangga dari ${square} ke ${ladderDestination}">🪜 ${ladderDestination}</span>`
+      : snake
+        ? `<span class="sl-cell-route is-snake" title="Ular dari ${square} ke ${snakeDestination}">🐍 ${snakeDestination}</span>`
+        : '';
+    const kindLabel = story.kind === 'truth' ? 'TRUTH' : story.kind === 'dare' ? 'DARE' : story.kind === 'start' ? 'MULAI' : story.kind === 'finish' ? 'FINISH' : 'MOMEN';
+    const kindIcon = story.kind === 'truth' ? '♡' : story.kind === 'dare' ? '★' : '';
+    return `<div class="sl-cell ${classes}" data-square="${square}" aria-label="Kotak ${square}: ${esc(story.title)}">
+      <small class="sl-cell-number">${square}</small>
+      <span class="sl-cell-kind">${kindIcon ? `<i>${kindIcon}</i>` : ''}${kindLabel}</span>
+      <span class="sl-cell-art" aria-hidden="true">${story.icon}</span>
+      <strong class="sl-cell-title">${esc(story.title)}</strong>
+      ${marker}
+      <div class="sl-cell-tokens">${tokens}</div>
+    </div>`;
   }
 
   function challengePanel() {
     const challenge = meta?.activeChallenge;
     if (!challenge) return '';
+    const assignedRole = challenge.role === 'guest' ? 'guest' : 'host';
     const ownAck = hasAck(role);
-    const assignedAck = hasAck(challenge.role);
-    const partnerRole = otherRole(role);
-    const partnerAck = hasAck(partnerRole);
-    const canAcknowledge = role === challenge.role || assignedAck;
-    const buttonLabel = ownAck ? 'Konfirmasi terkirim ✓' : role === challenge.role ? 'Tantangan selesai' : assignedAck ? 'Konfirmasi pasangan' : 'Menunggu tantangan dilakukan';
+    const hostAck = hasAck('host');
+    const guestAck = hasAck('guest');
+    const assignedAck = assignedRole === 'host' ? hostAck : guestAck;
+    const partnerAck = assignedRole === 'host' ? guestAck : hostAck;
+    const assignedOutcome = (assignedRole === 'host' ? challengeAcks.host : challengeAcks.guest)?.outcome || 'done';
+    const assigned = role === assignedRole;
+    const kind = challenge.kind || (String(challenge.category || '').startsWith('TRUTH') ? 'truth' : String(challenge.category || '').startsWith('DARE') ? 'dare' : 'activity');
+    const badgeLabel = kind === 'truth' ? 'TRUTH · JUJUR' : kind === 'dare' ? 'DARE · TANTANGAN' : 'MOMEN LDR';
+    const assignedStatus = assignedAck ? (assignedOutcome === 'declined' ? '↩ Dilewati' : '✓ Selesai') : '○ Menunggu';
+    const partnerStatus = partnerAck ? '✓ Dikonfirmasi' : '○ Menunggu';
+    let actions = '';
+    if (assigned) {
+      actions = ownAck
+        ? `<button class="button button-primary sl-challenge-ack" disabled>${assignedOutcome === 'declined' ? 'Tantangan dilewati' : 'Tantangan selesai ✓'}</button><p class="sl-challenge-wait-copy">Menunggu pasangan mengonfirmasi.</p>`
+        : `<div class="sl-challenge-actions"><button class="button button-primary sl-challenge-ack" data-sl-action="ack-challenge" data-challenge-outcome="done">Sudah dilakukan ✓</button><button class="button button-quiet sl-challenge-decline" data-sl-action="decline-challenge">Lewati · mundur 2</button></div>`;
+    } else {
+      actions = !assignedAck
+        ? `<button class="button button-primary sl-challenge-ack" disabled>Menunggu ${esc(names[assignedRole])} menyelesaikan misi</button>`
+        : ownAck
+          ? `<button class="button button-primary sl-challenge-ack" disabled>Konfirmasi terkirim ✓</button>`
+          : `<button class="button button-primary sl-challenge-ack" data-sl-action="ack-challenge" data-challenge-outcome="confirmed">Konfirmasi pasangan ✓</button>`;
+    }
     return `<section class="sl-challenge-card" aria-live="polite">
-      <div class="sl-challenge-heading"><span>💌 MISI KENCAN</span><b>KOTAK ${Number(challenge.square) || 0}</b></div>
-      <span class="sl-challenge-category">${esc(challenge.category || 'Tantangan')}</span>
-      <h2>${esc(challenge.prompt || 'Lakukan tantangan kecil bersama pasangan.')}</h2>
-      <p>${isOwnChallenge() ? 'Momen kecil untuk kalian berdua. Selesaikan misinya, lalu tandai sudah dilakukan.' : `${esc(names[challenge.role] || roleName(challenge.role))} mendapat misi kali ini. Beri dukungan dan konfirmasi setelah selesai.`}</p>
-      <div class="sl-challenge-status"><span class="${assignedAck ? 'is-done' : ''}">${assignedAck ? '✓' : '○'} ${esc(roleName(challenge.role))}</span><span class="${partnerAck ? 'is-done' : ''}">${partnerAck ? '✓' : '○'} ${esc(roleName(partnerRole))}</span></div>
-      <button class="button button-primary sl-challenge-ack" data-sl-action="ack-challenge" ${ownAck || !canAcknowledge ? 'disabled' : ''}>${buttonLabel}</button>
-      <small>Dua hati, dua konfirmasi. Setelah itu petualangan berlanjut.</small>
+      <div class="sl-challenge-heading"><span>✉ MISI DI PETAK ${Number(challenge.square) || 0}</span><b>${badgeLabel}</b></div>
+      <div class="sl-challenge-prompt-wrap"><span class="sl-challenge-stamp">${kind === 'truth' ? '♡ JUJUR' : kind === 'dare' ? '✦ BERANI' : '💌 MOMEN'}</span><h2>${esc(challenge.prompt || 'Ciptakan satu momen manis bersama.')}</h2></div>
+      <p>${assigned ? 'Ini giliran misimu. Selesaikan bersama pasangan, lalu konfirmasi.' : `${esc(names[assignedRole])} mendapat misi kali ini. Setelah selesai, konfirmasikan di perangkatmu.`}</p>
+      <div class="sl-challenge-status">
+        <span class="${hostAck ? 'is-done' : ''}"><small>PLAYER 1</small><b>${esc(names.host)}</b><i>${assignedRole === 'host' ? assignedStatus : partnerStatus}</i></span>
+        <span class="${guestAck ? 'is-done' : ''}"><small>PLAYER 2</small><b>${esc(names.guest)}</b><i>${assignedRole === 'guest' ? assignedStatus : partnerStatus}</i></span>
+      </div>
+      ${actions}
+      <small class="sl-challenge-rule">Jika tantangan tidak dilakukan atau dilewati, pemain mundur 2 langkah. Pasangan tetap perlu mengonfirmasi.</small>
     </section>`;
   }
 
@@ -161,13 +194,16 @@ export function mountSnakesLadders(root, context) {
     const rolling = isDiceRolling();
     const history = Array.isArray(meta?.history) ? meta.history.slice(-5).reverse() : [];
     const challengeActive = meta?.phase === 'challenge';
+    const visibleCells = getVisibleBoardCells();
+    const boardColumns = Math.max(...visibleCells.map(cell => cell.col)) + 1;
+    const boardRows = Math.max(...visibleCells.map(cell => cell.row)) + 1;
     return `<section class="sl-game-panel">
       <div class="sl-player-strip">
         <article class="sl-player-card is-host ${meta?.phase === 'playing' && turn === 'host' ? 'is-active' : ''}"><span class="sl-player-token sl-token-host">1</span><div><small>PLAYER 1</small><strong>${esc(names.host)}</strong><span>Kotak ${positions.host}</span></div><b>${positions.host === 50 ? 'FINISH' : ''}</b></article>
         <article class="sl-player-card is-guest ${meta?.phase === 'playing' && turn === 'guest' ? 'is-active' : ''}"><span class="sl-player-token sl-token-guest">2</span><div><small>PLAYER 2</small><strong>${esc(names.guest)}</strong><span>Kotak ${positions.guest}</span></div><b>${positions.guest === 50 ? 'FINISH' : ''}</b></article>
       </div>
-      <div class="sl-board-head"><div><span class="sl-kicker">PETA KENCAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga kenangan · ${board.snakes.length} ular drama</strong></div><span class="sl-turn-pill">${challengeActive ? 'TANTANGAN' : rolling ? 'MENGOCOK DADU' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
-      <div class="sl-board-wrap" data-theme="date-night"><div class="sl-board-grid">${cells.map(boardCell).join('')}</div>${buildBoardSvg(board)}</div>
+      <div class="sl-board-head"><div><span class="sl-kicker">PETA PERJALANAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga kemajuan · ${board.snakes.length} rintangan LDR</strong></div><span class="sl-turn-pill">${challengeActive ? 'MISI BERJALAN' : rolling ? 'DADU DIKOCOK' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
+      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}${buildSnakesLaddersRouteSvg(board, boardColumns, boardRows)}</div></div>${buildBoardRouteLegend(board)}
       ${challengeActive ? challengePanel() : ''}
       <div class="sl-game-controls ${challengeActive ? 'is-challenge-wait' : ''}">
         <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU CINTA SEDANG DIKOCOK' : 'LEMPARAN TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Siap menentukan langkah?'}</strong><span>${rolling ? 'Kalian melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu dan lanjutkan cerita kalian.'}</span></div></div>
@@ -189,17 +225,18 @@ export function mountSnakesLadders(root, context) {
   function resultPanel() {
     const winner = meta?.winner || 'draw';
     const winnerName = winner === 'draw' ? 'Seri!' : `${esc(names[winner])} menang!`;
-    return `<section class="sl-result-panel sl-romance-result"><div class="sl-result-icon">${winner === 'draw' ? '💞' : '💖'}</div><span class="sl-kicker">DATE NIGHT EDITION · ${MODE_LABEL[mode].toUpperCase()}</span><h2>${winnerName}</h2><p>${winner === 'draw' ? 'Kalian tiba di tujuan bersama. Tidak ada yang kalah dalam perjalanan ini.' : `${esc(names[winner])} lebih dulu sampai di tujuan. Terima kasih sudah berbagi perjalanan manis ini.`}</p><div class="sl-final-scores"><div><small>PLAYER 1</small><strong>${meta?.positions?.host || 1}</strong><span>${esc(names.host)}</span></div><div><small>PLAYER 2</small><strong>${meta?.positions?.guest || 1}</strong><span>${esc(names.guest)}</span></div></div><button class="button button-primary" data-sl-action="finish">Kembali ke lobi</button></section>`;
+    return `<section class="sl-result-panel sl-romance-result"><div class="sl-result-icon">${winner === 'draw' ? '💞' : '💖'}</div><span class="sl-kicker">EDISI LDR · ${MODE_LABEL[mode].toUpperCase()}</span><h2>${winnerName}</h2><p>${winner === 'draw' ? 'Kalian tiba di tujuan bersama. Tidak ada yang kalah dalam perjalanan ini.' : `${esc(names[winner])} lebih dulu sampai di tujuan. Terima kasih sudah berbagi perjalanan manis ini.`}</p><div class="sl-final-scores"><div><small>PLAYER 1</small><strong>${meta?.positions?.host || 1}</strong><span>${esc(names.host)}</span></div><div><small>PLAYER 2</small><strong>${meta?.positions?.guest || 1}</strong><span>${esc(names.guest)}</span></div></div><button class="button button-primary" data-sl-action="finish">Kembali ke lobi</button></section>`;
   }
 
   function render() {
     if (destroyed) return;
+    const header = `<header class="sl-header sl-reference-topbar"><div class="sl-topbar-copy"><span class="sl-kicker">DIRI. · LONG DISTANCE ROMANCE</span><strong>${esc(names.host)} & ${esc(names.guest)}</strong></div><div class="sl-header-actions"><span class="sl-room-code">${esc(code)}</span><button class="button button-quiet button-small" data-sl-action="back">Kembali</button></div></header>`;
     if (!meta) {
-      root.innerHTML = `<section class="sl-shell sl-date-night"><header class="sl-header"><div class="sl-title-block"><span class="sl-kicker">♡ DATE NIGHT EDITION · MAIN BARENG</span><h1>Ular Tangga Cinta <span>💗</span></h1><p>Naiki tangga kenangan, hadapi ular drama, dan kumpulkan momen manis bersama.</p></div><span class="sl-room-code">${esc(code)}</span></header><section class="sl-loading"><span class="sl-loader-die">🎲</span><p>Menyiapkan perjalanan kalian…</p></section></section>`;
+      root.innerHTML = `<section class="sl-shell sl-date-night sl-ldr-edition">${header}${ldrHero(code)}<section class="sl-loading"><span class="sl-loader-die">🎲</span><p>Menyiapkan perjalanan LDR kalian…</p></section></section>`;
       return;
     }
     const status = meta.phase === 'result' ? resultPanel() : boardPanel();
-    root.innerHTML = `<section class="sl-shell sl-date-night"><header class="sl-header"><div class="sl-title-block"><span class="sl-kicker">♡ DATE NIGHT EDITION · MINI GAME 06</span><h1>Ular Tangga Cinta <span>💗</span></h1><p>Setiap kotak punya cerita. Setiap tantangan jadi momen kecil untuk lebih dekat.</p><div class="sl-theme-chips"><span>♡ Couple challenge</span><span>✦ 50 langkah cerita</span><span>🎲 Dadu bersama</span></div></div><div class="sl-header-actions"><span class="sl-room-code">${esc(code)}</span><button class="button button-quiet button-small" data-sl-action="back">Kembali</button></div></header>${status}<footer class="sl-footer"><span>♡ Satu papan, dua hati, banyak cerita.</span><br>Jika dadu melewati 50, bidak memantul kembali sesuai kelebihan langkah. Tantangan di setiap pendaratan membantu kalian menciptakan momen bersama.</footer></section>`;
+    root.innerHTML = `<section class="sl-shell sl-date-night sl-ldr-edition">${header}${ldrHero(code)}${status}<footer class="sl-ldr-rule-sheet"><div class="sl-rule-doodles">🌷 <span>♡</span> 🕊️</div><div class="sl-rule-copy"><strong>ATURAN PERJALANAN</strong><p>Gunakan 1 dadu. <b>🪜 Tangga</b> = kemajuan LDR · <b>🐍 Ular</b> = rintangan LDR.</p><p><b>TRUTH / DARE</b> wajib dijalankan bersama. Jika menolak atau gagal, pemain mundur 2 langkah.</p></div><div class="sl-rule-cards"><span>♡ TRUTH</span><span>★ DARE</span></div></footer><footer class="sl-footer"><span>✉ 50 langkah menuju temu · dua hati, satu tujuan.</span><br>Jika dadu melewati kotak 50, bidak memantul kembali sesuai kelebihan langkah.</footer></section>`;
   }
 
   function animateRoll(lastRoll) {
@@ -314,7 +351,7 @@ export function mountSnakesLadders(root, context) {
       }].slice(-100);
 
       await Promise.all([remove(challengeAckRef('host')), remove(challengeAckRef('guest'))]);
-      const challenge = winner ? null : selectCoupleChallenge(refreshed.lastChallengeId, secureRandomUnit);
+      const challenge = winner ? null : selectSquareChallenge(move.landedOn, refreshed.lastChallengeId, secureRandomUnit);
       const next = {
         ...refreshed,
         phase: winner ? 'result' : 'challenge',
@@ -325,8 +362,8 @@ export function mountSnakesLadders(root, context) {
       };
       if (challenge) {
         next.activeChallenge = {
-          id: challenge.id, role: requestRole, square: move.destination,
-          category: challenge.category, prompt: challenge.prompt, createdAt: serverTimestamp()
+          id: challenge.id, role: requestRole, square: move.landedOn,
+          category: challenge.category, kind: challenge.kind, prompt: challenge.prompt, createdAt: serverTimestamp()
         };
         next.nextTurn = nextTurn;
       } else {
@@ -345,12 +382,16 @@ export function mountSnakesLadders(root, context) {
     }
   }
 
-  async function acknowledgeChallenge() {
+  async function acknowledgeChallenge(outcome = 'done') {
     const challenge = meta?.activeChallenge;
     if (meta?.phase !== 'challenge' || !challenge?.id || hasAck(role)) return;
-    if (role !== challenge.role && !hasAck(challenge.role)) return;
+    const assignedRole = challenge.role === 'guest' ? 'guest' : 'host';
+    if (role !== assignedRole && !hasAck(assignedRole)) return;
+    const safeOutcome = role === assignedRole
+      ? (outcome === 'declined' ? 'declined' : 'done')
+      : 'confirmed';
     try {
-      await set(challengeAckRef(role), { challengeId: challenge.id, acknowledgedAt: serverTimestamp() });
+      await set(challengeAckRef(role), { challengeId: challenge.id, outcome: safeOutcome, acknowledgedAt: serverTimestamp() });
     } catch (error) {
       toast(`Konfirmasi tantangan belum tersimpan: ${error.message}`, 'error');
     }
@@ -368,7 +409,17 @@ export function mountSnakesLadders(root, context) {
       const hostAck = hostAckSnapshot.val();
       const guestAck = guestAckSnapshot.val();
       if (latest?.phase !== 'challenge' || latest.activeChallenge?.id !== challenge.id || hostAck?.challengeId !== challenge.id || guestAck?.challengeId !== challenge.id) return;
-      const next = { ...latest, phase: 'playing', currentTurn: latest.nextTurn || otherRole(latest.activeChallenge.role), updatedAt: serverTimestamp() };
+      const assignedRole = latest.activeChallenge.role === 'guest' ? 'guest' : 'host';
+      const assignedAck = assignedRole === 'host' ? hostAck : guestAck;
+      const declined = assignedAck?.outcome === 'declined';
+      const positions = { ...(latest.positions || { host: 1, guest: 1 }) };
+      let history = Array.isArray(latest.history) ? [...latest.history] : [];
+      if (declined) {
+        const from = Number(positions[assignedRole] || latest.activeChallenge.square || 1);
+        positions[assignedRole] = Math.max(1, from - 2);
+        history = [...history, { turn: Number(latest.turnCount || 0), role: assignedRole, event: 'challenge-declined', from, destination: positions[assignedRole], penalty: 2, at: serverNow() }].slice(-100);
+      }
+      const next = { ...latest, phase: 'playing', positions, history, currentTurn: latest.nextTurn || otherRole(assignedRole), updatedAt: serverTimestamp() };
       delete next.activeChallenge;
       delete next.nextTurn;
       await set(metaRef, next);
@@ -416,7 +467,8 @@ export function mountSnakesLadders(root, context) {
     if (!button || button.disabled) return;
     const action = button.dataset.slAction;
     if (action === 'roll') void requestRoll();
-    if (action === 'ack-challenge') void acknowledgeChallenge();
+    if (action === 'ack-challenge') void acknowledgeChallenge(button.dataset.challengeOutcome || 'done');
+    if (action === 'decline-challenge') void acknowledgeChallenge('declined');
     if (action === 'back') onBack?.({ finished: false });
     if (action === 'finish' && meta?.phase === 'result') onBack?.({ finished: true });
   }
@@ -490,6 +542,8 @@ export function mountSnakesLadders(root, context) {
     }
   }
 
+  const handleResize = () => render();
+  window.addEventListener('resize', handleResize, { passive: true });
   root.addEventListener('click', handleClick);
   render();
   startSubscriptions();
@@ -506,6 +560,7 @@ export function mountSnakesLadders(root, context) {
       unsubscribeDiceAnimation?.();
       unsubscribeClock?.();
       root.removeEventListener('click', handleClick);
+      window.removeEventListener('resize', handleResize);
     }
   };
 }
