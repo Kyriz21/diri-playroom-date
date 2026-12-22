@@ -1,4 +1,4 @@
-# Ular Tangga LDR — v0.52.12
+# Ular Tangga LDR — v0.52.13
 
 ## Konsep dan identitas visual
 Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare · 50 Langkah Menuju Temu**. Arah visual mengikuti referensi scrapbook/ilustrasi yang diberikan: header memperlihatkan pasangan menjalani video call dari kamar masing-masing dan akhirnya bertemu di bandara; papan memakai warna kertas hangat, aksen floral, ikon aktivitas, serta penanda Truth, Dare, dan momen LDR.
@@ -8,7 +8,7 @@ Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare 
 - HP portrait: papan 5 kolom × 10 baris dengan rasio portrait sekitar 0,4:1; papan memang digulir secara vertikal pada layar pendek.
 - Papan tetap zig-zag dari kotak 1 sampai 50.
 - Empat belas petak jeda tidak memuat judul, ikon cerita, kategori, atau tantangan.
-- Jalur SVG enam ular dan enam tangga ditampilkan sebagai lapisan di atas latar petak tetapi di bawah ikon, judul, badge, dan token. Warna jalur dibuat lembut agar isi petak tetap terbaca.
+- Jalur tidak digambar sebagai garis panjang di atas petak. Setiap petak asal menampilkan badge ular/tangga beserta arah tujuan, sementara panel rute di bawah papan mencantumkan keenam pasangan tangga dan keenam pasangan ular. Cara ini menjaga hubungan rute tetap terbaca tanpa menimpa konten petak.
 - Kotak 1 bertema **Start / Mulai — Jadian LDR**; kotak 50 bertema **Finish — Akhirnya Ketemu!**.
 
 ## Isi 50 kotak
@@ -131,9 +131,8 @@ Automated test dan pemeriksaan sintaks lokal telah lulus. Firebase Emulator, dep
 - Garis SVG ular/tangga yang melintang di atas papan disembunyikan; badge tujuan pada petak asal dan legenda tetap tersedia.
 - Area bawah mobile diberi safe spacing agar kartu tantangan, kontrol, dan footer tidak tertutup navigasi sistem.
 
-## v0.52.12 — teks petak utuh dan jalur ilustrasi
-- Renderer papan sekarang menggunakan `buildSnakesLaddersRouteSvg()` untuk menggambar enam tangga dan enam ular, baik pada layout desktop 10×5 maupun HP 5×10.
-- SVG berada di bawah ikon dan judul petak sehingga tetap terlihat tanpa mengambil alih konten.
-- Judul petak tidak lagi dibatasi tiga baris atau dipotong dengan ellipsis; tinggi papan dan ruang teks ditambah.
-- Background lembut di area ikon/judul membantu menjaga kontras ketika jalur ular/tangga melintas di bawahnya.
-- Mekanik permainan, daftar prompt, mode, dan konfigurasi Firebase tidak berubah.
+## v0.52.13 — rute jelas tanpa tumpang tindih
+- Garis SVG lintas-petak tidak lagi dirender karena menimpa judul dan ilustrasi.
+- Petak asal menampilkan badge ikon serta arah tujuan; panel bawah papan menampilkan seluruh pasangan jalur tangga dan ular.
+- Judul petak tidak memakai ellipsis atau batas tiga baris; kata dibungkus secara normal.
+- Layout 10×5 desktop dan 5×10 HP, isi petak, serta mekanik permainan tetap.

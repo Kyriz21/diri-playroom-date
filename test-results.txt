@@ -1,2100 +1,2100 @@
 
-> diri-playroom-date@0.52.12 test
+> diri-playroom-date@0.52.13 test
 > node --test
 
 TAP version 13
 # Subtest: One Tap tercantum aktif di katalog dan masuk ke alur lobby eksplisit
 ok 1 - One Tap tercantum aktif di katalog dan masuk ke alur lobby eksplisit
   ---
-  duration_ms: 3.065237
+  duration_ms: 3.799006
   type: 'test'
   ...
 # Subtest: One Tap memakai room dua pemain, presence, ready, dan mulai oleh host
 ok 2 - One Tap memakai room dua pemain, presence, ready, dan mulai oleh host
   ---
-  duration_ms: 1.816706
+  duration_ms: 1.019114
   type: 'test'
   ...
 # Subtest: One Tap merender dua pemain pada jalur bersama dengan tap, satu timer, dan satu rekap
 ok 3 - One Tap merender dua pemain pada jalur bersama dengan tap, satu timer, dan satu rekap
   ---
-  duration_ms: 2.149758
+  duration_ms: 1.882087
   type: 'test'
   ...
 # Subtest: One Tap memiliki lobby avatar foto/emoji dan validasi avatar pada Firebase
 ok 4 - One Tap memiliki lobby avatar foto/emoji dan validasi avatar pada Firebase
   ---
-  duration_ms: 0.619363
+  duration_ms: 0.788965
   type: 'test'
   ...
 # Subtest: Firebase mengizinkan hasil One Tap setelah timer selesai atau salah satu pemain kehabisan nyawa
 ok 5 - Firebase mengizinkan hasil One Tap setelah timer selesai atau salah satu pemain kehabisan nyawa
   ---
-  duration_ms: 0.568586
+  duration_ms: 0.677069
   type: 'test'
   ...
 # Subtest: semua ekspresi Firebase Rules memiliki tanda kurung yang seimbang
 ok 6 - semua ekspresi Firebase Rules memiliki tanda kurung yang seimbang
   ---
-  duration_ms: 1.893842
+  duration_ms: 1.983076
   type: 'test'
   ...
 # Subtest: One Tap langsung mengakhiri ronde saat salah satu pemain tereliminasi dan menyimpan alasan hasil
 ok 7 - One Tap langsung mengakhiri ronde saat salah satu pemain tereliminasi dan menyimpan alasan hasil
   ---
-  duration_ms: 0.474445
+  duration_ms: 0.395123
   type: 'test'
   ...
 # Subtest: One Tap memakai fixed-step physics, interpolasi remote, dan fallback input lintas perangkat
 ok 8 - One Tap memakai fixed-step physics, interpolasi remote, dan fallback input lintas perangkat
   ---
-  duration_ms: 0.89679
+  duration_ms: 0.720353
   type: 'test'
   ...
 # Subtest: One Tap hanya memiliki satu permainan selama 60 detik
 ok 9 - One Tap hanya memiliki satu permainan selama 60 detik
   ---
-  duration_ms: 1.201299
+  duration_ms: 1.444582
   type: 'test'
   ...
 # Subtest: Arcade menyediakan dua belas avatar cadangan yang aman
 ok 10 - Arcade menyediakan dua belas avatar cadangan yang aman
   ---
-  duration_ms: 0.394174
+  duration_ms: 0.29792
   type: 'test'
   ...
 # Subtest: kedua pemain menerima urutan pipa deterministik yang sama pada satu jalur bersama
 ok 11 - kedua pemain menerima urutan pipa deterministik yang sama pada satu jalur bersama
   ---
-  duration_ms: 1.676275
+  duration_ms: 1.490279
   type: 'test'
   ...
 # Subtest: hash arena stabil dan berubah jika seed atau nomor pipa berbeda
 ok 12 - hash arena stabil dan berubah jika seed atau nomor pipa berbeda
   ---
-  duration_ms: 0.220532
+  duration_ms: 0.180837
   type: 'test'
   ...
 # Subtest: Player 1 dan Player 2 mulai pada koordinat X yang sama di tengah arena
 ok 13 - Player 1 dan Player 2 mulai pada koordinat X yang sama di tengah arena
   ---
-  duration_ms: 0.229596
+  duration_ms: 0.316938
   type: 'test'
   ...
 # Subtest: tap pada One Tap memberi flap ke atas, gravitasi menarik karakter ke bawah
 ok 14 - tap pada One Tap memberi flap ke atas, gravitasi menarik karakter ke bawah
   ---
-  duration_ms: 0.359011
+  duration_ms: 0.380712
   type: 'test'
   ...
 # Subtest: posisi pipa bergerak melintasi jalur dan berhenti di luar arena setelah masa aktif
 ok 15 - posisi pipa bergerak melintasi jalur dan berhenti di luar arena setelah masa aktif
   ---
-  duration_ms: 0.267062
+  duration_ms: 0.248547
   type: 'test'
   ...
 # Subtest: berhasil melewati celah pipa menambah skor sepuluh poin satu kali
 ok 16 - berhasil melewati celah pipa menambah skor sepuluh poin satu kali
   ---
-  duration_ms: 0.192129
+  duration_ms: 0.233264
   type: 'test'
   ...
 # Subtest: menabrak pipa di luar celah mengurangi satu nyawa dan memberi invulnerability singkat
 ok 17 - menabrak pipa di luar celah mengurangi satu nyawa dan memberi invulnerability singkat
   ---
-  duration_ms: 0.51789
+  duration_ms: 0.480529
   type: 'test'
   ...
 # Subtest: menyentuh batas atas atau lantai mengurangi nyawa, tanpa menurunkan nyawa di bawah nol
 ok 18 - menyentuh batas atas atau lantai mengurangi nyawa, tanpa menurunkan nyawa di bawah nol
   ---
-  duration_ms: 0.565191
+  duration_ms: 0.533277
   type: 'test'
   ...
 # Subtest: timer 60 detik dibatasi dan rekap memilih pemenang berdasarkan jumlah gerbang
 ok 19 - timer 60 detik dibatasi dan rekap memilih pemenang berdasarkan jumlah gerbang
   ---
-  duration_ms: 0.357619
+  duration_ms: 0.326132
   type: 'test'
   ...
 # Subtest: One Tap mengakhiri pertandingan ketika salah satu pemain kehabisan nyawa
 ok 20 - One Tap mengakhiri pertandingan ketika salah satu pemain kehabisan nyawa
   ---
-  duration_ms: 0.15287
+  duration_ms: 0.168328
   type: 'test'
   ...
 # Subtest: hasil berbasis skor tetap kompatibel untuk data lama tanpa field lives
 ok 21 - hasil berbasis skor tetap kompatibel untuk data lama tanpa field lives
   ---
-  duration_ms: 0.115284
+  duration_ms: 0.631622
   type: 'test'
   ...
 # Subtest: fisika fixed-step 120 Hz menghasilkan lintasan setara pada 30, 60, dan 144 FPS
 ok 22 - fisika fixed-step 120 Hz menghasilkan lintasan setara pada 30, 60, dan 144 FPS
   ---
-  duration_ms: 1.660902
+  duration_ms: 2.74443
   type: 'test'
   ...
 # Subtest: input jump tersimpan saat frame high-refresh belum mencapai satu physics step
 ok 23 - input jump tersimpan saat frame high-refresh belum mencapai satu physics step
   ---
-  duration_ms: 0.17891
+  duration_ms: 0.178274
   type: 'test'
   ...
 # Subtest: Balloon Pop is registered as game four with dedicated create/join routes and lazy module loading
 ok 24 - Balloon Pop is registered as game four with dedicated create/join routes and lazy module loading
   ---
-  duration_ms: 1.684067
+  duration_ms: 2.330218
   type: 'test'
   ...
 # Subtest: balloon generation is deterministic and bounded
 ok 25 - balloon generation is deterministic and bounded
   ---
-  duration_ms: 0.910271
+  duration_ms: 1.722211
   type: 'test'
   ...
 # Subtest: balloons rise from below the board and drift only slightly
 ok 26 - balloons rise from below the board and drift only slightly
   ---
-  duration_ms: 0.197277
+  duration_ms: 0.424597
   type: 'test'
   ...
 # Subtest: balloon kind score and hazard values are consistent
 ok 27 - balloon kind score and hazard values are consistent
   ---
-  duration_ms: 0.261814
+  duration_ms: 0.579415
   type: 'test'
   ...
 # Subtest: tapping balloons finds the nearest visible unclaimed balloon
 ok 28 - tapping balloons finds the nearest visible unclaimed balloon
   ---
-  duration_ms: 0.261184
+  duration_ms: 0.265221
   type: 'test'
   ...
 # Subtest: tap hit radius uses the real pixel scale and remains forgiving on narrow phone canvases
 ok 29 - tap hit radius uses the real pixel scale and remains forgiving on narrow phone canvases
   ---
-  duration_ms: 0.163106
+  duration_ms: 0.61666
   type: 'test'
   ...
 # Subtest: normal, heart, gold and bomb hits update score and lives correctly
 ok 30 - normal, heart, gold and bomb hits update score and lives correctly
   ---
-  duration_ms: 0.233061
+  duration_ms: 0.3187
   type: 'test'
   ...
 # Subtest: hit summaries count balloon classes and calculate remaining lives
 ok 31 - hit summaries count balloon classes and calculate remaining lives
   ---
-  duration_ms: 0.214914
+  duration_ms: 0.262748
   type: 'test'
   ...
 # Subtest: timer, winner and rematch seed behave deterministically
 ok 32 - timer, winner and rematch seed behave deterministically
   ---
-  duration_ms: 0.463057
+  duration_ms: 0.898496
   type: 'test'
   ...
 # Subtest: Firebase Rules allow Balloon Pop selection and scope player stats, hit records, avatars and rematch to each member
 ok 33 - Firebase Rules allow Balloon Pop selection and scope player stats, hit records, avatars and rematch to each member
   ---
-  duration_ms: 1.333048
+  duration_ms: 2.514441
   type: 'test'
   ...
 # Subtest: game UI has touch-ready boards, separate own/opponent lanes and shared readiness
 ok 34 - game UI has touch-ready boards, separate own/opponent lanes and shared readiness
   ---
-  duration_ms: 0.553073
+  duration_ms: 0.675817
   type: 'test'
   ...
 # Subtest: Balloon Pop supports player stats bootstrap before host meta initializes without opening unrelated paths
 ok 35 - Balloon Pop supports player stats bootstrap before host meta initializes without opening unrelated paths
   ---
-  duration_ms: 0.299602
+  duration_ms: 0.482322
   type: 'test'
   ...
 # Subtest: Balloon Pop updates an atomic per-player stats transaction and only the current player board accepts taps
 ok 36 - Balloon Pop updates an atomic per-player stats transaction and only the current player board accepts taps
   ---
-  duration_ms: 0.233442
+  duration_ms: 0.573846
   type: 'test'
   ...
 # Subtest: Balloon Pop immediately finishes when either player runs out of lives and returns to the shared room lobby
 ok 37 - Balloon Pop immediately finishes when either player runs out of lives and returns to the shared room lobby
   ---
-  duration_ms: 0.177177
+  duration_ms: 0.192564
   type: 'test'
   ...
 # Subtest: Balloon Pop uses an in-flow compact notification instead of the global floating toast stack
 ok 38 - Balloon Pop uses an in-flow compact notification instead of the global floating toast stack
   ---
-  duration_ms: 0.885084
+  duration_ms: 1.175965
   type: 'test'
   ...
 # Subtest: both arcade games open the real webcam and keep gallery selection separate
 ok 39 - both arcade games open the real webcam and keep gallery selection separate
   ---
-  duration_ms: 0.475726
+  duration_ms: 0.755235
   type: 'test'
   ...
 # Subtest: Firebase Rules allow Balloon Pop to finish immediately when either role reaches zero lives
 ok 40 - Firebase Rules allow Balloon Pop to finish immediately when either role reaches zero lives
   ---
-  duration_ms: 0.360663
+  duration_ms: 0.490544
   type: 'test'
   ...
 # Subtest: Bomb Storm is registered as the third game and has dedicated create/join routes
 ok 41 - Bomb Storm is registered as the third game and has dedicated create/join routes
   ---
-  duration_ms: 1.749965
+  duration_ms: 1.895487
   type: 'test'
   ...
 # Subtest: each falling object is deterministic for both devices with a shared seed
 ok 42 - each falling object is deterministic for both devices with a shared seed
   ---
-  duration_ms: 1.120978
+  duration_ms: 1.106463
   type: 'test'
   ...
 # Subtest: falling object positions stay deterministic and move down over time
 ok 43 - falling object positions stay deterministic and move down over time
   ---
-  duration_ms: 0.363007
+  duration_ms: 0.274284
   type: 'test'
   ...
 # Subtest: caught hearts add ten points while caught bombs remove one life
 ok 44 - caught hearts add ten points while caught bombs remove one life
   ---
-  duration_ms: 0.423458
+  duration_ms: 0.402905
   type: 'test'
   ...
 # Subtest: processed object index prevents duplicate score or repeated collisions
 ok 45 - processed object index prevents duplicate score or repeated collisions
   ---
-  duration_ms: 0.251248
+  duration_ms: 0.216279
   type: 'test'
   ...
 # Subtest: timer is clamped between zero and the configured duration
 ok 46 - timer is clamped between zero and the configured duration
   ---
-  duration_ms: 0.220402
+  duration_ms: 0.165995
   type: 'test'
   ...
 # Subtest: winner calculation supports host, guest and draw outcomes
 ok 47 - winner calculation supports host, guest and draw outcomes
   ---
-  duration_ms: 0.276426
+  duration_ms: 0.276248
   type: 'test'
   ...
 # Subtest: rematch seed changes deterministically and player position is clamped
 ok 48 - rematch seed changes deterministically and player position is clamped
   ---
-  duration_ms: 1.057684
+  duration_ms: 5.871985
   type: 'test'
   ...
 # Subtest: Firebase Rules register Bomb Storm and restrict each player to their own profile fields
 ok 49 - Firebase Rules register Bomb Storm and restrict each player to their own profile fields
   ---
-  duration_ms: 1.00905
+  duration_ms: 1.146792
   type: 'test'
   ...
 # Subtest: Bomb Storm keeps avatar data compressed and the game input mobile-friendly
 ok 50 - Bomb Storm keeps avatar data compressed and the game input mobile-friendly
   ---
-  duration_ms: 1.233618
+  duration_ms: 1.575895
   type: 'test'
   ...
 # Subtest: selfie avatars stay loaded in setup, HUD and results while frequent game snapshots update
 ok 51 - selfie avatars stay loaded in setup, HUD and results while frequent game snapshots update
   ---
-  duration_ms: 0.453423
+  duration_ms: 0.316457
   type: 'test'
   ...
 # Subtest: avatar previews read from the separate avatar node and remain independent of frequent game-state snapshots
 ok 52 - avatar previews read from the separate avatar node and remain independent of frequent game-state snapshots
   ---
-  duration_ms: 0.349717
+  duration_ms: 0.248607
   type: 'test'
   ...
 # Subtest: Bomb Storm lobby offers default characters, camera capture, and a separate gallery picker
 ok 53 - Bomb Storm lobby offers default characters, camera capture, and a separate gallery picker
   ---
-  duration_ms: 0.520564
+  duration_ms: 0.807852
   type: 'test'
   ...
 # Subtest: Firebase Rules only accept the defined Bomb Storm character IDs or compressed image avatars
 ok 54 - Firebase Rules only accept the defined Bomb Storm character IDs or compressed image avatars
   ---
-  duration_ms: 0.739804
+  duration_ms: 0.852247
   type: 'test'
   ...
 # Subtest: remote player position interpolates smoothly instead of snapping to Firebase samples
 ok 55 - remote player position interpolates smoothly instead of snapping to Firebase samples
   ---
-  duration_ms: 0.302435
+  duration_ms: 0.236459
   type: 'test'
   ...
 # Subtest: heart reward effect animates with a gentle bounce and expires without changing player coordinates
 ok 56 - heart reward effect animates with a gentle bounce and expires without changing player coordinates
   ---
-  duration_ms: 0.291539
+  duration_ms: 0.371177
   type: 'test'
   ...
 # Subtest: bomb hit effect animates a short shake and squash, then expires
 ok 57 - bomb hit effect animates a short shake and squash, then expires
   ---
-  duration_ms: 0.194183
+  duration_ms: 0.10839
   type: 'test'
   ...
 # Subtest: collision effects are triggered from player score/life changes and position is interpolated in the renderer
 ok 58 - collision effects are triggered from player score/life changes and position is interpolated in the renderer
   ---
-  duration_ms: 0.316216
+  duration_ms: 0.206765
   type: 'test'
   ...
 # Subtest: Bomber Arena memakai grid 13x11 dan arena acak yang tetap deterministik untuk satu seed
 ok 59 - Bomber Arena memakai grid 13x11 dan arena acak yang tetap deterministik untuk satu seed
   ---
-  duration_ms: 14.177946
+  duration_ms: 8.116993
   type: 'test'
   ...
 # Subtest: variasi arena deterministik menyediakan tiga layout dengan tingkat keterbukaan berbeda
 ok 60 - variasi arena deterministik menyediakan tiga layout dengan tingkat keterbukaan berbeda
   ---
-  duration_ms: 670.909265
+  duration_ms: 881.567675
   type: 'test'
   ...
 # Subtest: setiap layout memberi minimal dua dan maksimal empat pasangan peti power-up yang simetris
 ok 61 - setiap layout memberi minimal dua dan maksimal empat pasangan peti power-up yang simetris
   ---
-  duration_ms: 551.408874
+  duration_ms: 768.888898
   type: 'test'
   ...
 # Subtest: arena dan peluang power-up simetris untuk kedua pemain
 ok 62 - arena dan peluang power-up simetris untuk kedua pemain
   ---
-  duration_ms: 159.117621
+  duration_ms: 186.707467
   type: 'test'
   ...
 # Subtest: Dinding dan peti menghalangi gerak, sedangkan tile terbuka dapat dilewati
 ok 63 - Dinding dan peti menghalangi gerak, sedangkan tile terbuka dapat dilewati
   ---
-  duration_ms: 0.424189
+  duration_ms: 0.862112
   type: 'test'
   ...
 # Subtest: Ledakan menyebar silang, berhenti pada dinding dan menghancurkan peti tanpa menembusnya
 ok 64 - Ledakan menyebar silang, berhenti pada dinding dan menghancurkan peti tanpa menembusnya
   ---
-  duration_ms: 0.292079
+  duration_ms: 0.557853
   type: 'test'
   ...
 # Subtest: Power-up menaikkan kemampuan sesuai batas dan menambah skor
 ok 65 - Power-up menaikkan kemampuan sesuai batas dan menambah skor
   ---
-  duration_ms: 0.341504
+  duration_ms: 0.466438
   type: 'test'
   ...
 # Subtest: Damage mengurangi nyawa; shield menyerap satu serangan
 ok 66 - Damage mengurangi nyawa; shield menyerap satu serangan
   ---
-  duration_ms: 0.212129
+  duration_ms: 0.35209
   type: 'test'
   ...
 # Subtest: Pemenang ditentukan dari eliminasi atau sisa nyawa lalu skor saat waktu habis
 ok 67 - Pemenang ditentukan dari eliminasi atau sisa nyawa lalu skor saat waktu habis
   ---
-  duration_ms: 0.35849
+  duration_ms: 0.645052
   type: 'test'
   ...
 # Subtest: Format timer Bomber Arena menjadi menit dan detik
 ok 68 - Format timer Bomber Arena menjadi menit dan detik
   ---
-  duration_ms: 0.317128
+  duration_ms: 0.575469
   type: 'test'
   ...
 # Subtest: Bomber Arena diarsipkan seperti Elemental Duo tetapi modul lama tetap tersedia untuk sesi aktif
 ok 69 - Bomber Arena diarsipkan seperti Elemental Duo tetapi modul lama tetap tersedia untuk sesi aktif
   ---
-  duration_ms: 0.958043
+  duration_ms: 2.536322
   type: 'test'
   ...
 # Subtest: Firebase Rules mengunci input pada pemain sendiri dan simulasi pada host
 ok 70 - Firebase Rules mengunci input pada pemain sendiri dan simulasi pada host
   ---
-  duration_ms: 0.593284
+  duration_ms: 0.709557
   type: 'test'
   ...
 # Subtest: 1.000 seed arena menjaga dua jalur keluar dan seluruh lantai tetap saling terhubung
 ok 71 - 1.000 seed arena menjaga dua jalur keluar dan seluruh lantai tetap saling terhubung
   ---
-  duration_ms: 633.570865
+  duration_ms: 832.564201
   type: 'test'
   ...
 # Subtest: host menunggu countdown, snapshot peti hancur dipakai oleh guest, dan hasil host punya fallback state
 ok 72 - host menunggu countdown, snapshot peti hancur dipakai oleh guest, dan hasil host punya fallback state
   ---
-  duration_ms: 0.463879
+  duration_ms: 0.496934
   type: 'test'
   ...
 # Subtest: setup Bomber Arena dapat dilanjutkan host bila proses setup sebelumnya terputus
 ok 73 - setup Bomber Arena dapat dilanjutkan host bila proses setup sebelumnya terputus
   ---
-  duration_ms: 0.348635
+  duration_ms: 0.56968
   type: 'test'
   ...
 # Subtest: semua Firebase Rules, termasuk privateRooms dan Bomber Arena, memiliki tanda kurung seimbang
 ok 74 - semua Firebase Rules, termasuk privateRooms dan Bomber Arena, memiliki tanda kurung seimbang
   ---
-  duration_ms: 5.886687
+  duration_ms: 7.872602
   type: 'test'
   ...
 # Subtest: perintah gerak memakai waktu penerimaan host agar jam perangkat yang berbeda tidak menyebabkan input macet
 ok 75 - perintah gerak memakai waktu penerimaan host agar jam perangkat yang berbeda tidak menyebabkan input macet
   ---
-  duration_ms: 0.242285
+  duration_ms: 0.338429
   type: 'test'
   ...
 # Subtest: Bomber bomb telegraph menampilkan jalur silang hanya menjelang ledakan
 ok 76 - Bomber bomb telegraph menampilkan jalur silang hanya menjelang ledakan
   ---
-  duration_ms: 0.249727
+  duration_ms: 0.545495
   type: 'test'
   ...
 # Subtest: api sel ledakan aktif tetap berbahaya bagi pemain yang baru masuk ke kobaran
 ok 77 - api sel ledakan aktif tetap berbahaya bagi pemain yang baru masuk ke kobaran
   ---
-  duration_ms: 0.210907
+  duration_ms: 0.418338
   type: 'test'
   ...
 # Subtest: perlindungan awal berlangsung setelah countdown dan lebih pendek daripada fuse bom
 ok 78 - perlindungan awal berlangsung setelah countdown dan lebih pendek daripada fuse bom
   ---
-  duration_ms: 0.10639
+  duration_ms: 0.10821
   type: 'test'
   ...
 # Subtest: state pemain memiliki statistik duel untuk kartu rekap
 ok 79 - state pemain memiliki statistik duel untuk kartu rekap
   ---
-  duration_ms: 0.102665
+  duration_ms: 0.064044
   type: 'test'
   ...
 # Subtest: Bomber Arena memberi telegraph bahaya, kontrol D-pad 3x3, statistik hasil, dan mencegah keluar saat duel
 ok 80 - Bomber Arena memberi telegraph bahaya, kontrol D-pad 3x3, statistik hasil, dan mencegah keluar saat duel
   ---
-  duration_ms: 0.705884
+  duration_ms: 0.958384
   type: 'test'
   ...
 # Subtest: cache Bomber Arena dan versi proyek diperbarui untuk build polish
 ok 81 - cache Bomber Arena dan versi proyek diperbarui untuk build polish
   ---
-  duration_ms: 0.289926
+  duration_ms: 0.381924
   type: 'test'
   ...
 # Subtest: Bomber Arena tidak lagi dapat memulai sesi baru; modul lama hanya untuk sesi aktif terdahulu
 ok 82 - Bomber Arena tidak lagi dapat memulai sesi baru; modul lama hanya untuk sesi aktif terdahulu
   ---
-  duration_ms: 0.326421
+  duration_ms: 0.651892
   type: 'test'
   ...
 # Subtest: Rules metadata setup memakai activeSession sebagai bukti Ready/Presence dan tetap membatasi host
 ok 83 - Rules metadata setup memakai activeSession sebagai bukti Ready/Presence dan tetap membatasi host
   ---
-  duration_ms: 0.529087
+  duration_ms: 0.709197
   type: 'test'
   ...
 # Subtest: Bomber Arena menampilkan pemulihan jika bootstrap Firebase gagal
 ok 84 - Bomber Arena menampilkan pemulihan jika bootstrap Firebase gagal
   ---
-  duration_ms: 0.269646
+  duration_ms: 1.088647
   type: 'test'
   ...
 # Subtest: diagnostik bootstrap Bomber Arena mengidentifikasi operasi dan path yang ditolak
 ok 85 - diagnostik bootstrap Bomber Arena mengidentifikasi operasi dan path yang ditolak
   ---
-  duration_ms: 0.284809
+  duration_ms: 0.225553
   type: 'test'
   ...
 # Subtest: Love Match memiliki 240 pertanyaan seimbang dan tiga mode sesi 16, 32, serta 80 soal
 ok 86 - Love Match memiliki 240 pertanyaan seimbang dan tiga mode sesi 16, 32, serta 80 soal
   ---
-  duration_ms: 5.056306
+  duration_ms: 6.384071
   type: 'test'
   ...
 # Subtest: Love Match memetakan A ke I/S/T/J dan B ke E/N/F/P pada bank soal terpilih
 ok 87 - Love Match memetakan A ke I/S/T/J dan B ke E/N/F/P pada bank soal terpilih
   ---
-  duration_ms: 0.360933
+  duration_ms: 0.39308
   type: 'test'
   ...
 # Subtest: Love Match menghitung kecocokan sempurna dan nol secara konsisten pada 32 soal
 ok 88 - Love Match menghitung kecocokan sempurna dan nol secara konsisten pada 32 soal
   ---
-  duration_ms: 0.482166
+  duration_ms: 0.571022
   type: 'test'
   ...
 # Subtest: Love Match menerima bentuk objek Firebase dengan indeks jawaban numerik
 ok 89 - Love Match menerima bentuk objek Firebase dengan indeks jawaban numerik
   ---
-  duration_ms: 1.914313
+  duration_ms: 0.429304
   type: 'test'
   ...
 # Subtest: Color Match menghasilkan warna dalam batas aman dan mengubahnya ke hex
 ok 90 - Color Match menghasilkan warna dalam batas aman dan mengubahnya ke hex
   ---
-  duration_ms: 0.704981
+  duration_ms: 2.637092
   type: 'test'
   ...
 # Subtest: Color Match memberi akurasi 100 untuk warna yang sama dan menurunkan skor sesuai selisih
 ok 91 - Color Match memberi akurasi 100 untuk warna yang sama dan menurunkan skor sesuai selisih
   ---
-  duration_ms: 1.370214
+  duration_ms: 1.265658
   type: 'test'
   ...
 # Subtest: Color Match mendeklarasikan mutex transisi agar timer preview dapat masuk ke fase menebak
 ok 92 - Color Match mendeklarasikan mutex transisi agar timer preview dapat masuk ke fase menebak
   ---
-  duration_ms: 0.587966
+  duration_ms: 0.796435
   type: 'test'
   ...
 # Subtest: IQ Duel memiliki bank soal yang cukup dan semua jawaban berada dalam pilihan
 ok 93 - IQ Duel memiliki bank soal yang cukup dan semua jawaban berada dalam pilihan
   ---
-  duration_ms: 0.328746
+  duration_ms: 0.381143
   type: 'test'
   ...
 # Subtest: IQ Duel seeded shuffle konsisten, tidak menghilangkan soal, dan dapat dipakai memilih 12 atau 20 ronde
 ok 94 - IQ Duel seeded shuffle konsisten, tidak menghilangkan soal, dan dapat dipakai memilih 12 atau 20 ronde
   ---
-  duration_ms: 1.264304
+  duration_ms: 1.552972
   type: 'test'
   ...
 # Subtest: IQ Duel menghitung jawaban benar, salah, dan kosong tanpa membocorkan sebelum hasil
 ok 95 - IQ Duel menghitung jawaban benar, salah, dan kosong tanpa membocorkan sebelum hasil
   ---
-  duration_ms: 0.53801
+  duration_ms: 0.740873
   type: 'test'
   ...
 # Subtest: tiga mini game brain terdaftar aktif dan hanya menyediakan Buat sesi serta Gabung sesi
 ok 96 - tiga mini game brain terdaftar aktif dan hanya menyediakan Buat sesi serta Gabung sesi
   ---
-  duration_ms: 2.374477
+  duration_ms: 1.478692
   type: 'test'
   ...
 # Subtest: semua kartu mini game memakai layout katalog konsisten dan hanya memiliki dua aksi room
 ok 97 - semua kartu mini game memakai layout katalog konsisten dan hanya memiliki dua aksi room
   ---
-  duration_ms: 1.252427
+  duration_ms: 0.998043
   type: 'test'
   ...
 # Subtest: Firebase Rules membatasi pembacaan jawaban privat ke sesi aktif dan fase hasil yang sesuai
 ok 98 - Firebase Rules membatasi pembacaan jawaban privat ke sesi aktif dan fase hasil yang sesuai
   ---
-  duration_ms: 6.542164
+  duration_ms: 0.929512
   type: 'test'
   ...
 # Subtest: Love Match melompat langsung ke rekap hasil dan perbandingan jawaban responsif, bukan tabel lebar
 ok 99 - Love Match melompat langsung ke rekap hasil dan perbandingan jawaban responsif, bukan tabel lebar
   ---
-  duration_ms: 1.336053
+  duration_ms: 0.398698
   type: 'test'
   ...
 # Subtest: Love Match menawarkan mode pada setup lokal dan host room serta menyimpan mode bersama dengan question IDs
 ok 100 - Love Match menawarkan mode pada setup lokal dan host room serta menyimpan mode bersama dengan question IDs
   ---
-  duration_ms: 2.111731
+  duration_ms: 1.211188
   type: 'test'
   ...
 # Subtest: Love Match mengekspor laporan visual siap cetak PDF, bukan JSON atau CSV
 ok 101 - Love Match mengekspor laporan visual siap cetak PDF, bukan JSON atau CSV
   ---
-  duration_ms: 0.594996
+  duration_ms: 0.6028
   type: 'test'
   ...
 # Subtest: Color Match menghapus Duet dari pilihan sesi baru dan hanya menawarkan Versus
 ok 102 - Color Match menghapus Duet dari pilihan sesi baru dan hanya menawarkan Versus
   ---
-  duration_ms: 0.956631
+  duration_ms: 1.241031
   type: 'test'
   ...
 # Subtest: Color Match memaksa semua sesi baru ke Versus dan memigrasikan room Duet lama yang belum dimulai
 ok 103 - Color Match memaksa semua sesi baru ke Versus dan memigrasikan room Duet lama yang belum dimulai
   ---
-  duration_ms: 0.186882
+  duration_ms: 0.33213
   type: 'test'
   ...
 # Subtest: Color Match Versus membutuhkan tebakan kedua pemain dan menilai keduanya
 ok 104 - Color Match Versus membutuhkan tebakan kedua pemain dan menilai keduanya
   ---
-  duration_ms: 0.154914
+  duration_ms: 0.376065
   type: 'test'
   ...
 # Subtest: Color Match mengumpulkan lima hasil ronde dan menampilkannya sebagai satu rekap kartu
 ok 105 - Color Match mengumpulkan lima hasil ronde dan menampilkannya sebagai satu rekap kartu
   ---
-  duration_ms: 0.257298
+  duration_ms: 0.35255
   type: 'test'
   ...
 # Subtest: IQ Duel memakai satu panel hasil akhir dengan skor dan kartu pembahasan, bukan layar hasil per ronde
 ok 106 - IQ Duel memakai satu panel hasil akhir dengan skor dan kartu pembahasan, bukan layar hasil per ronde
   ---
-  duration_ms: 0.179821
+  duration_ms: 0.243939
   type: 'test'
   ...
 # Subtest: Tebak Gambar terdaftar sebagai aktivitas utama dengan identitas baru
 ok 107 - Tebak Gambar terdaftar sebagai aktivitas utama dengan identitas baru
   ---
-  duration_ms: 1.685139
+  duration_ms: 1.349391
   type: 'test'
   ...
 # Subtest: homepage memakai preview draw-and-guess serta dua aksi buat/gabung sesi
 ok 108 - homepage memakai preview draw-and-guess serta dua aksi buat/gabung sesi
   ---
-  duration_ms: 0.788919
+  duration_ms: 0.88819
   type: 'test'
   ...
 # Subtest: room service tetap memakai game ID drawtogether agar room lama dan routing kompatibel
 ok 109 - room service tetap memakai game ID drawtogether agar room lama dan routing kompatibel
   ---
-  duration_ms: 0.193973
+  duration_ms: 0.275116
   type: 'test'
   ...
 # Subtest: Firebase Rules membatasi kata rahasia ke drawer dan hanya menerima tebakan yang cocok
 ok 110 - Firebase Rules membatasi kata rahasia ke drawer dan hanya menerima tebakan yang cocok
   ---
-  duration_ms: 0.70357
+  duration_ms: 1.052974
   type: 'test'
   ...
 # Subtest: Tebak Gambar memiliki dua peran, kata rahasia privat, kanvas tunggal, dan form tebakan
 ok 111 - Tebak Gambar memiliki dua peran, kata rahasia privat, kanvas tunggal, dan form tebakan
   ---
-  duration_ms: 2.19739
+  duration_ms: 1.837612
   type: 'test'
   ...
 # Subtest: Tebak Gambar menyiapkan kata privat sebelum pemain siap dan mencoba memulai ulang setelah private snapshot tiba
 ok 112 - Tebak Gambar menyiapkan kata privat sebelum pemain siap dan mencoba memulai ulang setelah private snapshot tiba
   ---
-  duration_ms: 0.318039
+  duration_ms: 0.356226
   type: 'test'
   ...
 # Subtest: Tebak Gambar mengunci gambar, mengizinkan tebakan berulang sampai benar, dan menyelesaikan giliran secara bersama
 ok 113 - Tebak Gambar mengunci gambar, mengizinkan tebakan berulang sampai benar, dan menyelesaikan giliran secara bersama
   ---
-  duration_ms: 0.281144
+  duration_ms: 0.52899
   type: 'test'
   ...
 # Subtest: Tebak Gambar menyediakan dua giliran bergantian dan skor berdasarkan jawaban benar
 ok 114 - Tebak Gambar menyediakan dua giliran bergantian dan skor berdasarkan jawaban benar
   ---
-  duration_ms: 0.211468
+  duration_ms: 0.312561
   type: 'test'
   ...
 # Subtest: Tebak Gambar mempertahankan rematch dan slider ukuran kuas
 ok 115 - Tebak Gambar mempertahankan rematch dan slider ukuran kuas
   ---
-  duration_ms: 0.768527
+  duration_ms: 0.721424
   type: 'test'
   ...
 # Subtest: brush slider listens to input and displays the selected pixel width
 ok 116 - brush slider listens to input and displays the selected pixel width
   ---
-  duration_ms: 0.499682
+  duration_ms: 0.73221
   type: 'test'
   ...
 # Subtest: rematch uses a visible reset phase and unique turn keys to isolate prior drawings
 ok 117 - rematch uses a visible reset phase and unique turn keys to isolate prior drawings
   ---
-  duration_ms: 0.858042
+  duration_ms: 1.343413
   type: 'test'
   ...
 # Subtest: prompt bank contains varied prompts and seeded selection is stable
 ok 118 - prompt bank contains varied prompts and seeded selection is stable
   ---
-  duration_ms: 1.166727
+  duration_ms: 2.165706
   type: 'test'
   ...
 # Subtest: drawing coordinates are normalized and clamped
 ok 119 - drawing coordinates are normalized and clamped
   ---
-  duration_ms: 0.97556
+  duration_ms: 1.688121
   type: 'test'
   ...
 # Subtest: stroke input is sanitized and bounded
 ok 120 - stroke input is sanitized and bounded
   ---
-  duration_ms: 0.374564
+  duration_ms: 0.482482
   type: 'test'
   ...
 # Subtest: shared timer calculates remaining time without going negative
 ok 121 - shared timer calculates remaining time without going negative
   ---
-  duration_ms: 0.224117
+  duration_ms: 0.513348
   type: 'test'
   ...
 # Subtest: strokes are sorted chronologically and retain player ownership
 ok 122 - strokes are sorted chronologically and retain player ownership
   ---
-  duration_ms: 0.474905
+  duration_ms: 0.837616
   type: 'test'
   ...
 # Subtest: rematch requires both players to vote for the current round only
 ok 123 - rematch requires both players to vote for the current round only
   ---
-  duration_ms: 0.195024
+  duration_ms: 0.164493
   type: 'test'
   ...
 # Subtest: next rematch round gets a fresh prompt, timer, and round timestamp
 ok 124 - next rematch round gets a fresh prompt, timer, and round timestamp
   ---
-  duration_ms: 0.266772
+  duration_ms: 0.549511
   type: 'test'
   ...
 # Subtest: brush slider is clamped to supported widths 1 through 24
 ok 125 - brush slider is clamped to supported widths 1 through 24
   ---
-  duration_ms: 0.150377
+  duration_ms: 0.135581
   type: 'test'
   ...
 # Subtest: rematch prompt picker avoids repeating the previous prompt
 ok 126 - rematch prompt picker avoids repeating the previous prompt
   ---
-  duration_ms: 0.496188
+  duration_ms: 1.007477
   type: 'test'
   ...
 # Subtest: rematch cleanup requires both players to confirm their own canvas is cleared
 ok 127 - rematch cleanup requires both players to confirm their own canvas is cleared
   ---
-  duration_ms: 0.480864
+  duration_ms: 0.52819
   type: 'test'
   ...
 # Subtest: draw guessing word bank contains concise Indonesian nouns and supports deterministic selection
 ok 128 - draw guessing word bank contains concise Indonesian nouns and supports deterministic selection
   ---
-  duration_ms: 0.414074
+  duration_ms: 1.013856
   type: 'test'
   ...
 # Subtest: guess normalization ignores letter case, accents, punctuation, and repeated spaces
 ok 129 - guess normalization ignores letter case, accents, punctuation, and repeated spaces
   ---
-  duration_ms: 0.448436
+  duration_ms: 0.803376
   type: 'test'
   ...
 # Subtest: draw guessing match creates unique keys and assigns Host to the first drawing turn
 ok 130 - draw guessing match creates unique keys and assigns Host to the first drawing turn
   ---
-  duration_ms: 0.602408
+  duration_ms: 1.003611
   type: 'test'
   ...
 # Subtest: second draw turn switches drawer role to Guest and starts a fresh timer
 ok 131 - second draw turn switches drawer role to Guest and starts a fresh timer
   ---
-  duration_ms: 0.289345
+  duration_ms: 0.349827
   type: 'test'
   ...
 # Subtest: turn outcome prioritizes a correct guess and otherwise completes only at timeout
 ok 132 - turn outcome prioritizes a correct guess and otherwise completes only at timeout
   ---
-  duration_ms: 0.245029
+  duration_ms: 0.272712
   type: 'test'
   ...
 # Subtest: scores award one point to the guesser for each correct alternating turn
 ok 133 - scores award one point to the guesser for each correct alternating turn
   ---
-  duration_ms: 0.415886
+  duration_ms: 0.479658
   type: 'test'
   ...
 # Subtest: alternate word picker does not repeat the first turn answer
 ok 134 - alternate word picker does not repeat the first turn answer
   ---
-  duration_ms: 1.096993
+  duration_ms: 1.26708
   type: 'test'
   ...
 # Subtest: shared editor exposes filter presets and adjustment sliders
 ok 135 - shared editor exposes filter presets and adjustment sliders
   ---
-  duration_ms: 1.731948
+  duration_ms: 1.298446
   type: 'test'
   ...
 # Subtest: solo and shared decorations preserve rotation in preview and export
 ok 136 - solo and shared decorations preserve rotation in preview and export
   ---
-  duration_ms: 0.135915
+  duration_ms: 0.234726
   type: 'test'
   ...
 # Subtest: delete control is separate from the sticker surface
 ok 137 - delete control is separate from the sticker surface
   ---
-  duration_ms: 0.32554
+  duration_ms: 0.387141
   type: 'test'
   ...
 # Subtest: camera stream is only reattached while capture screen is active
 ok 138 - camera stream is only reattached while capture screen is active
   ---
-  duration_ms: 1.040467
+  duration_ms: 2.897926
   type: 'test'
   ...
 # Subtest: Elemental Duo memiliki tepat 50 level unik dalam lima dunia
 ok 139 - Elemental Duo memiliki tepat 50 level unik dalam lima dunia
   ---
-  duration_ms: 1.753862
+  duration_ms: 2.199616
   type: 'test'
   ...
 # Subtest: Kesulitan 50 level meningkat bertahap di setiap dunia
 ok 140 - Kesulitan 50 level meningkat bertahap di setiap dunia
   ---
-  duration_ms: 0.341534
+  duration_ms: 0.404097
   type: 'test'
   ...
 # Subtest: Lima level percontohan berasal dari lima blueprint dunia yang berbeda
 ok 141 - Lima level percontohan berasal dari lima blueprint dunia yang berbeda
   ---
-  duration_ms: 0.242795
+  duration_ms: 0.327903
   type: 'test'
   ...
 # Subtest: Katup wajib pada level akhir memiliki ID konsisten dan mengendalikan hazard yang benar
 ok 142 - Katup wajib pada level akhir memiliki ID konsisten dan mengendalikan hazard yang benar
   ---
-  duration_ms: 0.17244
+  duration_ms: 0.249438
   type: 'test'
   ...
 # Subtest: Hazard berkala menyediakan jeda yang dapat dibaca sebelum pemain melintas
 ok 143 - Hazard berkala menyediakan jeda yang dapat dibaca sebelum pemain melintas
   ---
-  duration_ms: 0.514034
+  duration_ms: 0.418027
   type: 'test'
   ...
 # Subtest: Semua kontrol yang dibutuhkan ditempatkan pada pijakan stabil milik rute yang benar
 ok 144 - Semua kontrol yang dibutuhkan ditempatkan pada pijakan stabil milik rute yang benar
   ---
-  duration_ms: 1.934233
+  duration_ms: 3.065433
   type: 'test'
   ...
 # Subtest: Elemental Duo menjalankan kampanye penuh 50 level secara berurutan
 ok 145 - Elemental Duo menjalankan kampanye penuh 50 level secara berurutan
   ---
-  duration_ms: 1.02216
+  duration_ms: 1.934244
   type: 'test'
   ...
 # Subtest: Permata adalah bonus skor opsional, bukan syarat membuka pintu
 ok 146 - Permata adalah bonus skor opsional, bukan syarat membuka pintu
   ---
-  duration_ms: 0.887888
+  duration_ms: 2.15496
   type: 'test'
   ...
 # Subtest: Setiap level memuat dua simpul, dua serpihan, gerbang, checkpoint, dan arena valid
 ok 147 - Setiap level memuat dua simpul, dua serpihan, gerbang, checkpoint, dan arena valid
   ---
-  duration_ms: 0.563629
+  duration_ms: 1.275001
   type: 'test'
   ...
 # Subtest: Semua 50 level memakai geometri blueprint asli tanpa tumpukan template tambahan
 ok 148 - Semua 50 level memakai geometri blueprint asli tanpa tumpukan template tambahan
   ---
-  duration_ms: 0.566363
+  duration_ms: 1.062318
   type: 'test'
   ...
 # Subtest: Platform fisik dan visual pada 50 level tidak saling menumpuk
 ok 149 - Platform fisik dan visual pada 50 level tidak saling menumpuk
   ---
-  duration_ms: 1.013277
+  duration_ms: 0.803716
   type: 'test'
   ...
 # Subtest: Spawn, switch, permata, dan pintu berada di sisi elemen masing-masing
 ok 150 - Spawn, switch, permata, dan pintu berada di sisi elemen masing-masing
   ---
-  duration_ms: 0.306271
+  duration_ms: 0.565604
   type: 'test'
   ...
 # Subtest: Setiap karakter dapat mencapai switch, permata, kontrol, dan pintu melalui lompatan normal
 ok 151 - Setiap karakter dapat mencapai switch, permata, kontrol, dan pintu melalui lompatan normal
   ---
-  duration_ms: 2.276018
+  duration_ms: 3.174774
   type: 'test'
   ...
 # Subtest: Objek puzzle memiliki pijakan stabil, hazard tidak menutupi titik interaksi, dan gerbang tetap di tengah
 ok 152 - Objek puzzle memiliki pijakan stabil, hazard tidak menutupi titik interaksi, dan gerbang tetap di tengah
   ---
-  duration_ms: 0.654556
+  duration_ms: 1.030932
   type: 'test'
   ...
 # Subtest: Bara dan Nira memiliki spawn serta state yang terpisah
 ok 153 - Bara dan Nira memiliki spawn serta state yang terpisah
   ---
-  duration_ms: 0.322145
+  duration_ms: 0.323918
   type: 'test'
   ...
 # Subtest: Collision rectangle dan batas posisi karakter konsisten
 ok 154 - Collision rectangle dan batas posisi karakter konsisten
   ---
-  duration_ms: 0.189625
+  duration_ms: 0.181818
   type: 'test'
   ...
 # Subtest: Penilaian level memberikan maksimal tiga bintang
 ok 155 - Penilaian level memberikan maksimal tiga bintang
   ---
-  duration_ms: 0.121343
+  duration_ms: 0.151063
   type: 'test'
   ...
 # Subtest: Elemental Duo diarsipkan dari menu tetapi konsep dan implementasinya tetap tersimpan
 ok 156 - Elemental Duo diarsipkan dari menu tetapi konsep dan implementasinya tetap tersimpan
   ---
-  duration_ms: 0.551861
+  duration_ms: 0.758359
   type: 'test'
   ...
 # Subtest: Elemental Duo menyinkronkan state melalui node khusus untuk anggota dan sesi aktif
 ok 157 - Elemental Duo menyinkronkan state melalui node khusus untuk anggota dan sesi aktif
   ---
-  duration_ms: 1.008438
+  duration_ms: 1.225899
   type: 'test'
   ...
 # Subtest: Kontrol Elemental Duo mendukung keyboard dan tombol pointer untuk layar sentuh
 ok 158 - Kontrol Elemental Duo mendukung keyboard dan tombol pointer untuk layar sentuh
   ---
-  duration_ms: 1.112565
+  duration_ms: 1.622474
   type: 'test'
   ...
 # Subtest: State pemain menyimpan jumlah jatuh total dan jumlah jatuh pada level berjalan
 ok 159 - State pemain menyimpan jumlah jatuh total dan jumlah jatuh pada level berjalan
   ---
-  duration_ms: 0.791802
+  duration_ms: 1.601984
   type: 'test'
   ...
 # Subtest: Lompatan cukup tinggi untuk mencapai platform dasar dari lantai utama
 ok 160 - Lompatan cukup tinggi untuk mencapai platform dasar dari lantai utama
   ---
-  duration_ms: 0.228925
+  duration_ms: 0.25129
   type: 'test'
   ...
 # Subtest: Setiap simpul dan titik checkpoint dapat didekati tanpa berada di zona elemen yang berbahaya
 ok 161 - Setiap simpul dan titik checkpoint dapat didekati tanpa berada di zona elemen yang berbahaya
   ---
-  duration_ms: 0.646644
+  duration_ms: 0.621607
   type: 'test'
   ...
 # Subtest: Setiap level memiliki dua pijakan aman, penghalang bersama, dan pintu khusus Bara serta Air
 ok 162 - Setiap level memiliki dua pijakan aman, penghalang bersama, dan pintu khusus Bara serta Air
   ---
-  duration_ms: 0.609358
+  duration_ms: 0.697639
   type: 'test'
   ...
 # Subtest: Elemental Duo mengaktifkan pijakan otomatis dan mewajibkan pintu yang sesuai elemen pemain
 ok 163 - Elemental Duo mengaktifkan pijakan otomatis dan mewajibkan pintu yang sesuai elemen pemain
   ---
-  duration_ms: 0.702759
+  duration_ms: 1.384202
   type: 'test'
   ...
 # Subtest: Landscape menampilkan satu ruang puzzle penuh; portrait mengikuti pemain secara horizontal
 ok 164 - Landscape menampilkan satu ruang puzzle penuh; portrait mengikuti pemain secara horizontal
   ---
-  duration_ms: 0.324008
+  duration_ms: 0.368354
   type: 'test'
   ...
 # Subtest: Peta mini menampilkan jalur, pintu, posisi pemain, area kamera dan penunjuk pintu
 ok 165 - Peta mini menampilkan jalur, pintu, posisi pemain, area kamera dan penunjuk pintu
   ---
-  duration_ms: 0.790131
+  duration_ms: 1.642323
   type: 'test'
   ...
 # Subtest: Elemental Duo memiliki mode potret dan layar penuh yang meminta orientasi landscape
 ok 166 - Elemental Duo memiliki mode potret dan layar penuh yang meminta orientasi landscape
   ---
-  duration_ms: 1.436113
+  duration_ms: 3.094607
   type: 'test'
   ...
 # Subtest: Status tiba selalu diantrekan setelah sinkronisasi posisi yang sedang berlangsung
 ok 167 - Status tiba selalu diantrekan setelah sinkronisasi posisi yang sedang berlangsung
   ---
-  duration_ms: 0.5977
+  duration_ms: 0.710168
   type: 'test'
   ...
 # Subtest: Progres level pulih jika kunci transisi tertinggal setelah koneksi terputus
 ok 168 - Progres level pulih jika kunci transisi tertinggal setelah koneksi terputus
   ---
-  duration_ms: 0.587075
+  duration_ms: 0.662607
   type: 'test'
   ...
 # Subtest: Objektif dan notifikasi tidak lagi menutupi arena permainan
 ok 169 - Objektif dan notifikasi tidak lagi menutupi arena permainan
   ---
-  duration_ms: 0.92983
+  duration_ms: 1.013635
   type: 'test'
   ...
 # Subtest: Sepuluh level Hutan Berbisik memakai blueprint dengan tujuan dan layout berbeda
 ok 170 - Sepuluh level Hutan Berbisik memakai blueprint dengan tujuan dan layout berbeda
   ---
-  duration_ms: 0.520203
+  duration_ms: 0.551283
   type: 'test'
   ...
 # Subtest: Platform bergerak dan platform berkala memiliki posisi/status deterministik dari jam level
 ok 171 - Platform bergerak dan platform berkala memiliki posisi/status deterministik dari jam level
   ---
-  duration_ms: 0.277829
+  duration_ms: 0.37311
   type: 'test'
   ...
 # Subtest: Platform bergerak dan jebakan berkala memakai jam Firebase yang sama di kedua perangkat
 ok 172 - Platform bergerak dan jebakan berkala memakai jam Firebase yang sama di kedua perangkat
   ---
-  duration_ms: 0.588246
+  duration_ms: 0.804046
   type: 'test'
   ...
 # Subtest: Jalur level pertama memiliki hazard sesuai elemen dan hazard bergerak tetap deterministik
 ok 173 - Jalur level pertama memiliki hazard sesuai elemen dan hazard bergerak tetap deterministik
   ---
-  duration_ms: 0.214333
+  duration_ms: 0.279302
   type: 'test'
   ...
 # Subtest: Label kesulitan dipetakan ke lima tingkat yang benar
 ok 174 - Label kesulitan dipetakan ke lima tingkat yang benar
   ---
-  duration_ms: 0.11299
+  duration_ms: 0.103523
   type: 'test'
   ...
 # Subtest: Mesin game menjalankan platform bergerak, siklus platform, pantulan, dan pijakan bertingkat
 ok 175 - Mesin game menjalankan platform bergerak, siklus platform, pantulan, dan pijakan bertingkat
   ---
-  duration_ms: 0.608157
+  duration_ms: 1.393246
   type: 'test'
   ...
 # Subtest: Pijakan Dunia 1 terjangkau langsung dari spawn masing-masing karakter
 ok 176 - Pijakan Dunia 1 terjangkau langsung dari spawn masing-masing karakter
   ---
-  duration_ms: 0.49762
+  duration_ms: 0.529201
   type: 'test'
   ...
 # Subtest: Sepuluh level Kedalaman Kristal memakai blueprint unik dan tantangan bertahap
 ok 177 - Sepuluh level Kedalaman Kristal memakai blueprint unik dan tantangan bertahap
   ---
-  duration_ms: 0.409346
+  duration_ms: 0.727173
   type: 'test'
   ...
 # Subtest: Arus kristal memiliki dorongan yang deterministik, berdenyut, dan dapat berbalik arah
 ok 178 - Arus kristal memiliki dorongan yang deterministik, berdenyut, dan dapat berbalik arah
   ---
-  duration_ms: 0.284659
+  duration_ms: 0.229549
   type: 'test'
   ...
 # Subtest: Permukaan es meningkatkan momentum sedangkan batu tetap memakai gesekan normal
 ok 179 - Permukaan es meningkatkan momentum sedangkan batu tetap memakai gesekan normal
   ---
-  duration_ms: 0.269697
+  duration_ms: 0.309286
   type: 'test'
   ...
 # Subtest: Physics dan renderer benar-benar menggunakan arus serta permukaan es Dunia 2
 ok 180 - Physics dan renderer benar-benar menggunakan arus serta permukaan es Dunia 2
   ---
-  duration_ms: 0.634435
+  duration_ms: 1.424792
   type: 'test'
   ...
 # Subtest: Hazard kristal dapat menyala dan padam mengikuti siklus bersama
 ok 181 - Hazard kristal dapat menyala dan padam mengikuti siklus bersama
   ---
-  duration_ms: 0.119921
+  duration_ms: 0.158464
   type: 'test'
   ...
 # Subtest: Pijakan Dunia 2 berada pada permukaan stabil dan dapat dicapai dari spawn
 ok 182 - Pijakan Dunia 2 berada pada permukaan stabil dan dapat dicapai dari spawn
   ---
-  duration_ms: 0.499683
+  duration_ms: 0.583782
   type: 'test'
   ...
 # Subtest: Sepuluh level Kerajaan Bara memakai blueprint unik dengan eskalasi tantangan bertahap
 ok 183 - Sepuluh level Kerajaan Bara memakai blueprint unik dengan eskalasi tantangan bertahap
   ---
-  duration_ms: 0.629458
+  duration_ms: 0.703668
   type: 'test'
   ...
 # Subtest: Lava berdenyut dan ventilasi uap memakai fase deterministik serta uap berbahaya bagi kedua elemen
 ok 184 - Lava berdenyut dan ventilasi uap memakai fase deterministik serta uap berbahaya bagi kedua elemen
   ---
-  duration_ms: 0.884562
+  duration_ms: 1.513604
   type: 'test'
   ...
 # Subtest: Katup tersinkron dapat memadamkan hazard dan menjadi syarat pembukaan gerbang
 ok 185 - Katup tersinkron dapat memadamkan hazard dan menjadi syarat pembukaan gerbang
   ---
-  duration_ms: 0.579693
+  duration_ms: 1.628433
   type: 'test'
   ...
 # Subtest: Sakelar berurutan disimpan atomik pada satu simpul state dan diperiksa saat pemain menginjak plate
 ok 186 - Sakelar berurutan disimpan atomik pada satu simpul state dan diperiksa saat pemain menginjak plate
   ---
-  duration_ms: 1.311766
+  duration_ms: 6.837329
   type: 'test'
   ...
 # Subtest: Pijakan dan katup Kerajaan Bara berada pada platform stabil yang dapat dicapai pemiliknya
 ok 187 - Pijakan dan katup Kerajaan Bara berada pada platform stabil yang dapat dicapai pemiliknya
   ---
-  duration_ms: 0.353192
+  duration_ms: 0.572135
   type: 'test'
   ...
 # Subtest: Sepuluh level Reruntuhan Langit memakai blueprint unik dengan kesulitan bertahap
 ok 188 - Sepuluh level Reruntuhan Langit memakai blueprint unik dengan kesulitan bertahap
   ---
-  duration_ms: 0.488195
+  duration_ms: 0.658361
   type: 'test'
   ...
 # Subtest: Angin memiliki gaya deterministik, denyut bersama, pembalikan berkala, dan pembalikan tuas
 ok 189 - Angin memiliki gaya deterministik, denyut bersama, pembalikan berkala, dan pembalikan tuas
   ---
-  duration_ms: 0.296616
+  duration_ms: 0.271831
   type: 'test'
   ...
 # Subtest: Wind engine memakai gaya angin lokal dan jam Firebase, bukan hanya modifier visual
 ok 190 - Wind engine memakai gaya angin lokal dan jam Firebase, bukan hanya modifier visual
   ---
-  duration_ms: 0.593223
+  duration_ms: 0.836955
   type: 'test'
   ...
 # Subtest: Tuas angin tersinkron, hanya elemen pemilik dapat mengaktifkannya, dan menjadi syarat gerbang
 ok 191 - Tuas angin tersinkron, hanya elemen pemilik dapat mengaktifkannya, dan menjadi syarat gerbang
   ---
-  duration_ms: 0.610269
+  duration_ms: 0.835923
   type: 'test'
   ...
 # Subtest: Pijakan dan tuas Reruntuhan Langit dapat dicapai dan tidak bergantung pada pijakan bergerak
 ok 192 - Pijakan dan tuas Reruntuhan Langit dapat dicapai dan tidak bergantung pada pijakan bergerak
   ---
-  duration_ms: 0.419592
+  duration_ms: 0.491655
   type: 'test'
   ...
 # Subtest: Sepuluh level Jantung Kuno memakai blueprint khusus dan tantangan final bertahap
 ok 193 - Sepuluh level Jantung Kuno memakai blueprint khusus dan tantangan final bertahap
   ---
-  duration_ms: 0.570269
+  duration_ms: 0.760682
   type: 'test'
   ...
 # Subtest: Semua kontrol wajib Jantung Kuno terjangkau oleh karakter yang ditugaskan
 ok 194 - Semua kontrol wajib Jantung Kuno terjangkau oleh karakter yang ditugaskan
   ---
-  duration_ms: 0.510769
+  duration_ms: 0.748795
   type: 'test'
   ...
 # Subtest: Finale Jantung Kuno memakai seluruh mekanik yang sudah dikenalkan dan tetap tersambung ke engine
 ok 195 - Finale Jantung Kuno memakai seluruh mekanik yang sudah dikenalkan dan tetap tersambung ke engine
   ---
-  duration_ms: 0.947498
+  duration_ms: 0.898385
   type: 'test'
   ...
 # Subtest: Room map v29 menggunakan lima puluh blueprint individual dan tidak menambah dinding palsu
 ok 196 - Room map v29 menggunakan lima puluh blueprint individual dan tidak menambah dinding palsu
   ---
-  duration_ms: 0.308555
+  duration_ms: 0.470504
   type: 'test'
   ...
 # Subtest: Kontrol analog hanya menggerakkan kiri/kanan; lompatan tetap memakai tombol terpisah
 ok 197 - Kontrol analog hanya menggerakkan kiri/kanan; lompatan tetap memakai tombol terpisah
   ---
-  duration_ms: 0.635518
+  duration_ms: 0.723548
   type: 'test'
   ...
 # Subtest: Tombol interaksi hanya muncul dekat katup atau tuas, sedangkan pijakan otomatis
 ok 198 - Tombol interaksi hanya muncul dekat katup atau tuas, sedangkan pijakan otomatis
   ---
-  duration_ms: 0.426964
+  duration_ms: 0.722016
   type: 'test'
   ...
 # Subtest: Lompatan mobile lebih toleran dengan coyote time dan jump buffer
 ok 199 - Lompatan mobile lebih toleran dengan coyote time dan jump buffer
   ---
-  duration_ms: 0.434655
+  duration_ms: 0.584933
   type: 'test'
   ...
 # Subtest: Fullscreen landscape is portalled to body, uses stable viewport and exposes translucent analog controls
 ok 200 - Fullscreen landscape is portalled to body, uses stable viewport and exposes translucent analog controls
   ---
-  duration_ms: 0.968389
+  duration_ms: 2.385981
   type: 'test'
   ...
 # Subtest: Tic Tac Toe detects all row, column and diagonal wins
 ok 201 - Tic Tac Toe detects all row, column and diagonal wins
   ---
-  duration_ms: 1.382602
+  duration_ms: 2.770979
   type: 'test'
   ...
 # Subtest: Connect Four finds horizontal, vertical and both diagonal wins
 ok 202 - Connect Four finds horizontal, vertical and both diagonal wins
   ---
-  duration_ms: 0.883802
+  duration_ms: 1.695252
   type: 'test'
   ...
 # Subtest: Connect Four does not connect across board edges
 ok 203 - Connect Four does not connect across board edges
   ---
-  duration_ms: 0.128033
+  duration_ms: 0.40651
   type: 'test'
   ...
 # Subtest: answer normalization ignores case, accents and punctuation but not meaning
 ok 204 - answer normalization ignores case, accents and punctuation but not meaning
   ---
-  duration_ms: 1.572759
+  duration_ms: 2.935221
   type: 'test'
   ...
 # Subtest: compatibility percentages and streaks stay within valid bounds
 ok 205 - compatibility percentages and streaks stay within valid bounds
   ---
-  duration_ms: 0.157177
+  duration_ms: 1.881907
   type: 'test'
   ...
 # Subtest: Photobooth finds the first empty slot and rejects sparse photo arrays
 ok 206 - Photobooth finds the first empty slot and rejects sparse photo arrays
   ---
-  duration_ms: 0.173041
+  duration_ms: 2.065318
   type: 'test'
   ...
 # Subtest: Memory custom deck requires four-or-more matching ordered hashes
 ok 207 - Memory custom deck requires four-or-more matching ordered hashes
   ---
-  duration_ms: 0.116886
+  duration_ms: 1.142215
   type: 'test'
   ...
 # Subtest: Forbidden words are rejected as whole words after punctuation normalization
 ok 208 - Forbidden words are rejected as whole words after punctuation normalization
   ---
-  duration_ms: 0.282987
+  duration_ms: 0.691791
   type: 'test'
   ...
 # Subtest: Connect Four drops tokens to the lowest empty slot and rejects full columns
 ok 209 - Connect Four drops tokens to the lowest empty slot and rejects full columns
   ---
-  duration_ms: 0.387453
+  duration_ms: 0.446239
   type: 'test'
   ...
 # Subtest: Memory keeps the player turn on a match and passes it after a miss
 ok 210 - Memory keeps the player turn on a match and passes it after a miss
   ---
-  duration_ms: 0.301234
+  duration_ms: 0.879999
   type: 'test'
   ...
 # Subtest: rotation normalizes negative and overflow angles into 0–359 degrees
 ok 211 - rotation normalizes negative and overflow angles into 0–359 degrees
   ---
-  duration_ms: 0.615777
+  duration_ms: 1.613024
   type: 'test'
   ...
 # Subtest: two-finger rotation uses the shortest direction across 0/360 degrees
 ok 212 - two-finger rotation uses the shortest direction across 0/360 degrees
   ---
-  duration_ms: 0.126331
+  duration_ms: 0.249348
   type: 'test'
   ...
 # Subtest: bank contains varied and unique Indonesian prompts
 ok 213 - bank contains varied and unique Indonesian prompts
   ---
-  duration_ms: 1.197504
+  duration_ms: 1.194853
   type: 'test'
   ...
 # Subtest: answerer role alternates for all six rounds
 ok 214 - answerer role alternates for all six rounds
   ---
-  duration_ms: 0.92275
+  duration_ms: 1.019804
   type: 'test'
   ...
 # Subtest: prompt selection avoids repeating the previous prompt when possible
 ok 215 - prompt selection avoids repeating the previous prompt when possible
   ---
-  duration_ms: 0.824442
+  duration_ms: 0.832228
   type: 'test'
   ...
 # Subtest: each six-round match uses six different prompts and prefers different categories
 ok 216 - each six-round match uses six different prompts and prefers different categories
   ---
-  duration_ms: 2.394136
+  duration_ms: 2.349827
   type: 'test'
   ...
 # Subtest: rematch avoids all prompts previously used in the same room session
 ok 217 - rematch avoids all prompts previously used in the same room session
   ---
-  duration_ms: 0.519212
+  duration_ms: 0.382034
   type: 'test'
   ...
 # Subtest: prompt bank recycles only after exhaustion and avoids immediate duplicate
 ok 218 - prompt bank recycles only after exhaustion and avoids immediate duplicate
   ---
-  duration_ms: 0.983612
+  duration_ms: 1.246028
   type: 'test'
   ...
 # Subtest: player text is trimmed, whitespace-normalized and length-limited
 ok 219 - player text is trimmed, whitespace-normalized and length-limited
   ---
-  duration_ms: 0.2651
+  duration_ms: 0.297399
   type: 'test'
   ...
 # Subtest: automatic matching awards full points only for the exact normalized phrase
 ok 220 - automatic matching awards full points only for the exact normalized phrase
   ---
-  duration_ms: 1.024113
+  duration_ms: 2.009836
   type: 'test'
   ...
 # Subtest: extra, missing, or reordered words are never rated as an exact answer
 ok 221 - extra, missing, or reordered words are never rated as an exact answer
   ---
-  duration_ms: 0.387854
+  duration_ms: 0.517394
   type: 'test'
   ...
 # Subtest: partial keyword overlap ignores capitalization and punctuation but not extra words for exactness
 ok 222 - partial keyword overlap ignores capitalization and punctuation but not extra words for exactness
   ---
-  duration_ms: 0.369056
+  duration_ms: 0.356607
   type: 'test'
   ...
 # Subtest: empty or punctuation-only answers never award points
 ok 223 - empty or punctuation-only answers never award points
   ---
-  duration_ms: 0.405521
+  duration_ms: 0.646544
   type: 'test'
   ...
 # Subtest: rating points and score totals are assigned to the guesser
 ok 224 - rating points and score totals are assigned to the guesser
   ---
-  duration_ms: 0.150657
+  duration_ms: 0.160547
   type: 'test'
   ...
 # Subtest: timer formatting is deterministic and never negative
 ok 225 - timer formatting is deterministic and never negative
   ---
-  duration_ms: 0.170717
+  duration_ms: 0.127599
   type: 'test'
   ...
 # Subtest: both lock condition requires answerer and guesser for the active round key
 ok 226 - both lock condition requires answerer and guesser for the active round key
   ---
-  duration_ms: 0.111338
+  duration_ms: 0.125665
   type: 'test'
   ...
 # Subtest: next round flips answerer and preserves match identity
 ok 227 - next round flips answerer and preserves match identity
   ---
-  duration_ms: 0.180652
+  duration_ms: 0.136792
   type: 'test'
   ...
 # Subtest: rematch starts a new match and resets the round roles
 ok 228 - rematch starts a new match and resets the round roles
   ---
-  duration_ms: 0.126731
+  duration_ms: 0.343377
   type: 'test'
   ...
 # Subtest: game is registered, exposed on the landing page and routed to its module
 ok 229 - game is registered, exposed on the landing page and routed to its module
   ---
-  duration_ms: 0.511691
+  duration_ms: 0.518836
   type: 'test'
   ...
 # Subtest: game selection avoids prompts used across the current room session and rotates categories per match
 ok 230 - game selection avoids prompts used across the current room session and rotates categories per match
   ---
-  duration_ms: 0.300743
+  duration_ms: 0.55538
   type: 'test'
   ...
 # Subtest: guess partner answers are written to privateRooms, not public game data
 ok 231 - guess partner answers are written to privateRooms, not public game data
   ---
-  duration_ms: 0.212651
+  duration_ms: 0.417656
   type: 'test'
   ...
 # Subtest: answerer automatically stores keyword scoring after private responses load, without manual score controls
 ok 232 - answerer automatically stores keyword scoring after private responses load, without manual score controls
   ---
-  duration_ms: 0.17935
+  duration_ms: 0.245443
   type: 'test'
   ...
 # Subtest: Firebase rules register guesspartner and keep private answers hidden until reveal
 ok 233 - Firebase rules register guesspartner and keep private answers hidden until reveal
   ---
-  duration_ms: 0.570519
+  duration_ms: 1.924519
   type: 'test'
   ...
 # Subtest: initial round history includes the matchKey required by Firebase Rules and final scoring
 ok 234 - initial round history includes the matchKey required by Firebase Rules and final scoring
   ---
-  duration_ms: 0.406602
+  duration_ms: 0.675347
   type: 'test'
   ...
 # Subtest: katalog Photobooth memuat 18 desain tematik dengan ID unik
 ok 235 - katalog Photobooth memuat 18 desain tematik dengan ID unik
   ---
-  duration_ms: 1.471576
+  duration_ms: 1.814963
   type: 'test'
   ...
 # Subtest: katalog menyertakan Dunia Mainan dan Polaroid Sosial sebagai konsep desain baru
 ok 236 - katalog menyertakan Dunia Mainan dan Polaroid Sosial sebagai konsep desain baru
   ---
-  duration_ms: 11.109123
+  duration_ms: 8.773095
   type: 'test'
   ...
 # Subtest: frameById memiliki bingkai cadangan untuk ID yang tidak dikenal
 ok 237 - frameById memiliki bingkai cadangan untuk ID yang tidak dikenal
   ---
-  duration_ms: 0.180773
+  duration_ms: 0.195589
   type: 'test'
   ...
 # Subtest: posisi hiasan dibatasi dalam rentang aman ternormalisasi
 ok 238 - posisi hiasan dibatasi dalam rentang aman ternormalisasi
   ---
-  duration_ms: 0.140231
+  duration_ms: 0.165865
   type: 'test'
   ...
 # Subtest: semua desain dapat menggambar latar dan bingkai foto tanpa melempar galat
 ok 239 - semua desain dapat menggambar latar dan bingkai foto tanpa melempar galat
   ---
-  duration_ms: 3.856789
+  duration_ms: 4.180128
   type: 'test'
   ...
 # Subtest: setiap bingkai mempunyai pratinjau mini dan gaya hasil yang berbeda
 ok 240 - setiap bingkai mempunyai pratinjau mini dan gaya hasil yang berbeda
   ---
-  duration_ms: 5.302257
+  duration_ms: 4.924027
   type: 'test'
   ...
 # Subtest: Photobooth memasang penanganan Pointer Event untuk mouse dan layar sentuh
 ok 241 - Photobooth memasang penanganan Pointer Event untuk mouse dan layar sentuh
   ---
-  duration_ms: 6.800613
+  duration_ms: 4.117982
   type: 'test'
   ...
 # Subtest: tema Polaroid Sosial mengekspor kartu foto miring seperti pratinjau
 ok 242 - tema Polaroid Sosial mengekspor kartu foto miring seperti pratinjau
   ---
-  duration_ms: 1.537126
+  duration_ms: 3.605756
   type: 'test'
   ...
 # Subtest: hasil ekspor memakai ornamen tema yang sama dengan pratinjau
 ok 243 - hasil ekspor memakai ornamen tema yang sama dengan pratinjau
   ---
-  duration_ms: 4.941934
+  duration_ms: 1.833485
   type: 'test'
   ...
 # Subtest: editor tidak lagi merender toolbar panah atau A+/A− untuk manipulasi elemen
 ok 244 - editor tidak lagi merender toolbar panah atau A+/A− untuk manipulasi elemen
   ---
-  duration_ms: 2.372904
+  duration_ms: 2.756808
   type: 'test'
   ...
 # Subtest: editor mendukung pinch-resize, rotasi dua jari, dan roda mouse tanpa pegangan visual
 ok 245 - editor mendukung pinch-resize, rotasi dua jari, dan roda mouse tanpa pegangan visual
   ---
-  duration_ms: 2.178185
+  duration_ms: 5.234855
   type: 'test'
   ...
 # Subtest: kamera mencoba ulang elemen video terbaru saat play terinterupsi oleh pembaruan DOM
 ok 246 - kamera mencoba ulang elemen video terbaru saat play terinterupsi oleh pembaruan DOM
   ---
-  duration_ms: 2.139212
+  duration_ms: 8.802203
   type: 'test'
   ...
 # Subtest: bingkai foto tidak boleh mengecat bidang foto setelah gambar ditempatkan
 ok 247 - bingkai foto tidak boleh mengecat bidang foto setelah gambar ditempatkan
   ---
-  duration_ms: 0.575136
+  duration_ms: 0.775344
   type: 'test'
   ...
 # Subtest: mode pribadi mengikuti urutan pilih bingkai, ambil foto, lalu editor
 ok 248 - mode pribadi mengikuti urutan pilih bingkai, ambil foto, lalu editor
   ---
-  duration_ms: 2.359163
+  duration_ms: 2.595008
   type: 'test'
   ...
 # Subtest: mode berdua menyediakan bingkai sebelum pengambilan foto dan editor emoji setelahnya
 ok 249 - mode berdua menyediakan bingkai sebelum pengambilan foto dan editor emoji setelahnya
   ---
-  duration_ms: 2.694398
+  duration_ms: 4.943825
   type: 'test'
   ...
 # Subtest: ekspor harus memuat sumber foto pribadi dan pasangan sebelum menggambar ke kanvas
 ok 250 - ekspor harus memuat sumber foto pribadi dan pasangan sebelum menggambar ke kanvas
   ---
-  duration_ms: 2.585915
+  duration_ms: 1.21322
   type: 'test'
   ...
 # Subtest: ekspor menolak file frame kosong jika jumlah foto yang benar-benar digambar tidak lengkap
 ok 251 - ekspor menolak file frame kosong jika jumlah foto yang benar-benar digambar tidak lengkap
   ---
-  duration_ms: 2.9212
+  duration_ms: 2.916644
   type: 'test'
   ...
 # Subtest: mode berdua menggunakan kamera untuk pengambilan foto standar, bukan unggah empat foto
 ok 252 - mode berdua menggunakan kamera untuk pengambilan foto standar, bukan unggah empat foto
   ---
-  duration_ms: 1.306959
+  duration_ms: 1.26721
   type: 'test'
   ...
 # Subtest: canvas regression test memeriksa foto sintetis sebelum dan sesudah bingkai
 ok 253 - canvas regression test memeriksa foto sintetis sebelum dan sesudah bingkai
   ---
-  duration_ms: 3.574654
+  duration_ms: 3.421118
   type: 'test'
   ...
 # Subtest: editor Foto Sendiri merender thumbnail dari sumber foto yang dinormalisasi
 ok 254 - editor Foto Sendiri merender thumbnail dari sumber foto yang dinormalisasi
   ---
-  duration_ms: 1.298886
+  duration_ms: 1.078391
   type: 'test'
   ...
 # Subtest: pengambilan kamera menunggu frame video terdekode sebelum menyimpan foto
 ok 255 - pengambilan kamera menunggu frame video terdekode sebelum menyimpan foto
   ---
-  duration_ms: 1.148199
+  duration_ms: 1.180231
   type: 'test'
   ...
 # Subtest: photobooth editor preview and downloaded image share one canvas painter
 ok 256 - photobooth editor preview and downloaded image share one canvas painter
   ---
-  duration_ms: 1.330725
+  duration_ms: 1.542967
   type: 'test'
   ...
 # Subtest: pratinjau dan ekspor memakai renderer Canvas yang sama untuk hiasan
 ok 257 - pratinjau dan ekspor memakai renderer Canvas yang sama untuk hiasan
   ---
-  duration_ms: 2.601469
+  duration_ms: 2.272553
   type: 'test'
   ...
 # Subtest: Diri. Playroom Date waits until the invited player has joined before auto-start
 ok 258 - Diri. Playroom Date waits until the invited player has joined before auto-start
   ---
-  duration_ms: 0.813896
+  duration_ms: 1.440986
   type: 'test'
   ...
 # Subtest: Foto Sendiri entry does not statically load Firebase
 ok 259 - Foto Sendiri entry does not statically load Firebase
   ---
-  duration_ms: 6.262984
+  duration_ms: 8.207891
   type: 'test'
   ...
 # Subtest: new landing has three distinct Photobooth entry actions
 ok 260 - new landing has three distinct Photobooth entry actions
   ---
-  duration_ms: 1.147669
+  duration_ms: 4.843256
   type: 'test'
   ...
 # Subtest: Firebase Web App config is connected to the new Diri Playroom Date project
 ok 261 - Firebase Web App config is connected to the new Diri Playroom Date project
   ---
-  duration_ms: 0.891522
+  duration_ms: 1.150467
   type: 'test'
   ...
 # Subtest: Foto Sendiri requires four camera captures before opening the editor
 ok 262 - Foto Sendiri requires four camera captures before opening the editor
   ---
-  duration_ms: 1.486299
+  duration_ms: 1.738085
   type: 'test'
   ...
 # Subtest: Love Match, Color Match, IQ Duel, and Arcade use an explicit player lobby; Bomber Arena is archived
 ok 263 - Love Match, Color Match, IQ Duel, and Arcade use an explicit player lobby; Bomber Arena is archived
   ---
-  duration_ms: 7.097441
+  duration_ms: 3.656245
   type: 'test'
   ...
 # Subtest: home menyediakan preview visual untuk seluruh mini-game unggulan yang sebelumnya hanya berupa copy
 ok 264 - home menyediakan preview visual untuk seluruh mini-game unggulan yang sebelumnya hanya berupa copy
   ---
-  duration_ms: 2.07134
+  duration_ms: 2.380062
   type: 'test'
   ...
 # Subtest: mobile catalog explicitly presents a readable game title and Indonesian description for every active card
 ok 265 - mobile catalog explicitly presents a readable game title and Indonesian description for every active card
   ---
-  duration_ms: 3.326941
+  duration_ms: 2.547439
   type: 'test'
   ...
 # Subtest: every selectable shared activity uses the same explicit room lobby
 ok 266 - every selectable shared activity uses the same explicit room lobby
   ---
-  duration_ms: 0.899926
+  duration_ms: 1.323934
   type: 'test'
   ...
 # Subtest: starting a rematch clears the previous result and pending return request
 ok 267 - starting a rematch clears the previous result and pending return request
   ---
-  duration_ms: 12.646859
+  duration_ms: 6.659247
   type: 'test'
   ...
 # Subtest: guest requests a shared return while host performs the actual lobby transition
 ok 268 - guest requests a shared return while host performs the actual lobby transition
   ---
-  duration_ms: 0.915369
+  duration_ms: 1.778063
   type: 'test'
   ...
 # Subtest: leaving a room gives Host and Guest distinct safe actions
 ok 269 - leaving a room gives Host and Guest distinct safe actions
   ---
-  duration_ms: 0.690621
+  duration_ms: 1.00331
   type: 'test'
   ...
 # Subtest: lobby UI exposes replay readiness and room close/leave after a result
 ok 270 - lobby UI exposes replay readiness and room close/leave after a result
   ---
-  duration_ms: 0.809349
+  duration_ms: 1.178789
   type: 'test'
   ...
 # Subtest: Host handles Guest return requests and Guest does not delete the shared room
 ok 271 - Host handles Guest return requests and Guest does not delete the shared room
   ---
-  duration_ms: 1.949086
+  duration_ms: 3.784735
   type: 'test'
   ...
 # Subtest: Firebase Rules allow only the owner or a one-way reset to change readiness
 ok 272 - Firebase Rules allow only the owner or a one-way reset to change readiness
   ---
-  duration_ms: 1.185356
+  duration_ms: 2.355195
   type: 'test'
   ...
 # Subtest: all multiplayer game result screens expose a return-to-lobby action
 ok 273 - all multiplayer game result screens expose a return-to-lobby action
   ---
-  duration_ms: 11.582265
+  duration_ms: 7.058316
   type: 'test'
   ...
 # Subtest: host can delete the ended room game payload before a new session starts
 ok 274 - host can delete the ended room game payload before a new session starts
   ---
-  duration_ms: 29.601486
+  duration_ms: 5.508208
   type: 'test'
   ...
 # Subtest: old session payload is preserved in post-game lobby and cleaned before rematch
 ok 275 - old session payload is preserved in post-game lobby and cleaned before rematch
   ---
-  duration_ms: 11.559071
+  duration_ms: 2.156993
   type: 'test'
   ...
 # Subtest: guest join and leave preserve the previous result marker until Host cleanup or rematch
 ok 276 - guest join and leave preserve the previous result marker until Host cleanup or rematch
   ---
-  duration_ms: 5.259062
+  duration_ms: 1.091651
   type: 'test'
   ...
 # Subtest: foto relay mengubah JPEG data URL menjadi Blob
 ok 277 - foto relay mengubah JPEG data URL menjadi Blob
   ---
-  duration_ms: 0.90944
+  duration_ms: 1.790012
   type: 'test'
   ...
 # Subtest: foto relay menolak URL non-JPEG dan data rusak
 ok 278 - foto relay menolak URL non-JPEG dan data rusak
   ---
-  duration_ms: 0.483839
+  duration_ms: 0.777988
   type: 'test'
   ...
 # Subtest: payload relay wajib cocok dengan peran, nomor slot, ukuran dan checksum
 ok 279 - payload relay wajib cocok dengan peran, nomor slot, ukuran dan checksum
   ---
-  duration_ms: 0.339191
+  duration_ms: 0.751419
   type: 'test'
   ...
 # Subtest: payload relay menolak foto melebihi batas ukuran Spark-friendly
 ok 280 - payload relay menolak foto melebihi batas ukuran Spark-friendly
   ---
-  duration_ms: 0.35162
+  duration_ms: 1.686148
   type: 'test'
   ...
 # Subtest: kegagalan WebRTC otomatis berpindah ke Firebase relay, bukan layar pilih delapan file
 ok 281 - kegagalan WebRTC otomatis berpindah ke Firebase relay, bukan layar pilih delapan file
   ---
-  duration_ms: 1.130823
+  duration_ms: 1.581984
   type: 'test'
   ...
 # Subtest: transfer Firebase mengirim empat foto, menerima empat foto dan menunggu dua tanda terima
 ok 282 - transfer Firebase mengirim empat foto, menerima empat foto dan menunggu dua tanda terima
   ---
-  duration_ms: 0.206591
+  duration_ms: 0.2307
   type: 'test'
   ...
 # Subtest: relay memverifikasi ukuran dan SHA-256 sebelum foto dipakai
 ok 283 - relay memverifikasi ukuran dan SHA-256 sebelum foto dipakai
   ---
-  duration_ms: 0.179581
+  duration_ms: 0.234846
   type: 'test'
   ...
 # Subtest: transfer langsung WebRTC meminta tanda terima per foto
 ok 284 - transfer langsung WebRTC meminta tanda terima per foto
   ---
-  duration_ms: 1.06263
+  duration_ms: 1.323063
   type: 'test'
   ...
 # Subtest: jalur Firebase relay dibatasi untuk sesi dan memakai validasi ukuran foto
 ok 285 - jalur Firebase relay dibatasi untuk sesi dan memakai validasi ukuran foto
   ---
-  duration_ms: 0.178308
+  duration_ms: 0.217151
   type: 'test'
   ...
 # Subtest: transfer memiliki ID unik per percobaan untuk mencegah foto lama tercampur
 ok 286 - transfer memiliki ID unik per percobaan untuk mencegah foto lama tercampur
   ---
-  duration_ms: 0.143396
+  duration_ms: 0.180085
   type: 'test'
   ...
 # Subtest: client dapat mencoba ulang otomatis setelah koneksi internet pulih
 ok 287 - client dapat mencoba ulang otomatis setelah koneksi internet pulih
   ---
-  duration_ms: 0.187883
+  duration_ms: 0.30502
   type: 'test'
   ...
 # Subtest: relay memantau koneksi Firebase dan otomatis melanjutkan saat SDK tersambung kembali
 ok 288 - relay memantau koneksi Firebase dan otomatis melanjutkan saat SDK tersambung kembali
   ---
-  duration_ms: 0.122505
+  duration_ms: 0.170712
   type: 'test'
   ...
 # Subtest: transfer langsung mencocokkan checksum ACK dengan hash foto pengirim
 ok 289 - transfer langsung mencocokkan checksum ACK dengan hash foto pengirim
   ---
-  duration_ms: 0.251869
+  duration_ms: 0.481941
   type: 'test'
   ...
 # Subtest: kesalahan permission Firebase memberi instruksi memperbarui Rules
 ok 290 - kesalahan permission Firebase memberi instruksi memperbarui Rules
   ---
-  duration_ms: 0.479743
+  duration_ms: 0.493848
   type: 'test'
   ...
 # Subtest: relay photo path has role-scoped writes and permits whole-node deletion only after both ACKs
 ok 291 - relay photo path has role-scoped writes and permits whole-node deletion only after both ACKs
   ---
-  duration_ms: 0.14607
+  duration_ms: 0.19645
   type: 'test'
   ...
 # Subtest: normalizes room codes to uppercase alphanumeric six characters
 ok 292 - normalizes room codes to uppercase alphanumeric six characters
   ---
-  duration_ms: 1.030111
+  duration_ms: 1.345345
   type: 'test'
   ...
 # Subtest: generates a six-character code from the ambiguity-safe alphabet
 ok 293 - generates a six-character code from the ambiguity-safe alphabet
   ---
-  duration_ms: 0.35843
+  duration_ms: 0.511935
   type: 'test'
   ...
 # Subtest: resolves host and guest roles by UID only
 ok 294 - resolves host and guest roles by UID only
   ---
-  duration_ms: 0.193261
+  duration_ms: 0.251721
   type: 'test'
   ...
 # Subtest: expires a room at the 24-hour inactivity boundary
 ok 295 - expires a room at the 24-hour inactivity boundary
   ---
-  duration_ms: 0.159089
+  duration_ms: 0.268517
   type: 'test'
   ...
 # Subtest: requires matching selections and both Ready flags before Start
 ok 296 - requires matching selections and both Ready flags before Start
   ---
-  duration_ms: 0.303076
+  duration_ms: 0.459378
   type: 'test'
   ...
 # Subtest: archived games remain recognized for legacy sessions but cannot be selected or started
 ok 297 - archived games remain recognized for legacy sessions but cannot be selected or started
   ---
-  duration_ms: 0.150757
+  duration_ms: 0.244861
   type: 'test'
   ...
 # Subtest: host can clear guest only after the offline grace period
 ok 298 - host can clear guest only after the offline grace period
   ---
-  duration_ms: 0.315826
+  duration_ms: 0.365098
   type: 'test'
   ...
 # Subtest: formats a remaining duration as minutes and seconds
 ok 299 - formats a remaining duration as minutes and seconds
   ---
-  duration_ms: 0.213621
+  duration_ms: 0.212374
   type: 'test'
   ...
 # Subtest: server clock aligns devices with different local wall clocks using Firebase offset
 ok 300 - server clock aligns devices with different local wall clocks using Firebase offset
   ---
-  duration_ms: 1.111754
+  duration_ms: 1.220751
   type: 'test'
   ...
 # Subtest: server clock advances monotonically even when the device wall clock jumps
 ok 301 - server clock advances monotonically even when the device wall clock jumps
   ---
-  duration_ms: 0.161263
+  duration_ms: 0.211182
   type: 'test'
   ...
 # Subtest: server clock accepts a refreshed Firebase offset and remains monotonic afterward
 ok 302 - server clock accepts a refreshed Firebase offset and remains monotonic afterward
   ---
-  duration_ms: 4.603304
+  duration_ms: 5.28943
   type: 'test'
   ...
 # Subtest: waitForSync resolves only after the initial server offset arrives
 ok 303 - waitForSync resolves only after the initial server offset arrives
   ---
-  duration_ms: 0.38445
+  duration_ms: 0.794633
   type: 'test'
   ...
 # Subtest: Firebase server offset is not treated as synchronized until Realtime Database is connected
 ok 304 - Firebase server offset is not treated as synchronized until Realtime Database is connected
   ---
-  duration_ms: 0.984112
+  duration_ms: 6.649021
   type: 'test'
   ...
 # Subtest: Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua aksi home
 ok 305 - Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua aksi home
   ---
-  duration_ms: 8.116265
+  duration_ms: 8.93207
   type: 'test'
   ...
 # Subtest: papan 50 kotak berzigzag 10x5 dari 1 kiri bawah sampai 50 kanan atas
 ok 306 - papan 50 kotak berzigzag 10x5 dari 1 kiri bawah sampai 50 kanan atas
   ---
-  duration_ms: 0.997162
+  duration_ms: 1.210296
   type: 'test'
   ...
 # Subtest: mode Klasik menggunakan enam tangga dan enam ular pada papan 50 kotak
 ok 307 - mode Klasik menggunakan enam tangga dan enam ular pada papan 50 kotak
   ---
-  duration_ms: 0.181083
+  duration_ms: 0.230891
   type: 'test'
   ...
 # Subtest: mode Variatif menghasilkan enam ular dan enam tangga deterministik per seed
 ok 308 - mode Variatif menghasilkan enam ular dan enam tangga deterministik per seed
   ---
-  duration_ms: 0.608226
+  duration_ms: 0.861842
   type: 'test'
   ...
 # Subtest: mode Variatif berubah untuk session seed baru dan memiliki board seed stabil
 ok 309 - mode Variatif berubah untuk session seed baru dan memiliki board seed stabil
   ---
-  duration_ms: 0.256917
+  duration_ms: 0.351539
   type: 'test'
   ...
 # Subtest: dadu yang melebihi kotak 50 memantul kembali sebanyak kelebihan langkah
 ok 310 - dadu yang melebihi kotak 50 memantul kembali sebanyak kelebihan langkah
   ---
-  duration_ms: 0.449877
+  duration_ms: 0.312942
   type: 'test'
   ...
 # Subtest: mencapai tepat kotak 50 menang, sementara melewati 50 tidak menang
 ok 311 - mencapai tepat kotak 50 menang, sementara melewati 50 tidak menang
   ---
-  duration_ms: 0.346011
+  duration_ms: 1.487014
   type: 'test'
   ...
 # Subtest: landing pada tangga atau ular menerapkan perpindahan khusus pada papan 50 kotak
 ok 312 - landing pada tangga atau ular menerapkan perpindahan khusus pada papan 50 kotak
   ---
-  duration_ms: 0.235615
+  duration_ms: 0.282166
   type: 'test'
   ...
 # Subtest: lemparan enam memberi giliran tambahan kecuali saat menang
 ok 313 - lemparan enam memberi giliran tambahan kecuali saat menang
   ---
-  duration_ms: 0.261574
+  duration_ms: 0.538936
   type: 'test'
   ...
 # Subtest: bank tantangan pasangan memiliki prompt unik dan variasi kategori
 ok 314 - bank tantangan pasangan memiliki prompt unik dan variasi kategori
   ---
-  duration_ms: 0.511691
+  duration_ms: 2.009365
   type: 'test'
   ...
 # Subtest: tantangan dipilih acak dan tidak mengulang tantangan yang baru saja muncul
 ok 315 - tantangan dipilih acak dan tidak mengulang tantangan yang baru saja muncul
   ---
-  duration_ms: 0.420484
+  duration_ms: 0.363957
   type: 'test'
   ...
 # Subtest: animasi dadu memakai frame deterministik yang sama untuk request dan waktu server yang sama
 ok 316 - animasi dadu memakai frame deterministik yang sama untuk request dan waktu server yang sama
   ---
-  duration_ms: 0.119831
+  duration_ms: 0.174728
   type: 'test'
   ...
 # Subtest: room menyimpan mode pilihan Host dan mengirimkannya pada activeSession
 ok 317 - room menyimpan mode pilihan Host dan mengirimkannya pada activeSession
   ---
-  duration_ms: 5.831014
+  duration_ms: 5.164711
   type: 'test'
   ...
 # Subtest: Firebase Rules mengikat mode, metadata 50 kotak, animasi dadu bersama, dan tantangan per pemain
 ok 318 - Firebase Rules mengikat mode, metadata 50 kotak, animasi dadu bersama, dan tantangan per pemain
   ---
-  duration_ms: 1.757037
+  duration_ms: 2.401724
   type: 'test'
   ...
 # Subtest: Ular Tangga memiliki hasil, tantangan setiap pendaratan, animasi dadu bersama, dan kembali ke lobby
 ok 319 - Ular Tangga memiliki hasil, tantangan setiap pendaratan, animasi dadu bersama, dan kembali ke lobby
   ---
-  duration_ms: 1.725018
+  duration_ms: 1.761249
   type: 'test'
   ...
 # Subtest: Variatif menghasilkan papan valid pada sepuluh ribu seed tanpa endpoint duplikat
 ok 320 - Variatif menghasilkan papan valid pada sepuluh ribu seed tanpa endpoint duplikat
   ---
-  duration_ms: 53.296367
+  duration_ms: 90.762296
   type: 'test'
   ...
 # Subtest: Ular Tangga menggunakan server timestamps pada meta, animasi dadu, dan permintaan
 ok 321 - Ular Tangga menggunakan server timestamps pada meta, animasi dadu, dan permintaan
   ---
-  duration_ms: 6.077714
+  duration_ms: 3.802546
   type: 'test'
   ...
 # Subtest: Firebase Rules hanya mengizinkan result jika pemenang mencapai kotak 50
 ok 322 - Firebase Rules hanya mengizinkan result jika pemenang mencapai kotak 50
   ---
-  duration_ms: 1.217935
+  duration_ms: 1.952592
   type: 'test'
   ...
 # Subtest: Host membersihkan roll request lama setelah meta berhasil tersimpan agar giliran tidak terkunci
 ok 323 - Host membersihkan roll request lama setelah meta berhasil tersimpan agar giliran tidak terkunci
   ---
-  duration_ms: 0.897963
+  duration_ms: 1.745736
   type: 'test'
   ...
 # Subtest: animasi dadu dibagikan ke Host dan Guest melalui snapshot yang sama dan jam server
 ok 324 - animasi dadu dibagikan ke Host dan Guest melalui snapshot yang sama dan jam server
   ---
-  duration_ms: 0.890621
+  duration_ms: 3.115978
   type: 'test'
   ...
 # Subtest: setiap pendaratan non-final menerbitkan tantangan untuk pemain yang bergerak dan mengunci giliran
 ok 325 - setiap pendaratan non-final menerbitkan tantangan untuk pemain yang bergerak dan mengunci giliran
   ---
-  duration_ms: 0.905875
+  duration_ms: 1.614092
   type: 'test'
   ...
 # Subtest: Ular Tangga memakai tema Date Night pada game, papan, tantangan, hasil, dan kartu homepage
 ok 326 - Ular Tangga memakai tema Date Night pada game, papan, tantangan, hasil, dan kartu homepage
   ---
-  duration_ms: 3.487253
+  duration_ms: 5.266231
   type: 'test'
   ...
 # Subtest: mode papan dapat dipilih Host meski salah satu pemain sudah Ready dan perubahan mereset Ready keduanya
 ok 327 - mode papan dapat dipilih Host meski salah satu pemain sudah Ready dan perubahan mereset Ready keduanya
   ---
-  duration_ms: 2.827069
+  duration_ms: 5.784085
   type: 'test'
   ...
-# Subtest: papan menampilkan badge tujuan sekaligus ilustrasi SVG ular dan tangga di atas latar petak
-ok 328 - papan menampilkan badge tujuan sekaligus ilustrasi SVG ular dan tangga di atas latar petak
+# Subtest: papan menampilkan jalur ular/tangga sebagai badge dan daftar pasangan tanpa garis yang menimpa petak
+ok 328 - papan menampilkan jalur ular/tangga sebagai badge dan daftar pasangan tanpa garis yang menimpa petak
   ---
-  duration_ms: 1.077673
+  duration_ms: 3.00258
   type: 'test'
   ...
 # Subtest: panel tantangan menampilkan Player 1 dan Player 2 dengan nama aktual dan ACK pasangan yang benar
 ok 329 - panel tantangan menampilkan Player 1 dan Player 2 dengan nama aktual dan ACK pasangan yang benar
   ---
-  duration_ms: 0.55772
+  duration_ms: 1.343783
   type: 'test'
   ...
 # Subtest: papan mobile menyusun 50 kotak dalam 5 kolom x 10 baris dengan jalur zig-zag tetap benar
 ok 330 - papan mobile menyusun 50 kotak dalam 5 kolom x 10 baris dengan jalur zig-zag tetap benar
   ---
-  duration_ms: 0.214213
+  duration_ms: 0.235367
   type: 'test'
   ...
 # Subtest: game Ular Tangga memilih papan portrait pada viewport sempit dan menggambar ulang saat resize
 ok 331 - game Ular Tangga memilih papan portrait pada viewport sempit dan menggambar ulang saat resize
   ---
-  duration_ms: 1.030372
+  duration_ms: 1.799
   type: 'test'
   ...
 # Subtest: 50 petak LDR memiliki cerita dan kategori yang sesuai dengan edisi Truth or Dare
 ok 332 - 50 petak LDR memiliki cerita dan kategori yang sesuai dengan edisi Truth or Dare
   ---
-  duration_ms: 0.323327
+  duration_ms: 0.382124
   type: 'test'
   ...
 # Subtest: setiap petak cerita memiliki bank tantangan acak khusus dan tidak mengulang ID yang sama berturut-turut
 ok 333 - setiap petak cerita memiliki bank tantangan acak khusus dan tidak mengulang ID yang sama berturut-turut
   ---
-  duration_ms: 0.954898
+  duration_ms: 1.641192
   type: 'test'
   ...
 # Subtest: petak jeda tidak mengunci fase challenge dan giliran otomatis diteruskan
 ok 334 - petak jeda tidak mengunci fase challenge dan giliran otomatis diteruskan
   ---
-  duration_ms: 7.976795
+  duration_ms: 13.310892
   type: 'test'
   ...
-# Subtest: SVG rute papan menggambar enam tangga dan enam ular pada layout desktop serta mobile
-ok 335 - SVG rute papan menggambar enam tangga dan enam ular pada layout desktop serta mobile
+# Subtest: daftar rute menampilkan enam pasangan tangga dan enam pasangan ular pada papan Klasik
+ok 335 - daftar rute menampilkan enam pasangan tangga dan enam pasangan ular pada papan Klasik
   ---
-  duration_ms: 1.361211
+  duration_ms: 0.370266
   type: 'test'
   ...
 # Subtest: header memakai ilustrasi LDR referensi dan dipakai juga di preview homepage
 ok 336 - header memakai ilustrasi LDR referensi dan dipakai juga di preview homepage
   ---
-  duration_ms: 1.500981
+  duration_ms: 5.763084
   type: 'test'
   ...
 # Subtest: Type Rush uses the shared Firebase server clock for countdown, input, completion, and result transitions
 ok 337 - Type Rush uses the shared Firebase server clock for countdown, input, completion, and result transitions
   ---
-  duration_ms: 7.456721
+  duration_ms: 12.250207
   type: 'test'
   ...
 # Subtest: Color Match uses synchronized server time for remote preview duration and phase changes while solo practice stays local
 ok 338 - Color Match uses synchronized server time for remote preview duration and phase changes while solo practice stays local
   ---
-  duration_ms: 1.668704
+  duration_ms: 1.790672
   type: 'test'
   ...
 # Subtest: IQ Duel uses synchronized server time for remote question timers and host advancement while solo practice stays local
 ok 339 - IQ Duel uses synchronized server time for remote question timers and host advancement while solo practice stays local
   ---
-  duration_ms: 1.409583
+  duration_ms: 1.279569
   type: 'test'
   ...
 # Subtest: all multiplayer timers share one app-level clock service and Firebase Rules are unchanged
 ok 340 - all multiplayer timers share one app-level clock service and Firebase Rules are unchanged
   ---
-  duration_ms: 4.341139
+  duration_ms: 4.071859
   type: 'test'
   ...
 # Subtest: Type Rush has a prepared Indonesian prompt bank and deterministic prompt selection can be tested
 ok 341 - Type Rush has a prepared Indonesian prompt bank and deterministic prompt selection can be tested
   ---
-  duration_ms: 1.518367
+  duration_ms: 2.363227
   type: 'test'
   ...
 # Subtest: Type Rush calculates character progress, WPM, accuracy, errors, and completion
 ok 342 - Type Rush calculates character progress, WPM, accuracy, errors, and completion
   ---
-  duration_ms: 0.299761
+  duration_ms: 0.412068
   type: 'test'
   ...
 # Subtest: Type Rush restores a completed player WPM from the shared start when progress.startedAt was overwritten
 ok 343 - Type Rush restores a completed player WPM from the shared start when progress.startedAt was overwritten
   ---
-  duration_ms: 0.340393
+  duration_ms: 0.533567
   type: 'test'
   ...
 # Subtest: Type Rush prefers a saved per-player elapsed duration and safely falls back when timing metadata is missing
 ok 344 - Type Rush prefers a saved per-player elapsed duration and safely falls back when timing metadata is missing
   ---
-  duration_ms: 0.17278
+  duration_ms: 0.231541
   type: 'test'
   ...
 # Subtest: Type Rush selects a winner by completion, then correct characters, accuracy, and WPM
 ok 345 - Type Rush selects a winner by completion, then correct characters, accuracy, and WPM
   ---
-  duration_ms: 0.134883
+  duration_ms: 0.140838
   type: 'test'
   ...
 # Subtest: Type Rush uses a 60-second race and a shared synchronized countdown
 ok 346 - Type Rush uses a 60-second race and a shared synchronized countdown
   ---
-  duration_ms: 8.030767
+  duration_ms: 7.958584
   type: 'test'
   ...
 # Subtest: Type Rush is registered as an active two-player game and has only create/join home actions
 ok 347 - Type Rush is registered as an active two-player game and has only create/join home actions
   ---
-  duration_ms: 3.093349
+  duration_ms: 4.159088
   type: 'test'
   ...
 # Subtest: Type Rush time formatting is stable for countdowns and elapsed time
 ok 348 - Type Rush time formatting is stable for countdowns and elapsed time
   ---
-  duration_ms: 0.242695
+  duration_ms: 0.351388
   type: 'test'
   ...
 # Subtest: Type Rush result screen explains the metrics and winner rules in player-friendly Indonesian
 ok 349 - Type Rush result screen explains the metrics and winner rules in player-friendly Indonesian
   ---
-  duration_ms: 1.956778
+  duration_ms: 2.693655
   type: 'test'
   ...
 1..349
@@ -2105,4 +2105,4 @@ ok 349 - Type Rush result screen explains the metrics and winner rules in player
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2281.947929
+# duration_ms 2946.013287

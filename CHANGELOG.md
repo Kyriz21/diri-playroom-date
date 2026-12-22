@@ -1,11 +1,16 @@
-## v0.52.12 — Ular Tangga: teks utuh dan jalur ular/tangga kembali
+## v0.52.13 — Ular Tangga: jalur rapi tanpa garis menimpa petak
 
-- Memanggil `buildSnakesLaddersRouteSvg()` dari renderer papan untuk menampilkan 6 jalur tangga dan 6 jalur ular pada layout desktop maupun mobile.
-- Menempatkan SVG sebagai layer di atas latar petak tetapi di bawah ikon, teks, badge, dan token pemain agar isi petak tetap terbaca.
-- Menghapus aturan CSS yang menyembunyikan `.sl-board-routes`.
-- Memperpanjang papan desktop dan mobile agar setiap petak memiliki ruang vertikal lebih besar.
-- Menghapus line clamp/ellipsis pada judul petak dan mengaktifkan pembungkusan teks agar prompt tidak terpotong.
-- Mekanik 50 petak, 14 petak jeda, 6 ular, 6 tangga, mode, dan alur tantangan tidak diubah.
+- Menghapus SVG garis panjang dari renderer aktif karena jalur dari pusat ke pusat melintas di atas isi banyak petak dan membuat papan tampak bertumpuk.
+- Menampilkan ikon ular/tangga dan arah tujuan pada petak asal, lalu menambahkan panel rute terpisah berisi keenam pasangan asal → tujuan untuk masing-masing jenis.
+- Menata panel rute dalam dua kelompok yang responsif; tidak ada garis dekoratif yang melintasi judul, ikon, atau prompt.
+- Mempertahankan teks petak tanpa ellipsis dan memperbaiki pembungkusan kata agar tidak dipotong secara sembarang.
+- Tidak mengubah 50 petak, 14 petak jeda, 113 prompt, mode Klasik/Variatif, sinkronisasi dadu, multiplayer, atau alur tantangan.
+- Firebase Rules dan struktur data tidak berubah.
+
+## v0.52.12 — Ular Tangga: teks utuh dan jalur SVG (ditarik dari renderer)
+
+- Menghapus batas tiga baris/ellipsis pada judul petak dan memperbesar area tampilan.
+- SVG rute sempat diaktifkan kembali, tetapi pengujian tampilan menunjukkan garis panjang menimpa area isi petak. Renderer SVG tersebut ditarik pada v0.52.13 dan diganti dengan penanda serta daftar pasangan rute yang tidak bertumpuk.
 
 # Changelog — Diri. Playroom Date
 

@@ -1,11 +1,11 @@
-# Diri. Playroom Date — v0.52.12
+# Diri. Playroom Date — v0.52.13
 
-## Fokus rilis — Ular Tangga LDR · teks petak dan jalur ilustrasi
-- Mengembalikan enam ilustrasi SVG ular dan enam tangga pada papan desktop 10×5 maupun HP 5×10. Layer jalur berada di bawah ikon, judul, badge, dan token pemain.
-- Memperbesar ruang vertikal papan serta menghapus batas tiga baris/ellipsis pada judul petak agar teks momen tidak terpotong.
-- Menambahkan alas lembut di area ikon dan judul agar jalur ular/tangga yang melintas tetap tidak mengganggu keterbacaan.
-- Mempertahankan 50 petak, 14 petak jeda, 113 prompt, mode Klasik/Variatif, dadu bersama, tantangan dua pemain, dan post-game lobby.
-- Tidak ada perubahan Firebase Rules atau struktur data pada rilis visual ini.
+## Fokus rilis — Ular Tangga LDR · rute tanpa tumpang tindih
+- Tidak lagi menggambar garis ular/tangga dari pusat ke pusat petak karena garis tersebut menimpa judul dan ikon di petak lain.
+- Setiap petak asal menampilkan badge jenis rute dan arah tujuan; panel di bawah papan menampilkan keenam pasangan tangga dan keenam pasangan ular.
+- Judul petak tetap tampil tanpa line clamp/ellipsis, dengan pembungkusan kata yang lebih wajar.
+- Mekanik 50 petak, 14 petak jeda, 113 prompt, mode Klasik/Variatif, dadu bersama, tantangan dua pemain, dan post-game lobby tetap dipertahankan.
+- Tidak ada perubahan Firebase Rules atau struktur data.
 
 ## Riwayat rilis v0.52.10 — Ular Tangga LDR · Truth or Dare · 50 Langkah Menuju Temu
 - Menggunakan header ilustrasi LDR dari referensi pengguna (pasangan video call hingga bertemu di bandara).
@@ -19,8 +19,8 @@
 ## Deployment
 1. Backup repository GitHub Pages dan Firebase Rules aktif.
 2. Ekstrak ZIP dan upload seluruh isi aplikasi ke root repository.
-3. Pertahankan Firebase Rules yang saat ini aktif; rilis v0.52.12 hanya memperbarui renderer dan CSS, bukan Rules.
-4. Hard refresh kedua perangkat dan buat room Ular Tangga baru untuk menguji tulisan, jalur ular/tangga, mode, tantangan, dan animasi dadu.
+3. Pertahankan Firebase Rules yang saat ini aktif; rilis v0.52.13 hanya memperbarui renderer dan CSS, bukan Rules.
+4. Hard refresh kedua perangkat dan buat room Ular Tangga baru untuk menguji badge serta daftar rute ular/tangga, keterbacaan teks, mode, tantangan, dan animasi dadu.
 
 ## Catatan kompatibilitas
-Rilis v0.52.12 dibuat dari source v0.52.11. Status hardening Firebase role-scoped Fase 2 v0.53.0 tetap mengikuti Rules yang telah aktif pada project pengguna; file Rules di ZIP tidak diperbarui pada rilis ini. Pengujian Firebase Emulator, deployment produksi, dan perangkat fisik belum dilakukan. Pengujian otomatis lokal: 349/349 lulus; 40 file JavaScript lolos `node --check`.
+Rilis v0.52.13 dibuat dari source v0.52.12. Status hardening Firebase role-scoped Fase 2 v0.53.0 tetap mengikuti Rules yang telah aktif pada project pengguna; file Rules di ZIP tidak diperbarui pada rilis ini. Pengujian Firebase Emulator, deployment produksi, dan perangkat fisik belum dilakukan. Pengujian otomatis lokal: 349/349 lulus setelah pembaruan test renderer; seluruh file JavaScript lolos `node --check`.

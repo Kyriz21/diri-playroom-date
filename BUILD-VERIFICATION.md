@@ -1,13 +1,13 @@
-# Build Verification — v0.52.11
+# Build Verification — v0.52.13
 
-- Source baseline: v0.52.10 Ular Tangga LDR Truth or Dare.
-- 50 board cells retained; 14 rest tiles (6, 8, 13, 18, 20, 24, 26, 29, 32, 36, 41, 43, 46, 49) contain no story text/category/prompt.
-- Empty landing returns to `playing` and advances/retains turn according to the dice bonus rule; no challenge acknowledgement is required.
-- In Variatif mode, a rest tile can still be a route endpoint/source if selected by the deterministic board seed; it stays story-free, while route badge indicates the snake/ladder.
-- SVG route overlay is not rendered over board content; source/destination badges and legend remain visible.
-- Desktop board remains 10×5; mobile board remains 5×10 with portrait 1:2 ratio and bottom safe-area spacing.
-- Firebase Rules are byte-for-byte unchanged from v0.52.10.
+- Source baseline: v0.52.12.
+- 50 board cells retained; the 14 rest tiles remain free of story text, category, and challenge prompt.
+- Six ladder routes and six snake routes remain in the game board data for Classic and Variatif modes.
+- The game renderer no longer inserts a full-board SVG route layer. Each source tile shows a clear direction badge; the route guide below the board lists all six start-to-destination pairs for ladders and snakes.
+- Challenge titles remain un-clamped and use normal word wrapping; no ellipsis is applied.
+- Desktop layout remains 10×5; mobile layout remains 5×10 with portrait sizing and bottom safe-area spacing.
+- Dice synchronization, challenge acknowledgement, player turns, and post-game lobby logic are unchanged.
+- Firebase Rules and database schema are unchanged from the source baseline.
 - `npm test`: 349 passed, 0 failed, 0 skipped.
-- All 40 JavaScript source files pass `node --check`.
-- ZIP integrity checked; extracted package test rerun recorded after packaging.
+- All JavaScript source files pass `node --check`.
 - Firebase Emulator, production Firebase authorization, and physical mobile browser verification were not performed.
