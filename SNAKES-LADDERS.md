@@ -1,14 +1,14 @@
-# Ular Tangga LDR — v0.52.11
+# Ular Tangga LDR — v0.52.12
 
 ## Konsep dan identitas visual
 Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare · 50 Langkah Menuju Temu**. Arah visual mengikuti referensi scrapbook/ilustrasi yang diberikan: header memperlihatkan pasangan menjalani video call dari kamar masing-masing dan akhirnya bertemu di bandara; papan memakai warna kertas hangat, aksen floral, ikon aktivitas, serta penanda Truth, Dare, dan momen LDR.
 
 - Asset header: `assets/ldr-date-night-header.webp` (832 × 181 px), hasil crop dari referensi pengguna.
-- Desktop/tablet: papan 10 kolom × 5 baris.
-- HP portrait: papan 5 kolom × 10 baris dengan rasio portrait 1:2; papan memang digulir secara vertikal pada layar pendek.
+- Desktop: papan 10 kolom × 5 baris dengan ruang vertikal lebih besar agar judul momen terbaca.
+- HP portrait: papan 5 kolom × 10 baris dengan rasio portrait sekitar 0,4:1; papan memang digulir secara vertikal pada layar pendek.
 - Papan tetap zig-zag dari kotak 1 sampai 50.
 - Empat belas petak jeda tidak memuat judul, ikon cerita, kategori, atau tantangan.
-- Garis rute SVG yang melintang di atas isi petak disembunyikan agar papan tidak padat. Kotak asal ular/tangga tetap menampilkan badge tujuan, dan legenda di bawah papan menjelaskan simbolnya.
+- Jalur SVG enam ular dan enam tangga ditampilkan sebagai lapisan di atas latar petak tetapi di bawah ikon, judul, badge, dan token. Warna jalur dibuat lembut agar isi petak tetap terbaca.
 - Kotak 1 bertema **Start / Mulai — Jadian LDR**; kotak 50 bertema **Finish — Akhirnya Ketemu!**.
 
 ## Isi 50 kotak
@@ -21,50 +21,50 @@ Sebagian besar kotak memiliki ikon, judul momen, dan kategori. Empat belas kotak
 | 3 | Kapan saat paling kangen? | Truth |
 | 4 | Video Call Sampai Ketiduran | Momen |
 | 5 | Kirim selfie muka paling konyol! | Dare |
-| 6 | Saling Kirim Meme | Momen |
+| 6 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 7 | Apa hal pertama yang bikin jatuh cinta? | Truth |
-| 8 | Sinyal Putus Pas Kangen | Momen |
+| 8 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 9 | Kirim Paket Surprise! | Momen |
 | 10 | Nyanyikan lagu kesukaannya via VC! | Dare |
 | 11 | Kirim Voice Note | Momen |
 | 12 | Kebiasaan dia yang paling bikin gemas? | Truth |
-| 13 | Deep Talk Tengah Malam | Momen |
+| 13 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 14 | Salah Paham & Overthinking | Momen |
 | 15 | Pesan Tiket Ketemu! | Momen |
 | 16 | Kirim VN gombalan 10 detik! | Dare |
 | 17 | Beli Barang Couple | Momen |
-| 18 | Seberapa sering kamu memikirkannya? | Truth |
+| 18 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 19 | Tidur Peluk HP | Momen |
-| 20 | Ganti foto profil berdua sekarang! | Dare |
+| 20 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 21 | Countdown Hari H | Momen |
 | 22 | Virtual Date Nonton Bareng | Momen |
 | 23 | Pernah cemburu diam-diam? Ceritakan! | Truth |
-| 24 | Cemburu / Lupa Kabar | Momen |
+| 24 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 25 | Beda Timezone | Momen |
-| 26 | Puji dia 3 hal dalam 10 detik! | Dare |
+| 26 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 27 | Kangen Berat Tengah Malam | Momen |
 | 28 | Apa ketakutan terbesarmu saat LDR? | Truth |
-| 29 | Kirim Makanan Kejutan | Momen |
+| 29 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 30 | Tunjukkan barang yang mengingatkanmu padanya! | Dare |
 | 31 | Terakhir kali menangis karena rindu? | Truth |
-| 32 | Nabung Bareng | Momen |
+| 32 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 33 | Tatap layar 15 detik sambil senyum! | Dare |
 | 34 | Curhat Hari Ini | Momen |
 | 35 | Impian kencan pertama saat bertemu? | Truth |
-| 36 | Foto Bareng Pas VC | Momen |
+| 36 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 37 | Tiket Delay / Reschedule | Momen |
 | 38 | Bikin pose hati paling imut di kamera! | Dare |
 | 39 | Hari H Ketemuan di Airport! | Momen |
 | 40 | Hal tergila apa yang rela kamu lakukan? | Truth |
-| 41 | Packing Koper! | Momen |
+| 41 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 42 | Spill chat paling romantis lewat screenshot! | Dare |
-| 43 | Menghitung Hari | Momen |
+| 43 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 44 | Lagu apa yang menggambarkan hubungan kita? | Truth |
 | 45 | Kirim Playlist Lagu | Momen |
-| 46 | Ucapkan Aku Sayang Kamu dengan nada manja! | Dare |
+| 46 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 47 | Cek ulang rencana perjalanan | Momen |
 | 48 | Deg-degan Mau Ketemu | Momen |
-| 49 | Kata pertama saat akhirnya bertemu? | Truth |
+| 49 | Petak jeda — tanpa cerita/tantangan | Jeda |
 | 50 | Finish — Akhirnya Ketemu! | Finish |
 
 ## Bank tantangan
@@ -130,3 +130,10 @@ Automated test dan pemeriksaan sintaks lokal telah lulus. Firebase Emulator, dep
 - Jika bidak mendarat di petak jeda, giliran langsung berpindah sesuai aturan dadu (termasuk bonus enam) tanpa mengunci fase challenge.
 - Garis SVG ular/tangga yang melintang di atas papan disembunyikan; badge tujuan pada petak asal dan legenda tetap tersedia.
 - Area bawah mobile diberi safe spacing agar kartu tantangan, kontrol, dan footer tidak tertutup navigasi sistem.
+
+## v0.52.12 — teks petak utuh dan jalur ilustrasi
+- Renderer papan sekarang menggunakan `buildSnakesLaddersRouteSvg()` untuk menggambar enam tangga dan enam ular, baik pada layout desktop 10×5 maupun HP 5×10.
+- SVG berada di bawah ikon dan judul petak sehingga tetap terlihat tanpa mengambil alih konten.
+- Judul petak tidak lagi dibatasi tiga baris atau dipotong dengan ellipsis; tinggi papan dan ruang teks ditambah.
+- Background lembut di area ikon/judul membantu menjaga kontras ketika jalur ular/tangga melintas di bawahnya.
+- Mekanik permainan, daftar prompt, mode, dan konfigurasi Firebase tidak berubah.

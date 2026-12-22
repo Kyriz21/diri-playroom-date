@@ -1,3 +1,12 @@
+## v0.52.12 — Ular Tangga: teks utuh dan jalur ular/tangga kembali
+
+- Memanggil `buildSnakesLaddersRouteSvg()` dari renderer papan untuk menampilkan 6 jalur tangga dan 6 jalur ular pada layout desktop maupun mobile.
+- Menempatkan SVG sebagai layer di atas latar petak tetapi di bawah ikon, teks, badge, dan token pemain agar isi petak tetap terbaca.
+- Menghapus aturan CSS yang menyembunyikan `.sl-board-routes`.
+- Memperpanjang papan desktop dan mobile agar setiap petak memiliki ruang vertikal lebih besar.
+- Menghapus line clamp/ellipsis pada judul petak dan mengaktifkan pembungkusan teks agar prompt tidak terpotong.
+- Mekanik 50 petak, 14 petak jeda, 6 ular, 6 tangga, mode, dan alur tantangan tidak diubah.
+
 # Changelog — Diri. Playroom Date
 
 ## v0.52.11 — Papan LDR lebih lapang dan petak jeda
