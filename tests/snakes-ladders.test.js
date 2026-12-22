@@ -5,7 +5,7 @@ import {
   CLASSIC_BOARD, COUPLE_CHALLENGES, SQUARE_STORIES, SNAKES_LADDERS_MODE,
   SNAKES_LADDERS_BOARD_SIZE, SNAKES_LADDERS_EMPTY_SQUARES, buildDicePath, buildSnakesLaddersBoardCells,
   createVariedBoard, getSnakesLaddersBoard, getSquareCoordinates,
-  hashBoardSeed, resolveSnakesLaddersMove, selectCoupleChallenge, getSquareStory, selectSquareChallenge, buildSnakesLaddersRouteSvg,
+  hashBoardSeed, resolveSnakesLaddersMove, selectCoupleChallenge, getSquareStory, selectSquareChallenge,
   getSharedDiceFaceIndex
 } from '../js/games/snakes-ladders-logic.js';
 import { GAME_CATALOG } from '../js/constants.js';
@@ -23,7 +23,7 @@ test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua ak
   assert.match(app, /data-action="open-snake-create"/);
   assert.match(app, /data-action="open-snake-join"/);
   assert.match(app, /data-lobby-setting="snakesladders-mode"/);
-  assert.match(app, /snakes-ladders\.js\?v=0\.52\.12/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.13/);
   assert.match(app, /50 LANGKAH MENUJU TEMU/);
   assert.match(app, /Ular Tangga Cinta/);
 });
@@ -276,18 +276,23 @@ test('mode papan dapat dipilih Host meski salah satu pemain sudah Ready dan peru
   assert.match(service, /lobby\/gameSettings\/snakesLadders\/mode/);
 });
 
-test('papan menampilkan badge tujuan sekaligus ilustrasi SVG ular dan tangga di atas latar petak', async () => {
+test('papan menampilkan jalur ular/tangga sebagai badge dan daftar pasangan tanpa garis yang menimpa petak', async () => {
   const game = await read('../js/games/snakes-ladders.js');
   const css = await read('../css/snakes-ladders.css');
   assert.match(game, /function buildBoardRouteLegend\(board\)/);
   assert.match(game, /sl-cell-route is-ladder/);
   assert.match(game, /sl-cell-route is-snake/);
-  assert.match(game, /buildSnakesLaddersRouteSvg\(board, layout\.columns, layout\.rows\)/);
-  assert.match(game, /\$\{boardRouteSvg\(boardLayout\)\}/);
-  assert.match(css, /\.sl-ldr-edition \.sl-board-routes\s*\{\s*display:block!important/s);
+  assert.match(game, /JALUR TANGGA/);
+  assert.match(game, /JALUR ULAR/);
+  assert.match(game, /item\.from/);
+  assert.match(game, /item\.to/);
+  assert.doesNotMatch(game, /buildSnakesLaddersRouteSvg/);
+  assert.doesNotMatch(game, /sl-board-routes/);
   assert.match(css, /\.sl-ldr-edition \.sl-cell-title\s*\{[\s\S]*?overflow:visible/);
   assert.match(css, /\.sl-cell-art,\s*\.sl-ldr-edition \.sl-cell-title/);
   assert.match(css, /env\(safe-area-inset-bottom/);
+  assert.match(css, /\.sl-route-guide/);
+  assert.match(css, /\.sl-route-pair/);
 });
 
 test('panel tantangan menampilkan Player 1 dan Player 2 dengan nama aktual dan ACK pasangan yang benar', async () => {
@@ -373,20 +378,17 @@ test('petak jeda tidak mengunci fase challenge dan giliran otomatis diteruskan',
   assert.match(css, /margin-bottom:calc\(72px \+ env\(safe-area-inset-bottom/);
 });
 
-test('SVG rute papan menggambar enam tangga dan enam ular pada layout desktop serta mobile', () => {
-  const desktop = buildSnakesLaddersRouteSvg(CLASSIC_BOARD, 10, 5);
-  const mobile = buildSnakesLaddersRouteSvg(CLASSIC_BOARD, 5, 10);
-  for (const svg of [desktop, mobile]) {
-    assert.match(svg, /<svg class="sl-board-routes"/);
-    assert.equal((svg.match(/class="sl-route-drawing is-ladder"/g) || []).length, 6);
-    assert.equal((svg.match(/class="sl-route-drawing is-snake"/g) || []).length, 6);
-    assert.match(svg, /sl-ladder-rung/);
-    assert.match(svg, /sl-snake-head/);
+test('daftar rute menampilkan enam pasangan tangga dan enam pasangan ular pada papan Klasik', () => {
+  assert.equal(CLASSIC_BOARD.ladders.length, 6);
+  assert.equal(CLASSIC_BOARD.snakes.length, 6);
+  assert.deepEqual(CLASSIC_BOARD.ladders[0], { from: 2, to: 10 });
+  assert.deepEqual(CLASSIC_BOARD.snakes[0], { from: 12, to: 4 });
+  for (const route of [...CLASSIC_BOARD.ladders, ...CLASSIC_BOARD.snakes]) {
+    assert.ok(route.from >= 1 && route.from <= 50);
+    assert.ok(route.to >= 1 && route.to <= 50);
   }
-  assert.match(desktop, /viewBox="0 0 1000 500"/);
-  assert.match(mobile, /viewBox="0 0 500 1000"/);
-  assert.throws(() => buildSnakesLaddersRouteSvg(CLASSIC_BOARD, 4, 10), RangeError);
 });
+
 
 test('header memakai ilustrasi LDR referensi dan dipakai juga di preview homepage', async () => {
   const game = await read('../js/games/snakes-ladders.js');

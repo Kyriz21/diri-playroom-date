@@ -312,60 +312,6 @@ export function buildSnakesLaddersBoardCells(columns = SNAKES_LADDERS_COLUMNS, r
   return cells;
 }
 
-export function buildSnakesLaddersRouteSvg(board = CLASSIC_BOARD, columns = SNAKES_LADDERS_COLUMNS, rows = SNAKES_LADDERS_ROWS) {
-  const safeColumns = Math.max(1, Math.floor(Number(columns) || SNAKES_LADDERS_COLUMNS));
-  const safeRows = Math.max(1, Math.floor(Number(rows) || SNAKES_LADDERS_ROWS));
-  if (safeColumns * safeRows !== SNAKES_LADDERS_BOARD_SIZE) {
-    throw new RangeError('Ukuran rute harus berjumlah tepat 50 kotak.');
-  }
-  const positions = new Map(buildSnakesLaddersBoardCells(safeColumns, safeRows).map(cell => [
-    cell.square,
-    { x: (cell.col + 0.5) * 100, y: (cell.row + 0.5) * 100 }
-  ]));
-  const n = value => Number(value.toFixed(2));
-  const ladderMarkup = (board?.ladders || []).map(item => {
-    const start = positions.get(Number(item.from));
-    const end = positions.get(Number(item.to));
-    if (!start || !end) return '';
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const nx = (-dy / length) * 8.5;
-    const ny = (dx / length) * 8.5;
-    const a = { x: start.x + nx, y: start.y + ny };
-    const b = { x: end.x + nx, y: end.y + ny };
-    const c = { x: start.x - nx, y: start.y - ny };
-    const d = { x: end.x - nx, y: end.y - ny };
-    const railA = `M ${n(a.x)} ${n(a.y)} L ${n(b.x)} ${n(b.y)}`;
-    const railB = `M ${n(c.x)} ${n(c.y)} L ${n(d.x)} ${n(d.y)}`;
-    const rungs = [0.2, 0.4, 0.6, 0.8].map(t => {
-      const x1 = a.x + (b.x - a.x) * t;
-      const y1 = a.y + (b.y - a.y) * t;
-      const x2 = c.x + (d.x - c.x) * t;
-      const y2 = c.y + (d.y - c.y) * t;
-      return `<path class="sl-ladder-rung" d="M ${n(x1)} ${n(y1)} L ${n(x2)} ${n(y2)}"/>`;
-    }).join('');
-    return `<g class="sl-route-drawing is-ladder" data-route="ladder-${Number(item.from)}-${Number(item.to)}" aria-hidden="true"><path class="sl-ladder-shadow" d="${railA} ${railB}"/><path class="sl-ladder-rail" d="${railA}"/><path class="sl-ladder-rail" d="${railB}"/>${rungs}</g>`;
-  }).join('');
-  const snakeMarkup = (board?.snakes || []).map(item => {
-    const start = positions.get(Number(item.from));
-    const end = positions.get(Number(item.to));
-    if (!start || !end) return '';
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const nx = -dy / length;
-    const ny = dx / length;
-    const side = hashBoardSeed(`ldr-snake:${item.from}:${item.to}`) % 2 ? 1 : -1;
-    const bend = Math.min(33, Math.max(14, length * 0.2)) * side;
-    const cp1 = { x: start.x + dx * 0.28 + nx * bend, y: start.y + dy * 0.28 + ny * bend };
-    const cp2 = { x: start.x + dx * 0.72 - nx * bend, y: start.y + dy * 0.72 - ny * bend };
-    const path = `M ${n(start.x)} ${n(start.y)} C ${n(cp1.x)} ${n(cp1.y)}, ${n(cp2.x)} ${n(cp2.y)}, ${n(end.x)} ${n(end.y)}`;
-    return `<g class="sl-route-drawing is-snake" data-route="snake-${Number(item.from)}-${Number(item.to)}" aria-hidden="true"><path class="sl-snake-shadow" d="${path}"/><path class="sl-snake-body" d="${path}"/><path class="sl-snake-highlight" d="${path}"/><circle class="sl-snake-head" cx="${n(start.x)}" cy="${n(start.y)}" r="7"/><circle class="sl-snake-eye" cx="${n(start.x - 2.2)}" cy="${n(start.y - 1.7)}" r="1.05"/><circle class="sl-snake-eye" cx="${n(start.x + 2.2)}" cy="${n(start.y - 1.7)}" r="1.05"/><path class="sl-snake-tail" d="M ${n(end.x - 3)} ${n(end.y)} q 3 -3 6 0"/></g>`;
-  }).join('');
-  return `<svg class="sl-board-routes" viewBox="0 0 ${safeColumns * 100} ${safeRows * 100}" preserveAspectRatio="none" aria-hidden="true"><g class="sl-route-ladders">${ladderMarkup}</g><g class="sl-route-snakes">${snakeMarkup}</g></svg>`;
-}
-
 export function buildDicePath(from, dice) {
   const start = Math.min(SNAKES_LADDERS_BOARD_SIZE, Math.max(1, Math.floor(Number(from) || 1)));
   const amount = Math.min(6, Math.max(1, Math.floor(Number(dice) || 1)));
