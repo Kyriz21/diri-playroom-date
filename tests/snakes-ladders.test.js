@@ -23,7 +23,7 @@ test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua ak
   assert.match(app, /data-action="open-snake-create"/);
   assert.match(app, /data-action="open-snake-join"/);
   assert.match(app, /data-lobby-setting="snakesladders-mode"/);
-  assert.match(app, /snakes-ladders\.js\?v=0\.52\.11/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.12/);
   assert.match(app, /50 LANGKAH MENUJU TEMU/);
   assert.match(app, /Ular Tangga Cinta/);
 });
@@ -276,14 +276,16 @@ test('mode papan dapat dipilih Host meski salah satu pemain sudah Ready dan peru
   assert.match(service, /lobby\/gameSettings\/snakesLadders\/mode/);
 });
 
-test('papan tetap menunjukkan tujuan ular/tangga dengan badge, tanpa garis overlay yang menumpuk', async () => {
+test('papan menampilkan badge tujuan sekaligus ilustrasi SVG ular dan tangga di atas latar petak', async () => {
   const game = await read('../js/games/snakes-ladders.js');
   const css = await read('../css/snakes-ladders.css');
   assert.match(game, /function buildBoardRouteLegend\(board\)/);
   assert.match(game, /sl-cell-route is-ladder/);
   assert.match(game, /sl-cell-route is-snake/);
-  assert.doesNotMatch(game, /buildSnakesLaddersRouteSvg\(board, boardColumns, boardRows\)/);
-  assert.match(css, /\.sl-board-routes\{display:none!important\}/);
+  assert.match(game, /buildSnakesLaddersRouteSvg\(board, layout\.columns, layout\.rows\)/);
+  assert.match(game, /\$\{boardRouteSvg\(boardLayout\)\}/);
+  assert.match(css, /\.sl-ldr-edition \.sl-board-routes\s*\{\s*display:block!important/s);
+  assert.match(css, /\.sl-ldr-edition \.sl-cell-title\s*\{[\s\S]*?overflow:visible/);
   assert.match(css, /\.sl-cell-art,\s*\.sl-ldr-edition \.sl-cell-title/);
   assert.match(css, /env\(safe-area-inset-bottom/);
 });
@@ -313,8 +315,8 @@ test('game Ular Tangga memilih papan portrait pada viewport sempit dan menggamba
   const game = await read('../js/games/snakes-ladders.js');
   const css = await read('../css/snakes-ladders.css');
   assert.match(game, /window\.matchMedia/);
-  assert.match(game, /max-width: 620px/);
-  assert.match(game, /buildSnakesLaddersBoardCells\(5, 10\)/);
+  assert.match(game, /max-width: 700px/);
+  assert.match(game, /buildSnakesLaddersBoardCells\(layout\.columns, layout\.rows\)/);
   assert.match(game, /window.addEventListener\('resize', handleResize/);
   assert.match(game, /window.removeEventListener\('resize', handleResize/);
   assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);

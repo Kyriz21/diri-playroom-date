@@ -3,7 +3,7 @@ import { createFirebaseOffsetSubscription, getSharedServerClock } from '../servi
 import {
   SNAKES_LADDERS_MODE, SNAKES_LADDERS_EMPTY_SQUARES, buildSnakesLaddersBoardCells,
   getSnakesLaddersBoard, resolveSnakesLaddersMove,
-  hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge
+  hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge, buildSnakesLaddersRouteSvg
 } from './snakes-ladders-logic.js?v=0.52.11';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
@@ -42,7 +42,7 @@ function buildBoardRouteLegend(board) {
 
 function ldrHero(code) {
   return `<section class="sl-ldr-hero" aria-label="Ular Tangga Cinta — edisi LDR Truth or Dare, 50 langkah menuju temu">
-    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.11" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
+    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.12" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
     <span class="sl-hero-caption">DATE NIGHT EDITION · ROOM ${esc(code)} · 50 LANGKAH MENUJU TEMU</span>
   </section>`;
 }
@@ -82,10 +82,16 @@ export function mountSnakesLadders(root, context) {
   let unsubscribeClock = null;
   let lastSeenRollId = '';
 
-  const getVisibleBoardCells = () => {
-    const narrow = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 620px)').matches : window.innerWidth <= 620;
-    return narrow ? buildSnakesLaddersBoardCells(5, 10) : buildSnakesLaddersBoardCells();
+  const getBoardLayout = () => {
+    const narrow = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 700px)').matches
+      : window.innerWidth <= 700;
+    return narrow ? { columns: 5, rows: 10 } : { columns: 10, rows: 5 };
   };
+  const getVisibleBoardCells = (layout = getBoardLayout()) =>
+    buildSnakesLaddersBoardCells(layout.columns, layout.rows);
+  const boardRouteSvg = (layout = getBoardLayout()) =>
+    buildSnakesLaddersRouteSvg(board, layout.columns, layout.rows);
   const laddersFrom = new Map(board.ladders.map(item => [item.from, item.to]));
   const snakesFrom = new Map(board.snakes.map(item => [item.from, item.to]));
   const currentTurn = () => meta?.currentTurn || 'host';
@@ -197,14 +203,15 @@ export function mountSnakesLadders(root, context) {
     const rolling = isDiceRolling();
     const history = Array.isArray(meta?.history) ? meta.history.slice(-5).reverse() : [];
     const challengeActive = meta?.phase === 'challenge';
-    const visibleCells = getVisibleBoardCells();
+    const boardLayout = getBoardLayout();
+    const visibleCells = getVisibleBoardCells(boardLayout);
     return `<section class="sl-game-panel">
       <div class="sl-player-strip">
         <article class="sl-player-card is-host ${meta?.phase === 'playing' && turn === 'host' ? 'is-active' : ''}"><span class="sl-player-token sl-token-host">1</span><div><small>PLAYER 1</small><strong>${esc(names.host)}</strong><span>Kotak ${positions.host}</span></div><b>${positions.host === 50 ? 'FINISH' : ''}</b></article>
         <article class="sl-player-card is-guest ${meta?.phase === 'playing' && turn === 'guest' ? 'is-active' : ''}"><span class="sl-player-token sl-token-guest">2</span><div><small>PLAYER 2</small><strong>${esc(names.guest)}</strong><span>Kotak ${positions.guest}</span></div><b>${positions.guest === 50 ? 'FINISH' : ''}</b></article>
       </div>
       <div class="sl-board-head"><div><span class="sl-kicker">PETA PERJALANAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga · ${board.snakes.length} ular · ${SNAKES_LADDERS_EMPTY_SQUARES.length} petak jeda</strong></div><span class="sl-turn-pill">${challengeActive ? 'MISI BERJALAN' : rolling ? 'DADU DIKOCOK' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
-      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}</div></div>${buildBoardRouteLegend(board)}
+      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare">${boardRouteSvg(boardLayout)}<div class="sl-board-grid">${visibleCells.map(boardCell).join('')}</div></div>${buildBoardRouteLegend(board)}
       ${challengeActive ? challengePanel() : ''}
       <div class="sl-game-controls ${challengeActive ? 'is-challenge-wait' : ''}">
         <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU CINTA SEDANG DIKOCOK' : 'LEMPARAN TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Siap menentukan langkah?'}</strong><span>${rolling ? 'Kalian melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu dan lanjutkan cerita kalian.'}</span></div></div>
