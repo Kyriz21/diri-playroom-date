@@ -23,7 +23,7 @@ test('Ular Tangga terdaftar aktif dan memakai lobby room eksplisit dengan dua ak
   assert.match(app, /data-action="open-snake-create"/);
   assert.match(app, /data-action="open-snake-join"/);
   assert.match(app, /data-lobby-setting="snakesladders-mode"/);
-  assert.match(app, /snakes-ladders\.js\?v=0\.52\.13/);
+  assert.match(app, /snakes-ladders\.js\?v=0\.52\.14/);
   assert.match(app, /50 LANGKAH MENUJU TEMU/);
   assert.match(app, /Ular Tangga Cinta/);
 });
@@ -400,4 +400,44 @@ test('header memakai ilustrasi LDR referensi dan dipakai juga di preview homepag
   assert.match(css, /\.sl-ldr-reference-banner/);
   assert.match(css, /aspect-ratio:1 \/ 2/);
   assert.match(css, /grid-template-rows:repeat\(10,minmax\(0,1fr\)\)/);
+});
+
+
+test('pion Ular Tangga memakai karakter/foto dan pilihan avatar tersinkronisasi melalui Firebase', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  const rules = JSON.parse(await read('../firebase-database.rules.json'));
+  const avatarRules = rules.rules.roomGames.$roomCode.$sessionId.snakeLaddersAvatars;
+  assert.match(game, /snakeLaddersAvatars/);
+  assert.match(game, /SL_CHARACTERS = \[/);
+  assert.match(game, /Pilih karakter kamu/);
+  assert.match(game, /data-sl-character/);
+  assert.match(game, /data-sl-avatar-file/);
+  assert.match(game, /Pilih foto \/ ambil selfie/);
+  assert.match(game, /function avatarFaceMarkup/);
+  assert.match(game, /sl-token-face/);
+  assert.match(game, /onValue\(avatarsRef/);
+  assert.match(game, /await set\(avatarRef, value\)/);
+  assert.match(avatarRules['.read'], /gameId.*snakesladders/);
+  assert.match(avatarRules.$role['.write'], /auth\.uid/);
+  assert.match(avatarRules.$role['.validate'], /data:image/);
+  assert.match(avatarRules.$role['.validate'], /character:/);
+});
+
+test('animasi pion berjalan per petak dan memiliki transisi khusus pada ular/tangga', async () => {
+  const game = await read('../js/games/snakes-ladders.js');
+  const css = await read('../css/snakes-ladders.css');
+  assert.match(game, /function movingPawnMarkup\(layout, visibleCells\)/);
+  assert.match(game, /--pawn-from-x:/);
+  assert.match(game, /--pawn-to-x:/);
+  assert.match(game, /startedAtPerf/);
+  assert.match(game, /const rollStartedAt = Number\(lastRoll\.at\) \|\| clockNow/);
+  assert.match(game, /fromSquare: previousSquare, square: destination, kind: 'stepping', duration: 480/);
+  assert.match(game, /ladder-jump/);
+  assert.match(game, /snake-slide/);
+  assert.match(game, /displayPositions\[movingRole\] = step\.square/);
+  assert.match(css, /@keyframes sl-pawn-travel/);
+  assert.match(css, /@keyframes sl-pawn-ladder-travel/);
+  assert.match(css, /@keyframes sl-pawn-snake-travel/);
+  assert.match(css, /\.sl-moving-pawn-layer/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });

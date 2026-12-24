@@ -1,16 +1,29 @@
-import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.13';
+import { db, ref, get, set, remove, onValue, serverTimestamp } from '../firebase.js?v=0.52.14';
 import { createFirebaseOffsetSubscription, getSharedServerClock } from '../services/server-clock.js?v=0.52.6';
 import {
   SNAKES_LADDERS_MODE, SNAKES_LADDERS_EMPTY_SQUARES, buildSnakesLaddersBoardCells,
   getSnakesLaddersBoard, resolveSnakesLaddersMove,
   hashBoardSeed, getSharedDiceFaceIndex, getSquareStory, selectSquareChallenge
-} from './snakes-ladders-logic.js?v=0.52.13';
+} from './snakes-ladders-logic.js?v=0.52.14';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const otherRole = role => role === 'host' ? 'guest' : 'host';
 const roleName = role => role === 'host' ? 'Player 1' : 'Player 2';
 const DICE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const MODE_LABEL = { classic: 'Klasik', varied: 'Variatif' };
+const SL_CHARACTERS = [
+  { id:'alien', emoji:'👾', name:'Alien' }, { id:'bear', emoji:'🧸', name:'Beruang' },
+  { id:'cat', emoji:'🐱', name:'Kucing' }, { id:'rabbit', emoji:'🐰', name:'Kelinci' },
+  { id:'panda', emoji:'🐼', name:'Panda' }, { id:'fox', emoji:'🦊', name:'Rubah' },
+  { id:'frog', emoji:'🐸', name:'Katak' }, { id:'monkey', emoji:'🐵', name:'Monyet' },
+  { id:'koala', emoji:'🐨', name:'Koala' }, { id:'tiger', emoji:'🐯', name:'Harimau' },
+  { id:'chick', emoji:'🐥', name:'Anak ayam' }, { id:'unicorn', emoji:'🦄', name:'Unicorn' }
+];
+const SL_CHARACTER_MAP = Object.fromEntries(SL_CHARACTERS.map(item => [item.id, item]));
+const SL_DEFAULT_AVATARS = { host: 'character:alien', guest: 'character:bear' };
+const isImageAvatar = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(value) && value.length <= 22000;
+const safeAvatar = value => isImageAvatar(value) || /^character:(alien|bear|cat|rabbit|panda|fox|frog|monkey|koala|tiger|chick|unicorn)$/.test(String(value || '')) ? value : '';
+const avatarCharacter = value => SL_CHARACTER_MAP[String(value || '').replace(/^character:/, '')]?.emoji || '';
 const DICE_ANIMATION_MS = 1100;
 const DICE_FRAME_MS = 85;
 
@@ -28,6 +41,37 @@ function secureDiceRoll() {
 }
 
 const wait = milliseconds => new Promise(resolve => window.setTimeout(resolve, Math.max(0, milliseconds)));
+
+async function compressAvatar(file) {
+  if (!file || !file.type?.startsWith('image/')) throw new Error('Pilih file gambar untuk avatar.');
+  if (file.size > 12 * 1024 * 1024) throw new Error('Ukuran foto maksimal 12 MB.');
+  let bitmap = null, image = null, url = '';
+  try {
+    if (typeof createImageBitmap === 'function') bitmap = await createImageBitmap(file);
+    else {
+      url = URL.createObjectURL(file);
+      image = await new Promise((resolve, reject) => { const element = new Image(); element.onload = () => resolve(element); element.onerror = () => reject(new Error('Foto tidak dapat dibuka.')); element.src = url; });
+    }
+  } catch {
+    if (url) URL.revokeObjectURL(url);
+    throw new Error('Foto tidak dapat dibuka. Coba pilih gambar lain.');
+  }
+  const source = bitmap || image;
+  const width = source.width || source.naturalWidth;
+  const height = source.height || source.naturalHeight;
+  const side = Math.min(width, height);
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 128;
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) throw new Error('Tidak dapat menyiapkan foto avatar.');
+  context.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 128, 128);
+  bitmap?.close?.();
+  if (url) URL.revokeObjectURL(url);
+  let result = canvas.toDataURL('image/jpeg', .66);
+  if (result.length > 22000) result = canvas.toDataURL('image/jpeg', .48);
+  if (result.length > 22000) throw new Error('Foto terlalu besar setelah dikompres. Pilih foto lain.');
+  return result;
+}
 
 function buildBoardRouteLegend(board) {
   const pair = (item, kind) => `<span class="sl-route-pair ${kind}"><b>${String(item.from).padStart(2, '0')}</b><i aria-hidden="true">${kind === 'is-ladder' ? '↗' : '↘'}</i><strong>${String(item.to).padStart(2, '0')}</strong></span>`;
@@ -51,7 +95,7 @@ function buildBoardRouteLegend(board) {
 
 function ldrHero(code) {
   return `<section class="sl-ldr-hero" aria-label="Ular Tangga Cinta — edisi LDR Truth or Dare, 50 langkah menuju temu">
-    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.13" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
+    <img class="sl-ldr-reference-banner" src="./assets/ldr-date-night-header.webp?v=0.52.14" alt="Ilustrasi pasangan LDR dari rumah melakukan video call hingga akhirnya bertemu di bandara, dengan judul Ular Tangga LDR — Edisi Truth or Dare." decoding="async" fetchpriority="high">
     <span class="sl-hero-caption">DATE NIGHT EDITION · ROOM ${esc(code)} · 50 LANGKAH MENUJU TEMU</span>
   </section>`;
 }
@@ -64,6 +108,8 @@ export function mountSnakesLadders(root, context) {
   const names = { host: room.host?.name || 'Player 1', guest: room.guest?.name || 'Player 2' };
   const base = `roomGames/${code}/${session.sessionId}/snakeLadders`;
   const metaRef = ref(db, `${base}/meta`);
+  const avatarsRef = ref(db, `roomGames/${code}/${session.sessionId}/snakeLaddersAvatars`);
+  const avatarRef = ref(db, `roomGames/${code}/${session.sessionId}/snakeLaddersAvatars/${role}`);
   const requestRef = playerRole => ref(db, `${base}/rollRequests/${playerRole}`);
   const challengeAckRef = playerRole => ref(db, `${base}/challengeAcks/${playerRole}`);
   const diceAnimationRef = ref(db, `${base}/diceAnimation`);
@@ -73,6 +119,10 @@ export function mountSnakesLadders(root, context) {
   let meta = null;
   let diceAnimation = null;
   let challengeAcks = { host: null, guest: null };
+  let avatarData = { ...SL_DEFAULT_AVATARS };
+  let avatarPickerOpen = false;
+  let avatarSaving = false;
+  let stepAnimation = null;
   let localPending = false;
   let busy = false;
   let destroyed = false;
@@ -88,6 +138,7 @@ export function mountSnakesLadders(root, context) {
   let unsubscribeRequests = [];
   let unsubscribeAcks = [];
   let unsubscribeDiceAnimation = null;
+  let unsubscribeAvatars = null;
   let unsubscribeClock = null;
   let lastSeenRollId = '';
 
@@ -139,7 +190,15 @@ export function mountSnakesLadders(root, context) {
     const snakeDestination = snakesFrom.get(square);
     const ladder = Number.isFinite(ladderDestination);
     const snake = Number.isFinite(snakeDestination);
-    const tokens = ['host', 'guest'].filter(playerRole => displayPositions[playerRole] === square).map(playerRole => `<span class="sl-token sl-token-${playerRole}" title="${esc(names[playerRole])}">${playerRole === 'host' ? '1' : '2'}</span>`).join('');
+    const squarePlayers = ['host', 'guest'].filter(playerRole => displayPositions[playerRole] === square && stepAnimation?.role !== playerRole);
+    const tokens = squarePlayers.map(playerRole => {
+      const avatar = safeAvatar(avatarData[playerRole]) || SL_DEFAULT_AVATARS[playerRole];
+      const face = isImageAvatar(avatar)
+        ? `<img src="${esc(avatar)}" alt="" loading="eager" decoding="async">`
+        : `<span aria-hidden="true">${avatarCharacter(avatar)}</span>`;
+      const motionClass = stepAnimation?.role === playerRole ? ` is-${stepAnimation.kind}` : '';
+      return `<span class="sl-token sl-token-${playerRole}${motionClass}" title="${esc(names[playerRole])}" aria-label="${esc(names[playerRole])}"><span class="sl-token-face">${face}</span><b class="sl-token-number">${playerRole === 'host' ? '1' : '2'}</b></span>`;
+    }).join('');
     const classes = [
       'sl-cell', `is-${story.kind}`, (square % 2 ? 'is-odd' : 'is-even'),
       square === 1 ? 'is-start' : '', square === 50 ? 'is-finish' : '',
@@ -159,8 +218,87 @@ export function mountSnakesLadders(root, context) {
       <small class="sl-cell-number">${square}</small>
       ${content}
       ${marker}
-      <div class="sl-cell-tokens">${tokens}</div>
+      <div class="sl-cell-tokens ${squarePlayers.length > 1 ? 'has-two-players' : ''}">${tokens}</div>
     </div>`;
+  }
+
+  function movingPawnMarkup(layout, visibleCells) {
+    if (!stepAnimation) return '';
+    const playerRole = stepAnimation.role;
+    const fromCell = visibleCells.find(cell => cell.square === Number(stepAnimation.fromSquare));
+    const toCell = visibleCells.find(cell => cell.square === Number(stepAnimation.square));
+    if (!fromCell || !toCell) return '';
+    const avatar = safeAvatar(avatarData[playerRole]) || SL_DEFAULT_AVATARS[playerRole];
+    const face = isImageAvatar(avatar)
+      ? `<img src="${esc(avatar)}" alt="" loading="eager" decoding="async">`
+      : `<span aria-hidden="true">${avatarCharacter(avatar)}</span>`;
+    const fromX = ((fromCell.col + .5) / layout.columns * 100).toFixed(4);
+    const fromY = ((fromCell.row + .5) / layout.rows * 100).toFixed(4);
+    const toX = ((toCell.col + .5) / layout.columns * 100).toFixed(4);
+    const toY = ((toCell.row + .5) / layout.rows * 100).toFixed(4);
+    const midX = ((fromCell.col + toCell.col + 1) / 2 / layout.columns * 100).toFixed(4);
+    const midY = ((fromCell.row + toCell.row + 1) / 2 / layout.rows * 100).toFixed(4);
+    const elapsed = Math.max(0, performance.now() - Number(stepAnimation.startedAtPerf || 0));
+    const negativeDelay = Math.min(Number(stepAnimation.duration || 440), elapsed);
+    return `<div class="sl-moving-pawn-layer" aria-hidden="true"><span class="sl-moving-pawn sl-token-${playerRole} is-${stepAnimation.kind}" style="--pawn-from-x:${fromX}%;--pawn-from-y:${fromY}%;--pawn-to-x:${toX}%;--pawn-to-y:${toY}%;--pawn-mid-x:${midX}%;--pawn-mid-y:${midY}%;--pawn-duration:${Number(stepAnimation.duration || 440)}ms;--pawn-delay:-${negativeDelay.toFixed(0)}ms"><span class="sl-moving-pawn-face">${face}</span><b>${playerRole === 'host' ? '1' : '2'}</b></span></div>`;
+  }
+
+  function avatarFaceMarkup(playerRole, extraClass = '') {
+    const avatar = safeAvatar(avatarData[playerRole]) || SL_DEFAULT_AVATARS[playerRole];
+    const face = isImageAvatar(avatar)
+      ? `<img src="${esc(avatar)}" alt="Foto ${esc(names[playerRole])}" loading="eager" decoding="async">`
+      : `<span aria-hidden="true">${avatarCharacter(avatar)}</span>`;
+    return `<span class="sl-player-avatar-face ${extraClass} sl-avatar-${playerRole}">${face}</span>`;
+  }
+
+  function avatarPickerPanel() {
+    if (!avatarPickerOpen) return '';
+    const selected = safeAvatar(avatarData[role]) || SL_DEFAULT_AVATARS[role];
+    const selectedId = selected.startsWith('character:') ? selected.slice(10) : '';
+    return `<div class="sl-avatar-picker-backdrop" data-sl-action="close-avatars">
+      <section class="sl-avatar-picker" role="dialog" aria-modal="true" aria-labelledby="sl-avatar-picker-title" data-sl-avatar-dialog>
+        <header><div><small>PERSONALISASI BIDAK</small><h2 id="sl-avatar-picker-title">Pilih karakter kamu</h2></div><button type="button" class="sl-avatar-close" data-sl-action="close-avatars" aria-label="Tutup">×</button></header>
+        <p>Pilih karakter lucu atau gunakan foto sendiri. Pilihanmu akan langsung terlihat di perangkat pasangan.</p>
+        <div class="sl-avatar-character-grid" role="group" aria-label="Karakter bawaan">
+          ${SL_CHARACTERS.map(item => `<button type="button" class="sl-avatar-choice ${selectedId === item.id ? 'is-selected' : ''}" data-sl-character="${item.id}" aria-pressed="${selectedId === item.id}"><span>${item.emoji}</span><small>${item.name}</small></button>`).join('')}
+        </div>
+        <div class="sl-avatar-photo-row"><button type="button" class="button button-secondary" data-sl-action="choose-avatar-photo">📷 Pilih foto / ambil selfie</button><input class="sl-avatar-file" type="file" accept="image/*" capture="user" data-sl-avatar-file aria-label="Pilih foto untuk avatar" hidden></div>
+        <small class="sl-avatar-note">Foto akan dipotong persegi dan dikompres sebelum disimpan ke ruang permainan.</small>
+      </section>
+    </div>`;
+  }
+
+  async function saveAvatar(value) {
+    if (avatarSaving || destroyed) return;
+    avatarSaving = true;
+    try {
+      await set(avatarRef, value);
+      avatarData[role] = value;
+      avatarPickerOpen = false;
+      toast('Karakter berhasil diperbarui.', 'success');
+      render();
+    } catch (error) {
+      toast(`Avatar belum dapat disimpan: ${error.message}`, 'error');
+    } finally {
+      avatarSaving = false;
+    }
+  }
+
+  async function handleAvatarFile(file) {
+    if (!file || avatarSaving) return;
+    avatarSaving = true;
+    try {
+      const value = await compressAvatar(file);
+      await set(avatarRef, value);
+      avatarData[role] = value;
+      avatarPickerOpen = false;
+      toast('Foto berhasil dijadikan karakter.', 'success');
+      render();
+    } catch (error) {
+      toast(error.message || 'Foto belum berhasil dipasang.', 'error');
+    } finally {
+      avatarSaving = false;
+    }
   }
 
   function challengePanel() {
@@ -204,7 +342,7 @@ export function mountSnakesLadders(root, context) {
   }
 
   function boardPanel() {
-    const positions = meta?.positions || { host: 1, guest: 1 };
+    const positions = { ...(meta?.positions || { host: 1, guest: 1 }), ...displayPositions };
     const turn = currentTurn();
     const roll = meta?.lastRoll?.dice || 0;
     const rolling = isDiceRolling();
@@ -214,12 +352,18 @@ export function mountSnakesLadders(root, context) {
     const visibleCells = getVisibleBoardCells(boardLayout);
     return `<section class="sl-game-panel">
       <div class="sl-player-strip">
-        <article class="sl-player-card is-host ${meta?.phase === 'playing' && turn === 'host' ? 'is-active' : ''}"><span class="sl-player-token sl-token-host">1</span><div><small>PLAYER 1</small><strong>${esc(names.host)}</strong><span>Kotak ${positions.host}</span></div><b>${positions.host === 50 ? 'FINISH' : ''}</b></article>
-        <article class="sl-player-card is-guest ${meta?.phase === 'playing' && turn === 'guest' ? 'is-active' : ''}"><span class="sl-player-token sl-token-guest">2</span><div><small>PLAYER 2</small><strong>${esc(names.guest)}</strong><span>Kotak ${positions.guest}</span></div><b>${positions.guest === 50 ? 'FINISH' : ''}</b></article>
+        ${['host', 'guest'].map(playerRole => {
+          const isMine = playerRole === role;
+          const avatarControl = isMine
+            ? `<button type="button" class="sl-player-avatar-button" data-sl-action="open-avatars" aria-label="Ubah karakter ${esc(names[playerRole])}">${avatarFaceMarkup(playerRole)}<small>UBAH</small></button>`
+            : `<span class="sl-player-avatar-static">${avatarFaceMarkup(playerRole)}</span>`;
+          return `<article class="sl-player-card is-${playerRole} ${meta?.phase === 'playing' && turn === playerRole ? 'is-active' : ''}">${avatarControl}<div><small>PLAYER ${playerRole === 'host' ? '1' : '2'}</small><strong>${esc(names[playerRole])}</strong><span>Kotak ${positions[playerRole]}</span></div><b>${positions[playerRole] === 50 ? 'FINISH' : ''}</b></article>`;
+        }).join('')}
       </div>
       <div class="sl-board-head"><div><span class="sl-kicker">PETA PERJALANAN · 50 KOTAK</span><strong>${MODE_LABEL[mode]} · ${board.ladders.length} tangga · ${board.snakes.length} ular · ${SNAKES_LADDERS_EMPTY_SQUARES.length} petak jeda</strong></div><span class="sl-turn-pill">${challengeActive ? 'MISI BERJALAN' : rolling ? 'DADU DIKOCOK' : `GILIRAN ${roleName(turn).toUpperCase()}`}</span></div>
-      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}</div></div>${buildBoardRouteLegend(board)}
+      <div class="sl-board-wrap sl-paper-board" data-theme="ldr-truth-dare"><div class="sl-board-grid">${visibleCells.map(boardCell).join('')}</div>${movingPawnMarkup(boardLayout, visibleCells)}</div>${buildBoardRouteLegend(board)}
       ${challengeActive ? challengePanel() : ''}
+      ${avatarPickerPanel()}
       <div class="sl-game-controls ${challengeActive ? 'is-challenge-wait' : ''}">
         <div class="sl-dice-zone"><div class="sl-dice ${rolling || busy || animating ? 'is-rolling' : ''}">${rolling ? diceFaceFor(diceAnimation) : roll ? DICE[roll - 1] : '⚄'}</div><div><small>${rolling ? 'DADU CINTA SEDANG DIKOCOK' : 'LEMPARAN TERAKHIR'}</small><strong>${rolling ? 'Mengocok…' : roll || 'Siap menentukan langkah?'}</strong><span>${rolling ? 'Kalian melihat kocokan yang sama.' : meta?.lastRoll?.effect ? effectLabel(meta.lastRoll.effect) : 'Lempar dadu dan lanjutkan cerita kalian.'}</span></div></div>
         <button class="button button-primary sl-roll-button" data-sl-action="roll" ${!ownTurn() || localPending || busy || animating || rolling || challengeActive ? 'disabled' : ''}>${rolling || busy || localPending ? 'Dadu bergulir…' : ownTurn() ? 'Lempar dadu' : 'Menunggu giliran'}</button>
@@ -261,22 +405,53 @@ export function mountSnakesLadders(root, context) {
     const movingRole = lastRoll.role;
     const path = [...(lastRoll.path || [])];
     if (!path.length) path.push(lastRoll.landedOn);
-    if (lastRoll.destination !== lastRoll.landedOn) path.push(lastRoll.destination);
+    const steps = [];
+    let previousSquare = Number(lastRoll.from) || displayPositions[movingRole] || 1;
+    path.forEach(square => {
+      const destination = Number(square);
+      steps.push({ fromSquare: previousSquare, square: destination, kind: 'stepping', duration: 480 });
+      previousSquare = destination;
+    });
+    if (Number(lastRoll.destination) !== Number(lastRoll.landedOn)) {
+      const specialKind = String(lastRoll.effect || '').includes('ladder') ? 'ladder-jump' : 'snake-slide';
+      steps.push({ fromSquare: Number(lastRoll.landedOn), square: Number(lastRoll.destination), kind: specialKind, duration: 980 });
+    }
     animating = true;
     animationTimers.forEach(clearTimeout);
     animationTimers = [];
-    path.forEach((square, index) => {
+    const clockNow = serverNow() ?? Date.now();
+    const rollStartedAt = Number(lastRoll.at) || clockNow;
+    const initialDelay = 180;
+    let cumulative = 0;
+    steps.forEach(step => {
+      const scheduledAt = rollStartedAt + initialDelay + cumulative;
+      const delay = Math.max(0, scheduledAt - (serverNow() ?? Date.now()));
       const timerId = window.setTimeout(() => {
         if (destroyed) return;
-        displayPositions[movingRole] = square;
+        const lateBy = Math.max(0, (serverNow() ?? Date.now()) - scheduledAt);
+        displayPositions[movingRole] = step.square;
+        stepAnimation = {
+          role: movingRole,
+          fromSquare: step.fromSquare,
+          square: step.square,
+          kind: step.kind,
+          duration: step.duration,
+          startedAtPerf: performance.now() - lateBy
+        };
         render();
-        if (index === path.length - 1) {
-          animating = false;
-          render();
-        }
-      }, 130 * (index + 1));
+      }, delay);
       animationTimers.push(timerId);
+      cumulative += step.duration;
     });
+    const finishAt = rollStartedAt + initialDelay + cumulative + 100;
+    const finishTimer = window.setTimeout(() => {
+      if (destroyed) return;
+      displayPositions[movingRole] = Number(lastRoll.destination) || displayPositions[movingRole];
+      stepAnimation = null;
+      animating = false;
+      render();
+    }, Math.max(0, finishAt - (serverNow() ?? Date.now())));
+    animationTimers.push(finishTimer);
   }
 
   async function initializeGame() {
@@ -479,14 +654,31 @@ export function mountSnakesLadders(root, context) {
   }
 
   function handleClick(event) {
+    const characterButton = event.target.closest('[data-sl-character]');
+    if (characterButton && !avatarSaving) {
+      const characterId = characterButton.dataset.slCharacter;
+      if (SL_CHARACTER_MAP[characterId]) void saveAvatar(`character:${characterId}`);
+      return;
+    }
     const button = event.target.closest('[data-sl-action]');
     if (!button || button.disabled) return;
     const action = button.dataset.slAction;
     if (action === 'roll') void requestRoll();
     if (action === 'ack-challenge') void acknowledgeChallenge(button.dataset.challengeOutcome || 'done');
     if (action === 'decline-challenge') void acknowledgeChallenge('declined');
+    if (action === 'open-avatars') { avatarPickerOpen = true; render(); }
+    if (action === 'close-avatars' && (event.target === button || event.target.closest('[data-sl-avatar-dialog]') === null)) { avatarPickerOpen = false; render(); }
+    if (action === 'choose-avatar-photo') root.querySelector('[data-sl-avatar-file]')?.click();
     if (action === 'back') onBack?.({ finished: false });
     if (action === 'finish' && meta?.phase === 'result') onBack?.({ finished: true });
+  }
+
+  function handleChange(event) {
+    if (event.target.matches('[data-sl-avatar-file]')) {
+      const file = event.target.files?.[0];
+      if (file) void handleAvatarFile(file);
+      event.target.value = '';
+    }
   }
 
   async function handleMeta(snapshot) {
@@ -536,6 +728,14 @@ export function mountSnakesLadders(root, context) {
   }
 
   function startSubscriptions() {
+    unsubscribeAvatars = onValue(avatarsRef, snapshot => {
+      const stored = snapshot.val() || {};
+      avatarData = {
+        host: safeAvatar(stored.host) || SL_DEFAULT_AVATARS.host,
+        guest: safeAvatar(stored.guest) || SL_DEFAULT_AVATARS.guest
+      };
+      render();
+    }, error => toast(`Avatar pemain belum dapat dimuat: ${error.message}`, 'error'));
     unsubscribeMeta = onValue(metaRef, handleMeta, error => toast(`Koneksi Ular Tangga bermasalah: ${error.message}`, 'error'));
     unsubscribeDiceAnimation = onValue(diceAnimationRef, handleDiceAnimation, error => toast(`Animasi dadu bermasalah: ${error.message}`, 'error'));
     unsubscribeOwnRequest = onValue(requestRef(role), snapshot => {
@@ -561,6 +761,7 @@ export function mountSnakesLadders(root, context) {
   const handleResize = () => render();
   window.addEventListener('resize', handleResize, { passive: true });
   root.addEventListener('click', handleClick);
+  root.addEventListener('change', handleChange);
   render();
   startSubscriptions();
 
@@ -570,12 +771,14 @@ export function mountSnakesLadders(root, context) {
       animationTimers.forEach(clearTimeout);
       stopDiceFaceAnimation();
       unsubscribeMeta?.();
+      unsubscribeAvatars?.();
       unsubscribeOwnRequest?.();
       unsubscribeRequests.forEach(unsubscribe => unsubscribe?.());
       unsubscribeAcks.forEach(unsubscribe => unsubscribe?.());
       unsubscribeDiceAnimation?.();
       unsubscribeClock?.();
       root.removeEventListener('click', handleClick);
+      root.removeEventListener('change', handleChange);
       window.removeEventListener('resize', handleResize);
     }
   };
