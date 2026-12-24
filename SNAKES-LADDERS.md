@@ -1,4 +1,4 @@
-# Ular Tangga LDR — v0.52.13
+# Ular Tangga LDR — v0.52.14
 
 ## Konsep dan identitas visual
 Ular Tangga Cinta kini memakai konsep **Ular Tangga LDR — Edisi Truth or Dare · 50 Langkah Menuju Temu**. Arah visual mengikuti referensi scrapbook/ilustrasi yang diberikan: header memperlihatkan pasangan menjalani video call dari kamar masing-masing dan akhirnya bertemu di bandara; papan memakai warna kertas hangat, aksen floral, ikon aktivitas, serta penanda Truth, Dare, dan momen LDR.
@@ -136,3 +136,12 @@ Automated test dan pemeriksaan sintaks lokal telah lulus. Firebase Emulator, dep
 - Petak asal menampilkan badge ikon serta arah tujuan; panel bawah papan menampilkan seluruh pasangan jalur tangga dan ular.
 - Judul petak tidak memakai ellipsis atau batas tiga baris; kata dibungkus secara normal.
 - Layout 10×5 desktop dan 5×10 HP, isi petak, serta mekanik permainan tetap.
+
+
+## v0.52.14 — pion karakter/foto dan gerakan yang terasa
+- Token angka diganti avatar bulat; tersedia 12 karakter bawaan dan unggah foto/selfie.
+- Pemain mengubah avatar sendiri melalui tombol UBAH di kartu pemain. Avatar pasangan hanya ditampilkan dan diperbarui melalui listener Firebase.
+- Foto dipotong persegi 128×128 dan dikompres menjadi JPEG; payload maksimal 22.000 karakter.
+- Pion bergerak sebagai avatar overlay dari pusat petak ke pusat petak: 480 ms untuk langkah normal dan 980 ms untuk transisi ular/tangga. Jadwal animasi menggunakan timestamp server hasil lemparan agar Host dan Guest memakai acuan waktu yang sama. Posisi pada kartu pemain mengikuti posisi animasi.
+- Firebase Rules baru: node sibling `roomGames/$roomCode/$sessionId/snakeLaddersAvatars`; baca hanya untuk anggota room pada sesi aktif Ular Tangga, tulis hanya untuk UID pemilik role, dan validasi allowlist karakter/data URL.
+- Saat deployment, merge node Rules ini ke Rules aktif apabila project telah memakai hardening yang lebih baru. Jangan mengganti Rules produksi secara keseluruhan dengan salinan Rules lama.

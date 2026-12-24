@@ -1,3 +1,10 @@
+## v0.52.14 — Ular Tangga: pion karakter/foto dan gerakan per petak
+- Mengganti token angka polos dengan avatar karakter bergaya arcade. Pemain dapat memilih satu dari 12 karakter bawaan atau mengunggah foto/selfie.
+- Pilihan avatar disimpan per pemain pada `snakeLaddersAvatars`, disinkronkan ke perangkat pasangan, dan dibatasi Firebase Rules ke akun pemilik role pada sesi Ular Tangga aktif.
+- Gerakan pion kini benar-benar berpindah dari pusat petak ke pusat petak sebagai avatar overlay, bukan hanya berganti ikon pada petak tujuan. Setiap langkah normal berdurasi 480 ms; transisi naik tangga/turun ular berdurasi 980 ms dengan efek khusus. Jadwal animasi menggunakan timestamp server dari hasil lemparan agar Host dan Guest memakai acuan waktu yang sama.
+- Kartu Player 1/2 memakai avatar yang sama serta menampilkan posisi langkah yang mengikuti animasi.
+- Mekanik dadu, aturan gerak, tantangan, mode papan, dan 50 petak tidak berubah.
+
 ## v0.52.13 — Ular Tangga: jalur rapi tanpa garis menimpa petak
 
 - Menghapus SVG garis panjang dari renderer aktif karena jalur dari pusat ke pusat melintas di atas isi banyak petak dan membuat papan tampak bertumpuk.

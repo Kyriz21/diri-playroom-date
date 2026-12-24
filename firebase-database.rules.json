@@ -482,6 +482,13 @@
                 ".validate": "newData.hasChildren(['challengeId','outcome','acknowledgedAt']) && newData.child('challengeId').isString() && newData.child('challengeId').val().length >= 1 && newData.child('challengeId').val().length <= 80 && newData.child('outcome').isString() && ((newData.child('outcome').val().matches(/^(done|declined)$/) && $role === root.child('roomGames').child($roomCode).child($sessionId).child('snakeLadders').child('meta').child('activeChallenge').child('role').val()) || (newData.child('outcome').val() === 'confirmed' && $role !== root.child('roomGames').child($roomCode).child($sessionId).child('snakeLadders').child('meta').child('activeChallenge').child('role').val())) && newData.child('acknowledgedAt').isNumber() && newData.child('acknowledgedAt').val() <= now && newData.child('acknowledgedAt').val() >= root.child('roomGames').child($roomCode).child($sessionId).child('snakeLadders').child('meta').child('activeChallenge').child('createdAt').val()"
               }
             }
+          },
+          "snakeLaddersAvatars": {
+            ".read": "auth != null && (root.child('rooms').child($roomCode).child('host').child('uid').val() === auth.uid || root.child('rooms').child($roomCode).child('guest').child('uid').val() === auth.uid) && root.child('rooms').child($roomCode).child('lobby').child('activeSession').child('gameId').val() === 'snakesladders' && root.child('rooms').child($roomCode).child('lobby').child('activeSession').child('sessionId').val() === $sessionId && root.child('rooms').child($roomCode).child('lastMeaningfulActivityAt').val() > now - 86400000",
+            "$role": {
+              ".write": "auth != null && ((($role === 'host') && root.child('rooms').child($roomCode).child('host').child('uid').val() === auth.uid) || (($role === 'guest') && root.child('rooms').child($roomCode).child('guest').child('uid').val() === auth.uid)) && root.child('rooms').child($roomCode).child('lobby').child('activeSession').child('gameId').val() === 'snakesladders' && root.child('rooms').child($roomCode).child('lobby').child('activeSession').child('sessionId').val() === $sessionId && root.child('rooms').child($roomCode).child('lastMeaningfulActivityAt').val() > now - 86400000",
+              ".validate": "($role === 'host' || $role === 'guest') && newData.isString() && newData.val().length <= 22000 && (newData.val() === '' || newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/) || newData.val().matches(/^character:(alien|bear|cat|rabbit|panda|fox|frog|monkey|koala|tiger|chick|unicorn)$/))"
+            }
           }
         },
         ".write": "auth != null && root.child('rooms').child($roomCode).child('host').child('uid').val() === auth.uid && !newData.exists()"
